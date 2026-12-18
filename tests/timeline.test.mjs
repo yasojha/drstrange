@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {calendarBounds,periodSegment,scheduleEventStrips,spansMonths} from '../src/timeline.js';
+import {calendarBounds,calendarYears,periodSegment,scheduleEventStrips,spansMonths} from '../src/timeline.js';
 
 test('shared calendar begins with the earliest past prediction and continues through the selected forecast horizon',()=>{
  const past=[{start:new Date('2018-04-01')},{start:new Date('2014-09-19')}];
@@ -29,6 +29,15 @@ test('a forecast ending on January 1 leaves December as the last visible month',
  const bounds=calendarBounds([],forecast,new Date('2026-01-01'));
  assert.equal(bounds.endYear,2035);
  assert.equal(bounds.endMonth,11);
+});
+
+test('filtered years contain a matching event and include cross-year continuations',()=>{
+ const bounds={startYear:2024,endYear:2030};
+ const window=(start,end)=>({start:new Date(start),end:new Date(end)});
+ const matches=[window('2025-12-10','2026-01-02'),window('2028-12-15','2029-01-01')];
+ assert.deepEqual(calendarYears(bounds,matches),[2025,2026,2028]);
+ assert.deepEqual(calendarYears(bounds,[]),[]);
+ assert.deepEqual(calendarYears(bounds),[2024,2025,2026,2027,2028,2029,2030]);
 });
 
 

@@ -11,6 +11,15 @@ export function calendarBounds(events,forecast,asOf){
  };
 }
 
+export function calendarYears({startYear,endYear},matchingEvents){
+ const years=Array.from({length:endYear-startYear+1},(_,index)=>startYear+index);
+ if(matchingEvents===undefined)return years;
+ return years.filter(year=>{
+  const start=Date.UTC(year,0,1),end=Date.UTC(year+1,0,1);
+  return matchingEvents.some(event=>+event.start<end&&+event.end>start);
+ });
+}
+
 function monthPosition(instant){
  const date=new Date(instant);
  const year=date.getUTCFullYear(),month=date.getUTCMonth();

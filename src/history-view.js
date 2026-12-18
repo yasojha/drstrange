@@ -1,5 +1,5 @@
 import {reviewSummary} from './history.js';
-import {calendarBounds,periodSegment,scheduleEventStrips,spansMonths} from './timeline.js';
+import {calendarBounds,calendarYears,periodSegment,scheduleEventStrips,spansMonths} from './timeline.js';
 import {buildDashboard,lineChart} from './dashboard.js';
 import {calendarSignal,filterCalendarEvents} from './calendar-signals.js';
 const $=s=>document.querySelector(s);
@@ -90,6 +90,7 @@ function renderEventTracks(lanes,year,firstMonth,lastMonth){
 function drawCalendar(){
  const ranked=[...(futureReport?.events||[]),...(windowsReport?.events||[])];
  const bounds=calendarBounds([...report.events,...ranked],futureReport,report.asOf);
+ $('#life-timeline').hidden=false;
  if(!bounds){$('#life-timeline').innerHTML='<p class="empty">No dated reading is available.</p>';return;}
  const {startYear:first,startMonth:firstMonth,endYear:last,endMonth:lastMonth}=bounds;
  $('#calendar-range').textContent=`${date(bounds.first)} → ${date(new Date(+bounds.last-1))}`;
@@ -97,8 +98,9 @@ function drawCalendar(){
  const allEntries=[...report.events.map(event=>({event,past:true})),...ranked.map(event=>({event,past:false}))]
   .map(entry=>({...entry,signal:calendarSignal(entry.event)}));
  const category=categoryFilter.value,level=levelFilter.value;
+ const filtered=Boolean(category||level);
  const items=filterCalendarEvents(allEntries,{category,level});
- $('#calendar-signal-status').textContent=category||level
+ $('#calendar-signal-status').textContent=filtered
   ? items.length?`${items.length} matching event window${items.length===1?'':'s'}.`:'No event windows match these filters.'
   : '';
  if(allEntries.some(({event})=>event.id===selected)&&!items.some(({event})=>event.id===selected)){
@@ -118,8 +120,9 @@ function drawCalendar(){
  }
  const eventLanes=scheduleEventStrips(multiMonth);
  const monthNames=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
- $('#life-timeline').innerHTML=Array.from({length:last-first+1},(_,i)=>{
-  const year=first+i;
+ const years=calendarYears(bounds,filtered?items.map(entry=>entry.event):undefined);
+ $('#life-timeline').hidden=years.length===0;
+ $('#life-timeline').innerHTML=years.map(year=>{
   const rowStart=year===first?firstMonth:0;
   const rowEnd=year===last?lastMonth:11;
   const months=monthNames.map((name,m)=>{
