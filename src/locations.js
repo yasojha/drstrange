@@ -85,6 +85,7 @@ export function setupLocations(form, onProfileSelected) {
  function lockDetails(locked){
   details.disabled=locked;
   editButton.hidden=!locked;
+  form.dispatchEvent(new Event('birthdetailschange'));
  }
  function applySelectedProfile(){
   ++locationRequest;
@@ -132,6 +133,7 @@ export function setupLocations(form, onProfileSelected) {
    const {latitude,longitude,accuracy}=position.coords;
    if(Math.abs(latitude)>65){status.textContent='This chart engine supports latitudes from 65° south to 65° north. Your location is outside that range.';return;}
    state.value='';render('custom');form.elements.lat.value=latitude.toFixed(6);form.elements.lon.value=longitude.toFixed(6);$('#location-details').open=true;
+   form.dispatchEvent(new Event('birthdetailschange'));
    status.textContent=`Current position selected (approximately ${Math.round(accuracy)} m accuracy). Use it only if this is your birthplace. Check the UTC offset at birth; GPS does not provide historical time zones.`;
   },error=>{if(request!==locationRequest)return;locationButton.disabled=false;status.textContent=error.code===1?'Location permission was denied. Select a city or enter coordinates instead.':'Could not get your location. Select a city or enter coordinates instead.';},{enableHighAccuracy:true,timeout:15000,maximumAge:0});
  });

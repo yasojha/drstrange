@@ -25,6 +25,13 @@ export function siderealLongitude(body,date,astronomy,ayanamsa=lahiriAdjustment(
  return wrap(astronomy.Ecliptic(astronomy.GeoVector(body,date,true)).elon-ayanamsa);
 }
 
+export function siderealAscendant(date,lat,lon,A,T=julianCenturies(date),ayanamsa=lahiriAdjustment(T)){
+ const rad=Math.PI/180,theta=(A.SiderealTime(date)*15+lon)*rad,eps=(23.439291-0.0130042*T)*rad;
+ return wrap(Math.atan2(Math.cos(theta),-Math.sin(theta)*Math.cos(eps)-Math.tan(lat*rad)*Math.sin(eps))/rad-ayanamsa);
+}
+
+export const moonPadaIndex=longitude=>Math.floor(longitude*108/360);
+
 export function chartAt(date,latitude,longitude,A){
  const lat=Number(latitude),lon=Number(longitude);
  if(!(date instanceof Date)||!Number.isFinite(date.getTime())||date.getUTCFullYear()<1899||date.getUTCFullYear()>2101)throw Error('Unsupported chart date.');
@@ -32,15 +39,14 @@ export function chartAt(date,latitude,longitude,A){
  const T=julianCenturies(date);
  // Approximate Lahiri precession, intentionally marked unvalidated for production.
  const ayanamsa=lahiriAdjustment(T);
- const rad=Math.PI/180,theta=(A.SiderealTime(date)*15+lon)*rad,eps=(23.439291-0.0130042*T)*rad;
- const asc=wrap(Math.atan2(Math.cos(theta),-Math.sin(theta)*Math.cos(eps)-Math.tan(lat*rad)*Math.sin(eps))/rad-ayanamsa);
+ const asc=siderealAscendant(date,lat,lon,A,T,ayanamsa);
  const bodies=['Sun','Moon','Mars','Mercury','Jupiter','Venus','Saturn'];
  const positions=bodies.map(name=>({name,longitude:siderealLongitude(name,date,A,ayanamsa)}));
  const node=wrap(125.04452-1934.136261*T+0.0020708*T*T+T*T*T/450000-ayanamsa);
  positions.push({name:'Rahu',longitude:node},{name:'Ketu',longitude:wrap(node+180)});
  const planets=positions.map(p=>({...p,sign:Math.floor(p.longitude/30),degree:p.longitude%30,house:houseOf(p.longitude,asc)}));
- const moon=planets.find(p=>p.name==='Moon').longitude,nak=Math.floor(moon/(360/27));
- return {version:1,date:date.toISOString(),ascendant:asc,ascSign:Math.floor(asc/30),ayanamsa,planets,nakshatra:NAKSHATRAS[nak],pada:Math.floor((moon%(360/27))/(360/108))+1,method:{zodiac:'sidereal',ayanamsa:'approximate Lahiri',houses:'whole sign',nodes:'mean',validation:'reference validation pending'}};
+ const moon=planets.find(p=>p.name==='Moon').longitude,padaIndex=moonPadaIndex(moon);
+ return {version:1,date:date.toISOString(),ascendant:asc,ascSign:Math.floor(asc/30),ayanamsa,planets,nakshatra:NAKSHATRAS[Math.floor(padaIndex/4)],pada:padaIndex%4+1,method:{zodiac:'sidereal',ayanamsa:'approximate Lahiri',houses:'whole sign',nodes:'mean',validation:'reference validation pending'}};
 }
 const rules=[
  {id:'career-sun',category:'Career',planet:'Sun',houses:[1,5,9,10],title:'Step into the role with your name on it.',text:'Your strongest work theme is ownership. Choose a responsibility where decisions, visibility and accountability sit with you. Waiting quietly for recognition is the weaker move.',action:'Ask to own one visible outcome from start to finish.'},
