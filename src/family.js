@@ -67,6 +67,25 @@ export function buildFamilyReading(chart) {
   };
 }
 
+export function includeFamilySubject(reading, subject) {
+  if (subject !== 'brother' && subject !== 'sister') return reading;
+  const siblings = reading.siblings;
+  const male = Number(subject === 'brother');
+  const female = Number(subject === 'sister');
+  const includeSubject = split => ({ male: split.male + male, female: split.female + female });
+  return {
+    ...reading,
+    siblings: {
+      ...siblings,
+      total: siblings.total + 1,
+      estimate: includeSubject(siblings.estimate),
+      alternatives: siblings.alternatives.map(includeSubject),
+      male: siblings.male.map(count => count + male),
+      female: siblings.female.map(count => count + female)
+    }
+  };
+}
+
 function compareSplit(estimate, male, female) {
   if (male === undefined && female === undefined) return;
   const complete = male !== undefined && female !== undefined;
@@ -86,26 +105,15 @@ function compareSplit(estimate, male, female) {
   }
   const total = male + female;
   if (total === estimate.total) {
-    return { kind: 'alternate', message: `The total matches (${total}). The split differs from the chart’s estimates.` };
+    return { kind: 'total', message: `The total matches (${total}). The split differs from the chart’s estimates.` };
   }
   return { kind: 'miss', message: `Your total is ${total}. The chart estimates ${estimate.total}.` };
 }
 
 export function checkFamilyCounts(reading, actual) {
-  const { brothers, sisters, paternalUncles, paternalAunts, children } = actual;
-  const results = {
+  const { brothers, sisters, paternalUncles, paternalAunts } = actual;
+  return {
     siblings: compareSplit(reading.siblings, brothers, sisters),
     paternal: compareSplit(reading.paternal, paternalUncles, paternalAunts)
   };
-  if (children === undefined) return results;
-
-  const estimate = reading.children.total;
-  if (children > estimate) {
-    results.children = { kind: 'miss', message: `Your count already exceeds the chart’s estimate of ${estimate}.` };
-  } else if (children === estimate) {
-    results.children = { kind: 'match', message: 'Your count so far matches the chart’s estimate.' };
-  } else {
-    results.children = { kind: 'open', message: `Your count so far is below the estimate of ${estimate}.` };
-  }
-  return results;
 }

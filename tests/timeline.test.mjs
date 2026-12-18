@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {calendarBounds,calendarYears,periodSegment,scheduleEventStrips,spansMonths} from '../src/timeline.js';
+import {calendarBounds,calendarPeriodTracks,calendarYears,periodSegment,scheduleEventStrips,spansMonths} from '../src/timeline.js';
 
 test('shared calendar begins with the earliest past prediction and continues through the selected forecast horizon',()=>{
  const past=[{start:new Date('2018-04-01')},{start:new Date('2014-09-19')}];
@@ -49,4 +49,19 @@ test('multi-month event windows share a track only when their dates do not overl
  assert.equal(spansMonths(first.event),true);
  assert.equal(spansMonths(touching.event),false);
  assert.deepEqual(scheduleEventStrips([touching,overlap,first]),[[first,touching],[overlap]]);
+});
+
+
+test('period lanes are opt-in and compact around tracks with segments in the year', () => {
+ const periods=[
+  {id:'saturn',lane:'saturn',start:new Date('2028-02-05'),end:new Date('2028-10-03')},
+  {id:'maha',lane:'mahadasha',start:new Date('2027-06-01'),end:new Date('2029-05-01')},
+  {id:'antar',lane:'antardasha',start:new Date('2028-01-01'),end:new Date('2029-01-01')}
+ ];
+ assert.deepEqual(calendarPeriodTracks(periods,[],2028,0,11),[]);
+ assert.deepEqual(calendarPeriodTracks(periods,['saturn'],2027,0,11),[]);
+ assert.deepEqual(calendarPeriodTracks(periods,['saturn','antardasha'],2028,0,11).map(track=>track.lane),['saturn','antardasha']);
+ const tracks=calendarPeriodTracks(periods,['mahadasha'],2028,0,11);
+ assert.equal(tracks[0].segments[0].period.id,'maha');
+ assert.deepEqual(tracks[0].segments[0].segment,{left:0,right:100,continuesBefore:true,continuesAfter:true});
 });

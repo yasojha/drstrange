@@ -20,13 +20,29 @@ function drawChart(){
  document.querySelectorAll('[data-house]').forEach(el=>{const select=()=>{selected=Number(el.dataset.house);drawChart();showHouse();$('#chart').querySelector(`[data-house="${selected}"]`).focus({preventScroll:true});};el.addEventListener('click',select);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select();}});});
 }
 function showHouse(){const p=chart.planets.filter(p=>p.house===selected);$('#house-detail').textContent=`House ${selected} · ${topics[selected-1]} · ${SIGNS[(chart.ascSign+selected-1)%12]}. ${p.length?p.map(p=>p.name).join(', '):'No planets here. An empty house does not mean this area of life is absent.'}`;}
-function update(isExample){
- const input={...captureProfile(form),...Object.fromEntries(new FormData(form))};const next=calculate(input,window.Astronomy);const location=input.returnLocation==='custom'?{lat:input.returnLat,lon:input.returnLon}:{lat:input.lat,lon:input.lon};if(input.returnLocation==='custom'&&(!input.returnLat.trim()||!input.returnLon.trim()))throw Error('Enter your current coordinates.');const forecastStart=new Date(input.forecastStart+'T00:00:00Z');if(!Number.isFinite(+forecastStart)||forecastStart<next.date||forecastStart.getUTCFullYear()>2089)throw Error('Choose a forecast start after birth and before 2090.');chart=next;example=isExample;selected=1;
+function update(isExample,birthTimeOverride){
+ const input={...captureProfile(form),...Object.fromEntries(new FormData(form)),...birthTimeOverride};const next=calculate(input,window.Astronomy);const location=input.returnLocation==='custom'?{lat:input.returnLat,lon:input.returnLon}:{lat:input.lat,lon:input.lon};if(input.returnLocation==='custom'&&(!input.returnLat.trim()||!input.returnLon.trim()))throw Error('Enter your current coordinates.');const forecastStart=new Date(input.forecastStart+'T00:00:00Z');if(!Number.isFinite(+forecastStart)||forecastStart<next.date||forecastStart.getUTCFullYear()>2089)throw Error('Choose a forecast start after birth and before 2090.');chart=next;example=isExample;selected=1;
+ if(birthTimeOverride){
+  if($('#birth-details').disabled)$('#edit-birth-details').click();
+  form.elements.date.value=input.date;
+  form.elements.time.value=input.time;
+  form.dispatchEvent(new Event('birthdetailschange'));
+ }
  $('#chart-title').textContent=isExample?'A moment, mapped.':input.name.trim()?`${input.name.trim()}’s kundali`:'Your moment, mapped.';
  const date=new Date(input.date+'T12:00:00Z').toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
  $('#chart-subtitle').textContent=`${isExample?'Example chart · ':''}${date}, ${input.time} · ${input.city==='custom'?`${input.lat}°, ${input.lon}°`:$('#city').selectedOptions[0].textContent}`;
  const moon=chart.planets.find(p=>p.name==='Moon');$('#chart-stats').innerHTML=[['RISING SIGN',SIGNS[chart.ascSign]],['MOON SIGN',SIGNS[moon.sign]],['BIRTH STAR',chart.nakshatra]].map(([k,v])=>`<div class="stat"><span>${k}</span><strong>${v}</strong></div>`).join('');
- $('#planet-table').innerHTML=chart.planets.map(p=>`<tr><td>${p.name}</td><td>${SIGNS[p.sign]}</td><td>${p.degree.toFixed(2)}°</td><td>${p.house}</td></tr>`).join('');drawChart();showHouse();renderFamilyCheck(chart,JSON.stringify([input.name.trim(),input.gender,input.date,Number(input.lat),Number(input.lon)]));startLifeHistory(input,isExample,location);
+ $('#planet-table').innerHTML=chart.planets.map(p=>`<tr><td>${p.name}</td><td>${SIGNS[p.sign]}</td><td>${p.degree.toFixed(2)}°</td><td>${p.house}</td></tr>`).join('');drawChart();showHouse();renderFamilyCheck(chart,input,applyFamilyTime,Boolean(birthTimeOverride));startLifeHistory(input,isExample,location);
+}
+function applyFamilyTime(candidate,baseline){
+ const current=captureProfile(form);
+ const birthFields=['name','gender','date','time','lat','lon','offset','city'];
+ if(birthFields.some(field=>current[field]!==baseline[field])){
+  throw Error('The birth details changed. Recalculate the chart before using a suggestion.');
+ }
+ if(!form.checkValidity())throw Error('Complete the birth and forecast details before using a suggestion.');
+ update(false,{date:candidate.date,time:candidate.time});
+ $('#form-error').textContent='';
 }
 $('#return-location').addEventListener('change',()=>{const custom=$('#return-location').value==='custom';$('#return-coordinates').hidden=!custom;form.elements.returnLat.required=custom;form.elements.returnLon.required=custom;});
 function calculateFromForm(scrollToChart=false){

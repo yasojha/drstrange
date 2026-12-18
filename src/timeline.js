@@ -42,6 +42,16 @@ export function periodSegment(period,year,firstMonth,lastMonth){
  };
 }
 
+export function calendarPeriodTracks(periods, visibleLanes, year, firstMonth, lastMonth){
+ return visibleLanes.flatMap(lane=>{
+  const segments=periods.filter(period=>period.lane===lane).flatMap(period=>{
+   const segment=periodSegment(period,year,firstMonth,lastMonth);
+   return segment?[{period,segment}]:[];
+  });
+  return segments.length?[{lane,segments}]:[];
+ });
+}
+
 export function spansMonths(event){
  const start=new Date(event.start),last=new Date(+event.end-1);
  return start.getUTCFullYear()!==last.getUTCFullYear()||start.getUTCMonth()!==last.getUTCMonth();

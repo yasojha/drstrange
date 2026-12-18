@@ -1,5 +1,5 @@
 import {reviewSummary} from './history.js';
-import {calendarBounds,calendarYears,periodSegment,scheduleEventStrips,spansMonths} from './timeline.js';
+import {calendarBounds,calendarPeriodTracks,calendarYears,periodSegment,scheduleEventStrips,spansMonths} from './timeline.js';
 import {buildDashboard,lineChart} from './dashboard.js';
 import {calendarSignal,filterCalendarEvents} from './calendar-signals.js';
 const $=s=>document.querySelector(s);
@@ -11,6 +11,7 @@ let periods=[],selectedYear=null;
 let drawerTimer=null,drawerScroll=0;
 const categoryFilter=$('#calendar-signal-category');
 const levelFilter=$('#calendar-signal-level');
+const periodFilters=[...document.querySelectorAll('[data-period-lane]')];
 const states={match:'Matches',miss:'Doesn’t match',unsure:'Not sure'};
 export function startLifeHistory(input,example,location){
  closeDrawer(true);
@@ -40,7 +41,8 @@ function updateSummary(){
  $('#life-summary').innerHTML=[['Matches',s.matches],['Doesn’t match',s.misses],['Not sure',s.unsure],['Not reviewed',s.unreviewed]].map(([name,n])=>`<div><strong>${n}</strong><span>${name}</span></div>`).join('');
  $('#life-review-progress').textContent=`${s.total-s.unreviewed} of ${s.total} reviewed. This is your assessment, not a measured accuracy score.`;
 }
-const periodTracks=[['saturn','Shani transits'],['mahadasha','Mahadasha'],['antardasha','Antardasha']];
+const periodLabels={saturn:'Shani transits',mahadasha:'Mahadasha',antardasha:'Antardasha'};
+const visiblePeriodLanes=()=>periodFilters.filter(filter=>filter.checked).map(filter=>filter.dataset.periodLane);
 const periodTitle=period=>period.kind==='mahadasha'? `${period.maha} Mahadasha`
  : period.kind==='antardasha'?`${period.maha} Mahadasha · ${period.bhukti} Antardasha`:period.label;
 
@@ -48,16 +50,12 @@ function stripStyle({left,right,continuesBefore,continuesAfter}){
  return `class="calendar-strip ${continuesBefore?'continues-before':''} ${continuesAfter?'continues-after':''}" style="--left:${left}%;--right:${100-right}%"`;
 }
 
-function renderPeriodTracks(year,firstMonth,lastMonth){
- return periodTracks.map(([lane,label])=>{
-  const strips=periods.filter(period=>period.lane===lane).flatMap(period=>{
-   const segment=periodSegment(period,year,firstMonth,lastMonth);
-   if(!segment)return [];
-   const title=`${periodTitle(period)} · ${range(period)}`;
-   return [`<button type="button" ${stripStyle(segment)} data-kind="${period.kind}" data-period="${period.id}" data-year="${year}" aria-pressed="${selected===period.id}" aria-label="${escape(title)}" title="${escape(title)}"><span>${escape(period.label)}</span></button>`];
-  });
-  return `<div class="calendar-track" role="group" aria-label="${label}">${strips.join('')}</div>`;
- }).join('');
+function renderPeriodTrack({lane,segments},year,row){
+ const strips=segments.map(({period,segment})=>{
+  const title=`${periodTitle(period)} · ${range(period)}`;
+  return `<button type="button" ${stripStyle(segment)} data-kind="${period.kind}" data-period="${period.id}" data-year="${year}" aria-pressed="${selected===period.id}" aria-label="${escape(title)}" title="${escape(title)}"><span>${escape(period.label)}</span></button>`;
+ });
+ return `<div class="calendar-track" style="grid-row:${row}" role="group" aria-label="${periodLabels[lane]}">${strips.join('')}</div>`;
 }
 
 function signalBadge(signal){
@@ -95,6 +93,7 @@ function drawCalendar(){
  const {startYear:first,startMonth:firstMonth,endYear:last,endMonth:lastMonth}=bounds;
  $('#calendar-range').textContent=`${date(bounds.first)} → ${date(new Date(+bounds.last-1))}`;
  const byMonth=new Map(),multiMonth=[];
+ const visibleLanes=visiblePeriodLanes();
  const allEntries=[...report.events.map(event=>({event,past:true})),...ranked.map(event=>({event,past:false}))]
   .map(entry=>({...entry,signal:calendarSignal(entry.event)}));
  const category=categoryFilter.value,level=levelFilter.value;
@@ -103,7 +102,9 @@ function drawCalendar(){
  $('#calendar-signal-status').textContent=filtered
   ? items.length?`${items.length} matching event window${items.length===1?'':'s'}.`:'No event windows match these filters.'
   : '';
- if(allEntries.some(({event})=>event.id===selected)&&!items.some(({event})=>event.id===selected)){
+ const selectedPeriod=periods.find(period=>period.id===selected);
+ if((selectedPeriod&&!visibleLanes.includes(selectedPeriod.lane))||
+    (allEntries.some(({event})=>event.id===selected)&&!items.some(({event})=>event.id===selected))){
   closeDrawer(true);
   selected=null;
   selectedYear=null;
@@ -131,15 +132,26 @@ function drawCalendar(){
    const past=entries.some(entry=>entry.past),future=entries.some(entry=>!entry.past);
    return `<div class="calendar-month ${past?'has-events':''} ${future?'has-forecast':''}"><span>${name}</span>${entries.map(entry=>renderEventButton(entry,year)).join('')}</div>`;
   });
+  const availablePeriods=calendarPeriodTracks(periods,visibleLanes,year,rowStart,rowEnd);
   const eventTracks=renderEventTracks(eventLanes,year,rowStart,rowEnd);
-  const eventRows=eventTracks.map((track,index)=>`<div class="calendar-track calendar-event-track" style="grid-row:${5+index}" role="group" aria-label="Event windows">${track}</div>`).join('');
-  const labels=periodTracks.map(([,label])=>`<span>${label}</span>`).join('');
-  return `<section class="calendar-year" aria-label="${year}"><div class="calendar-year-labels"><strong>${year}</strong>${labels}${eventTracks.length?'<span class="calendar-event-label">Events</span>':''}</div><div class="calendar-year-grid"><div class="calendar-months">${months.join('')}</div>${renderPeriodTracks(year,rowStart,rowEnd)}${eventRows}</div></section>`;
+  const firstEventRow=2+availablePeriods.length;
+  const eventRows=eventTracks.map((track,index)=>`<div class="calendar-track calendar-event-track" style="grid-row:${firstEventRow+index}" role="group" aria-label="Event windows">${track}</div>`).join('');
+  const labels=availablePeriods.map(({lane},index)=>`<span style="grid-row:${index+2}">${periodLabels[lane]}</span>`).join('');
+  const periodRows=availablePeriods.map((track,index)=>renderPeriodTrack(track,year,index+2)).join('');
+  const eventLabel=eventTracks.length?`<span style="grid-row:${firstEventRow}">Events</span>`:'';
+  return `<section class="calendar-year" aria-label="${year}"><div class="calendar-year-labels"><strong>${year}</strong>${labels}${eventLabel}</div><div class="calendar-year-grid"><div class="calendar-months">${months.join('')}</div>${periodRows}${eventRows}</div></section>`;
  }).join('');
- $('#life-event-key').innerHTML='<span class="calendar-legend past">● Past candidate</span><span class="calendar-legend future">● Positive window</span><span class="calendar-legend caution">● Watch out</span><span class="calendar-legend historical">● Past ranked window</span><span class="calendar-legend sade-sati">● Shani Sade Sati</span><span class="calendar-legend dhaiya">● Shani Dhaiya</span><span class="calendar-legend mahadasha">● Mahadasha</span><span class="calendar-legend antardasha">● Antardasha</span>';
+ const periodLegend=[
+  ['saturn','sade-sati','Shani Sade Sati'],
+  ['saturn','dhaiya','Shani Dhaiya'],
+  ['mahadasha','mahadasha','Mahadasha'],
+  ['antardasha','antardasha','Antardasha']
+ ].filter(([lane])=>visibleLanes.includes(lane))
+  .map(([,style,label])=>`<span class="calendar-legend ${style}">● ${label}</span>`).join('');
+ $('#life-event-key').innerHTML='<span class="calendar-legend past">● Past candidate</span><span class="calendar-legend future">● Positive window</span><span class="calendar-legend caution">● Watch out</span><span class="calendar-legend historical">● Past ranked window</span>'+periodLegend;
 }
 
-for(const filter of [categoryFilter,levelFilter]){
+for(const filter of [categoryFilter,levelFilter,...periodFilters]){
  filter.addEventListener('change',()=>{if(report)drawCalendar();});
 }
 

@@ -55,14 +55,21 @@
   <p class="small birth-time-note">Times are local to the entered UTC offset and use an approximate Lahiri calculation. A traditional naming sound can help narrow the window.</p>
  </div>
 </section>
-<div class="chart-card"><div class="card-heading"><div><h2 id="chart-title">A moment, mapped.</h2></div><span class="pill">NORTH INDIAN</span></div><p id="chart-subtitle" class="muted">Example chart · 1 January 1990, 12:00 · New Delhi</p><div class="chart-wrap" id="chart"></div><div class="chart-stats" id="chart-stats"></div><div class="chart-footer"><span>Tap a house to explore it</span><button id="download" class="text-button">Download chart ↓</button></div><div id="house-detail" class="house-detail" aria-live="polite"></div><details class="placements"><summary>Explore planetary placements</summary><div class="table-scroll"><table><thead><tr><th>Planet</th><th>Sign</th><th>Degree</th><th>House</th></tr></thead><tbody id="planet-table"></tbody></table></div></details></div>
+<div class="chart-card"><div class="card-heading"><div><h2 id="chart-title" tabindex="-1">A moment, mapped.</h2></div><span class="pill">NORTH INDIAN</span></div><p id="chart-subtitle" class="muted">Example chart · 1 January 1990, 12:00 · New Delhi</p><div class="chart-wrap" id="chart"></div><div class="chart-stats" id="chart-stats"></div><div class="chart-footer"><span>Tap a house to explore it</span><button id="download" class="text-button">Download chart ↓</button></div><div id="house-detail" class="house-detail" aria-live="polite"></div><details class="placements"><summary>Explore planetary placements</summary><div class="table-scroll"><table><thead><tr><th>Planet</th><th>Sign</th><th>Degree</th><th>House</th></tr></thead><tbody id="planet-table"></tbody></table></div></details></div>
 </div></section>
 <section id="family-check" class="family-check" aria-labelledby="family-title" hidden>
 <h2 id="family-title">Family count check</h2>
-<p>Enter your actual counts to compare them with the chart. Count your brothers and sisters without including yourself. Leave unknown counts blank.</p>
+<p>Enter your actual counts to compare them with the chart. Include the person whose chart you’re reviewing in the brother or sister count. Leave unknown counts blank.</p>
 <form class="family-counts">
  <fieldset data-family-group="siblings">
   <legend>Brothers and sisters</legend>
+  <label class="family-subject">Include this person as
+   <select id="family-subject">
+    <option value="">Choose brother or sister</option>
+    <option value="brother">A brother</option>
+    <option value="sister">A sister</option>
+   </select>
+  </label>
   <table>
    <thead><tr><th scope="col">Relation</th><th scope="col">Estimate</th><th scope="col">Actual</th></tr></thead>
    <tbody>
@@ -83,17 +90,30 @@
   </table>
   <p class="family-feedback" role="status"></p>
  </fieldset>
- <fieldset data-family-group="children">
-  <legend>Children</legend>
-  <table>
-   <thead><tr><th scope="col">Relation</th><th scope="col">Estimate</th><th scope="col">Actual</th></tr></thead>
-   <tbody>
-    <tr><th scope="row">Children so far</th><td data-family-estimate="children"></td><td><input name="children" type="number" min="0" max="99" step="1" inputmode="numeric" aria-label="Actual children so far"></td></tr>
-   </tbody>
-  </table>
-  <p class="family-feedback" role="status"></p>
- </fieldset>
 </form>
+<section class="family-time-search" aria-labelledby="family-time-title">
+ <h3 id="family-time-title">Compare nearby birth times</h3>
+ <p id="family-time-anchor"></p>
+ <p>Enter sibling counts to look for closer matches on the birth date. A match can suggest a window to check against independent records.</p>
+ <div class="family-time-options">
+  <label><input type="checkbox" id="family-use-paternal"> Use father’s side as a clue</label>
+  <label><input type="checkbox" id="family-adjacent-days"> Include the day before and after</label>
+ </div>
+ <button type="button" class="primary" id="family-time-search">Find better-fitting times <span aria-hidden="true">↗</span></button>
+ <p id="family-time-status" role="status"></p>
+ <ol id="family-time-results" class="family-time-results" hidden></ol>
+</section>
+<dialog id="family-time-preview" class="family-time-preview" aria-labelledby="family-preview-title">
+ <h3 id="family-preview-title">Kundali preview</h3>
+ <p id="family-preview-date"></p>
+ <div id="family-preview-chart" class="chart-wrap"></div>
+ <p id="family-preview-outcome"></p>
+ <p id="family-preview-error" class="error" role="alert"></p>
+ <div class="family-preview-actions">
+  <button type="button" class="text-button" id="family-preview-close" autofocus>Back to suggestions</button>
+  <button type="button" class="primary" id="family-preview-apply">Use this date and time <span aria-hidden="true">↗</span></button>
+ </div>
+</dialog>
 <details><summary>Family breakdown and alternate splits</summary>
 <dl class="family-breakdown">
 <dt>Siblings</dt><dd id="family-sibling-splits"></dd>
@@ -120,6 +140,12 @@
  </select>
  <p id="calendar-signal-status" role="status"></p>
 </div>
+<fieldset class="calendar-period-options">
+ <legend>Show astrology periods</legend>
+ <label><input type="checkbox" data-period-lane="saturn"> Shani transits</label>
+ <label><input type="checkbox" data-period-lane="mahadasha"> Mahadasha</label>
+ <label><input type="checkbox" data-period-lane="antardasha"> Antardasha</label>
+</fieldset>
 <div id="life-timeline" class="life-timeline" role="region" aria-label="Calendar timeline" tabindex="0"></div><div id="life-event-key" class="life-event-key" aria-label="Timeline event key"></div><p class="timeline-caption">Past and future event windows are estimates, not exact dates. Window ranks compare signals within each type; they are not probabilities or validated event timing.</p></div><div id="timeline-detail" class="timeline-detail" aria-live="polite"><p id="timeline-prompt" class="timeline-prompt">Select an item on the calendar to read it.</p><div id="life-cards" class="life-cards"></div><div id="future-detail" hidden></div></div><details class="review-summary-disclosure"><summary>Past review progress</summary><div id="life-summary" class="life-summary" aria-live="polite"></div><p id="life-review-progress" class="small"></p><p class="life-guidance">Mark “Matches” only when the major event, its consequences and the date window all fit. Ordinary age-related milestones do not count. Past charts currently assume the birthplace was also the residence.</p></details><p class="small">Your answers stay in this tab and are cleared when you refresh or change the birth details. Download your review to keep it. Answers do not change the predictions.</p><div class="reflection"><button id="method-open" class="text-button">Calculation method & limits ↗</button><button id="audit-download" class="text-button">Download calculation data ↓</button></div></div></section>
 
 </main><footer><a class="brand" href="#">✳ <span>vedik</span></a><p>Your timeline, in plain words.</p><small>Astrological interpretations, not guaranteed outcomes.</small></footer>

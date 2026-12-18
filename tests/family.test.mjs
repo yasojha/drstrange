@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildFamilyReading, checkFamilyCounts } from '../src/family.js';
+import { buildFamilyReading, checkFamilyCounts, includeFamilySubject } from '../src/family.js';
 
 // This hand-checkable fixture forces the contributor distances to equal the target houses.
 const chart = {
@@ -44,9 +44,24 @@ test('one brother and three sisters can match an alternate when the main estimat
   assert.equal(checkFamilyCounts(reading, { brothers: 3 }).siblings.kind, 'miss');
 });
 
-test('children so far can be below, equal to, or above the chart estimate', () => {
+test('the subject is counted once in every sibling split, with paternal counts untouched', () => {
   const reading = buildFamilyReading(chart);
-  assert.equal(checkFamilyCounts(reading, { children: 0 }).children.kind, 'open');
-  assert.equal(checkFamilyCounts(reading, { children: 4 }).children.kind, 'match');
-  assert.equal(checkFamilyCounts(reading, { children: 5 }).children.kind, 'miss');
+  const sister = includeFamilySubject(reading, 'sister');
+  const brother = includeFamilySubject(reading, 'brother');
+  assert.deepEqual(sister.siblings.estimate, { male: 1, female: 4 });
+  assert.deepEqual(sister.siblings.alternatives, [{ male: 2, female: 3 }, { male: 3, female: 2 }]);
+  assert.deepEqual(brother.siblings.estimate, { male: 2, female: 3 });
+  assert.equal(sister.siblings.total, reading.siblings.total + 1);
+  assert.equal(sister.paternal, reading.paternal);
+  assert.equal(checkFamilyCounts(sister, { brothers: 1, sisters: 4 }).siblings.kind, 'match');
+  assert.equal(checkFamilyCounts(reading, { brothers: 1, sisters: 4 }).siblings.kind, 'miss');
+});
+
+
+test('actual children do not affect the family-count comparison', () => {
+  const reading = buildFamilyReading(chart);
+  assert.deepEqual(
+    checkFamilyCounts(reading, { brothers: 1, sisters: 3, children: 99 }),
+    checkFamilyCounts(reading, { brothers: 1, sisters: 3 })
+  );
 });
