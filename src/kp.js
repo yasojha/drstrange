@@ -14,21 +14,39 @@ export function stellarLords(longitude){
  }
  return {starLord,subLord,starIndex:index};
 }
-export function planetaryPeriod(moonLongitude,birth,at){
- const moon=wrap(moonLongitude),starIndex=Math.floor((moon+1e-10)/STAR)%27,first=ORDER[starIndex%9];
- const elapsed=(moon-starIndex*STAR)/STAR*YEARS[first];
- let start=+birth-elapsed*YEAR_MS;
+export function* vimshottariMahadashas(moonLongitude,birth){
+ const moon=wrap(moonLongitude);
+ const starIndex=Math.floor((moon+1e-10)/STAR)%27;
+ const first=starIndex%ORDER.length;
+ const elapsed=Math.max(0,(moon-starIndex*STAR)/STAR)*YEARS[ORDER[first]];
+ let start=Math.round(+birth-elapsed*YEAR_MS);
  for(let i=0;i<20;i++){
-  const maha=ORDER[(ORDER.indexOf(first)+i)%9],end=start+YEARS[maha]*YEAR_MS;
-  if(+at<end){
-   let subStart=start;
-   for(let j=0;j<9;j++){
-    const bhukti=ORDER[(ORDER.indexOf(maha)+j)%9],subEnd=subStart+YEARS[maha]*YEARS[bhukti]/120*YEAR_MS;
-    if(+at<subEnd||j===8)return {maha,bhukti,start:new Date(start),end:new Date(end),subStart:new Date(subStart),subEnd:new Date(subEnd)};
-    subStart=subEnd;
-   }
-  }
+  const maha=ORDER[(first+i)%ORDER.length];
+  const end=start+YEARS[maha]*YEAR_MS;
+  yield {maha,start:new Date(start),end:new Date(end)};
   start=end;
+ }
+}
+
+export function* vimshottariAntardashas({maha,start,end}){
+ const first=ORDER.indexOf(maha);
+ const duration=+end-+start;
+ let elapsed=0,subStart=start;
+ for(let i=0;i<ORDER.length;i++){
+  const bhukti=ORDER[(first+i)%ORDER.length];
+  elapsed+=YEARS[bhukti];
+  const subEnd=new Date(+start+Math.round(duration*elapsed/120));
+  yield {bhukti,subStart,subEnd};
+  subStart=subEnd;
+ }
+}
+
+export function planetaryPeriod(moonLongitude,birth,at){
+ for(const major of vimshottariMahadashas(moonLongitude,birth)){
+  if(at>=major.end)continue;
+  for(const minor of vimshottariAntardashas(major)){
+   if(at<minor.subEnd)return {...major,...minor};
+  }
  }
  throw Error('Date is outside supported planetary periods.');
 }

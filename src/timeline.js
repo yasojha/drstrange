@@ -1,8 +1,50 @@
-// Bounds for the shared calendar. Earlier years have no reason to be shown.
 export function calendarBounds(events,forecast,asOf){
- const firstEvent=events.reduce((earliest,e)=>!earliest||+e.start<+earliest?e.start:earliest,null);
- const first=firstEvent||forecast?.from,last=events.reduce((latest,e)=>!latest||+e.end>+latest?e.end:latest,forecast?.events.at(-1)?.end||forecast?.from||asOf);
- if(!first||!last)return null;
+ const first=events.reduce((earliest,event)=>earliest===null||+event.start<+earliest?event.start:earliest,forecast?.from??null);
+ const last=events.reduce((latest,event)=>+event.end>+latest?event.end:latest,forecast?.to??forecast?.from??asOf);
+ if(first===null||!last||+first>=+last)return null;
  const start=new Date(first),end=new Date(last);
- return {startYear:start.getUTCFullYear(),startMonth:start.getUTCMonth(),endYear:end.getUTCFullYear(),endMonth:end.getUTCMonth(),first:start,last:end};
+ const lastVisible=new Date(+end-1);
+ return {
+  startYear:start.getUTCFullYear(),startMonth:start.getUTCMonth(),
+  endYear:lastVisible.getUTCFullYear(),endMonth:lastVisible.getUTCMonth(),
+  first:start,last:end
+ };
+}
+
+function monthPosition(instant){
+ const date=new Date(instant);
+ const year=date.getUTCFullYear(),month=date.getUTCMonth();
+ const start=Date.UTC(year,month,1),end=Date.UTC(year,month+1,1);
+ return year*12+month+(+date-start)/(end-start);
+}
+
+export function periodSegment(period,year,firstMonth,lastMonth){
+ const rowStart=Date.UTC(year,firstMonth,1);
+ const rowEnd=Date.UTC(year,lastMonth+1,1);
+ const start=Math.max(+period.start,rowStart);
+ const end=Math.min(+period.end,rowEnd);
+ if(start>=end)return null;
+ const from=year*12;
+ return {
+  left:(monthPosition(start)-from)/12*100,
+  right:(monthPosition(end)-from)/12*100,
+  continuesBefore:+period.start<rowStart,
+  continuesAfter:+period.end>rowEnd
+ };
+}
+
+export function spansMonths(event){
+ const start=new Date(event.start),last=new Date(+event.end-1);
+ return start.getUTCFullYear()!==last.getUTCFullYear()||start.getUTCMonth()!==last.getUTCMonth();
+}
+
+export function scheduleEventStrips(events){
+ const lanes=[];
+ const ordered=[...events].sort((a,b)=>+a.event.start-+b.event.start||+b.event.end-+a.event.end);
+ for(const entry of ordered){
+  const lane=lanes.find(items=>items.at(-1).event.end<=entry.event.start);
+  if(lane)lane.push(entry);
+  else lanes.push([entry]);
+ }
+ return lanes;
 }

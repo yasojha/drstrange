@@ -104,3 +104,41 @@
 .prasna-loss-summary dt{font-size:11px;color:#616757;margin-bottom:4px}
 .prasna-loss-summary dd{margin:0;line-height:1.55}
 .prasna-loss-summary dd p{margin:3px 0 0;font-size:12px}
+
+/* Every row uses the same month columns. Period strips can start within a month. */
+.life-timeline{overflow-x:auto;overscroll-behavior-x:contain}
+.calendar-year{display:grid;grid-template-columns:86px minmax(0,1fr);column-gap:0;row-gap:4px;min-width:900px}
+.calendar-year-labels,.calendar-year-grid{display:contents}
+.calendar-year-labels>*{grid-column:1;position:sticky;left:0;z-index:2;background:#faf8f1;padding-right:8px}
+.calendar-year-labels>strong{grid-row:1;font:18px Georgia,serif;color:var(--green);padding-top:6px}
+.calendar-year-labels>span{font-size:10px;font-weight:600;color:var(--green);align-content:center}
+.calendar-year-labels>span:nth-child(2){grid-row:2}
+.calendar-year-labels>span:nth-child(3){grid-row:3}
+.calendar-year-labels>span:nth-child(4){grid-row:4}
+.calendar-year .calendar-months{grid-column:2;grid-row:1;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0}
+.calendar-year .calendar-month{min-width:0;min-height:30px;border-radius:0;border-right:0;overflow-wrap:anywhere}
+.calendar-year .calendar-month:last-child{border-right:1px solid #e5e5d9}
+.calendar-year .calendar-month.outside-calendar{visibility:hidden}
+.calendar-track{grid-column:2;position:relative;min-height:28px;background:repeating-linear-gradient(90deg,transparent 0 calc(100% / 12 - 1px),#dddccf calc(100% / 12 - 1px) calc(100% / 12))}
+.calendar-track:nth-child(2){grid-row:2}
+.calendar-track:nth-child(3){grid-row:3}
+.calendar-track:nth-child(4){grid-row:4}
+.calendar-strip{position:absolute;inset:1px var(--right) 1px var(--left);text-align:left;border:1px solid #faf8f1;border-radius:4px;padding:0;font-weight:700;font-size:10px;display:flex;align-items:center;white-space:nowrap}
+.calendar-strip>span{overflow:hidden;text-overflow:ellipsis;padding:0 6px}
+.calendar-strip.continues-before{border-start-start-radius:0;border-end-start-radius:0;border-left-style:dashed}
+.calendar-strip.continues-after{border-start-end-radius:0;border-end-end-radius:0;border-right-style:dashed}
+.calendar-strip:focus-visible,.calendar-strip[aria-pressed=true]{z-index:1;outline:2px solid currentColor;outline-offset:-2px}
+.calendar-strip[data-kind=sade-sati]{background:#eadbf0;color:#5a3566}
+.calendar-strip[data-kind=dhaiya]{background:#f4e2cd;color:#704b29}
+.calendar-strip[data-kind=mahadasha]{background:#dce7d5;color:#344b2f}
+.calendar-strip[data-kind=antardasha]{background:#dce8f1;color:#2b4f69}
+.calendar-legend.sade-sati{color:#6a4077}
+.calendar-legend.dhaiya{color:#80572c}
+.calendar-legend.mahadasha{color:#3c5637}
+.calendar-legend.antardasha{color:#355c7a}
+
+.calendar-year-labels>.calendar-event-label{grid-row:5}
+.calendar-strip[data-kind=past-event]{background:#e9eddf;color:#304d36}
+.calendar-strip[data-kind=positive-window]{background:#dcebdc;color:#255638}
+.calendar-strip[data-kind=historical-window]{background:#dce7f1;color:#33546e}
+.calendar-strip[data-kind=caution-window]{background:#f4ded1;color:#803f31}

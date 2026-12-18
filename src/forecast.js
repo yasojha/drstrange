@@ -1,8 +1,8 @@
-import {calculate,chartAt,wrap,houseOf} from './engine.js';
+import {calculate,chartAt,wrap,houseOf,siderealLongitude} from './engine.js';
 import {kpTimingCheck} from './kp.js';
 const DAY=86400000;
 export const delta=(a,b)=>wrap(a-b+180)-180;
-export function solarLongitude(date,A){const T=(date.getTime()/DAY+2440587.5-2451545)/36525;return wrap(A.Ecliptic(A.GeoVector('Sun',date,true)).elon-(23.8530556+(5028.796195*T+1.1054348*T*T)/3600));}
+export function solarLongitude(date,A){return siderealLongitude('Sun',date,A);}
 // Root tolerance is numerical precision only, not ephemeris accuracy.
 export function solarReturn(target,near,A){
  let lo=near.getTime()-8*DAY,hi=near.getTime()+8*DAY;

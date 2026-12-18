@@ -13,17 +13,29 @@ export function birthInstant(date,time,offset){
 export function calculate(input,A){
  return chartAt(birthInstant(input.date,input.time,input.offset),input.lat,input.lon,A);
 }
+function julianCenturies(date){
+ return (date.getTime()/86400000+2440587.5-2451545)/36525;
+}
+
+function lahiriAdjustment(centuries){
+ return 23.8530556+(5028.796195*centuries+1.1054348*centuries*centuries)/3600;
+}
+
+export function siderealLongitude(body,date,astronomy,ayanamsa=lahiriAdjustment(julianCenturies(date))){
+ return wrap(astronomy.Ecliptic(astronomy.GeoVector(body,date,true)).elon-ayanamsa);
+}
+
 export function chartAt(date,latitude,longitude,A){
  const lat=Number(latitude),lon=Number(longitude);
  if(!(date instanceof Date)||!Number.isFinite(date.getTime())||date.getUTCFullYear()<1899||date.getUTCFullYear()>2101)throw Error('Unsupported chart date.');
  if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>65||Math.abs(lon)>180)throw Error('Enter latitude between −65 and 65, and longitude between −180 and 180.');
- const jd=date.getTime()/86400000+2440587.5,T=(jd-2451545)/36525;
+ const T=julianCenturies(date);
  // Approximate Lahiri precession, intentionally marked unvalidated for production.
- const ayanamsa=23.8530556+(5028.796195*T+1.1054348*T*T)/3600;
+ const ayanamsa=lahiriAdjustment(T);
  const rad=Math.PI/180,theta=(A.SiderealTime(date)*15+lon)*rad,eps=(23.439291-0.0130042*T)*rad;
  const asc=wrap(Math.atan2(Math.cos(theta),-Math.sin(theta)*Math.cos(eps)-Math.tan(lat*rad)*Math.sin(eps))/rad-ayanamsa);
  const bodies=['Sun','Moon','Mars','Mercury','Jupiter','Venus','Saturn'];
- const positions=bodies.map(name=>({name,longitude:wrap(A.Ecliptic(A.GeoVector(name,date,true)).elon-ayanamsa)}));
+ const positions=bodies.map(name=>({name,longitude:siderealLongitude(name,date,A,ayanamsa)}));
  const node=wrap(125.04452-1934.136261*T+0.0020708*T*T+T*T*T/450000-ayanamsa);
  positions.push({name:'Rahu',longitude:node},{name:'Ketu',longitude:wrap(node+180)});
  const planets=positions.map(p=>({...p,sign:Math.floor(p.longitude/30),degree:p.longitude%30,house:houseOf(p.longitude,asc)}));

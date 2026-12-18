@@ -1,12 +1,43 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {calendarBounds} from '../src/timeline.js';
+import {calendarBounds,periodSegment,scheduleEventStrips,spansMonths} from '../src/timeline.js';
 
-test('shared calendar begins with the earliest past prediction and ends at the last selected future event',()=>{
+test('shared calendar begins with the earliest past prediction and continues through the selected forecast horizon',()=>{
  const past=[{start:new Date('2018-04-01')},{start:new Date('2014-09-19')}];
  const future={from:new Date('2026-11-10'),to:new Date('2036-11-10'),events:[{start:new Date('2034-10-01'),end:new Date('2034-11-01')}]};
  assert.deepEqual(calendarBounds(past,future,new Date('2026-11-10')).startYear,2014);
  assert.deepEqual(calendarBounds(past,future,new Date('2026-11-10')).startMonth,8);
- assert.deepEqual(calendarBounds(past,future,new Date('2026-11-10')).endMonth,10);
+ const bounds=calendarBounds(past,future,new Date('2026-11-10'));
+ assert.equal(bounds.endYear,2036);
+ assert.equal(bounds.endMonth,10);
  assert.equal(calendarBounds([],future,new Date('2026-11-10')).startYear,2026);
+});
+
+
+test('strips carry through New Year and align to the day inside the start and end months',()=>{
+ const period={start:new Date('2025-11-16'),end:new Date('2026-02-15')};
+ assert.deepEqual(periodSegment(period,2025,0,11),{left:87.5,right:100,continuesBefore:false,continuesAfter:true});
+ assert.deepEqual(periodSegment(period,2026,0,11),{left:0,right:12.5,continuesBefore:true,continuesAfter:false});
+ assert.equal(periodSegment(period,2026,2,11),null);
+ const boundary={start:new Date('2025-12-01'),end:new Date('2026-01-01')};
+ assert.equal(periodSegment(boundary,2026,0,11),null);
+ assert.equal(periodSegment(boundary,2025,0,11).continuesAfter,false);
+});
+
+test('a forecast ending on January 1 leaves December as the last visible month',()=>{
+ const forecast={from:new Date('2026-01-01'),to:new Date('2036-01-01'),events:[]};
+ const bounds=calendarBounds([],forecast,new Date('2026-01-01'));
+ assert.equal(bounds.endYear,2035);
+ assert.equal(bounds.endMonth,11);
+});
+
+
+test('multi-month event windows share a track only when their dates do not overlap',()=>{
+ const window=(start,end)=>({event:{start:new Date(start),end:new Date(end)}});
+ const first=window('2026-01-27','2026-03-09');
+ const overlap=window('2026-02-20','2026-04-01');
+ const touching=window('2026-03-09','2026-04-01');
+ assert.equal(spansMonths(first.event),true);
+ assert.equal(spansMonths(touching.event),false);
+ assert.deepEqual(scheduleEventStrips([touching,overlap,first]),[[first,touching],[overlap]]);
 });
