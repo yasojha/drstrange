@@ -55,6 +55,62 @@
   <p class="small birth-time-note">Times are local to the entered UTC offset and use an approximate Lahiri calculation. A traditional naming sound can help narrow the window.</p>
  </div>
 </section>
+<section id="appearance" class="profile-panel" aria-labelledby="appearance-title" hidden>
+ <div class="profile-panel-heading">
+  <h2 id="appearance-title">Appearance cues</h2>
+  <p id="appearance-placement" class="profile-placement"></p>
+ </div>
+ <div class="appearance-layout">
+  <div id="appearance-figure" class="appearance-figure" role="group" aria-label="Explore the appearance illustration">
+   <span class="figure-target" aria-hidden="true"></span>
+   <div class="figure-body" aria-hidden="true">
+    <span class="figure-torso"></span><span class="figure-neck"></span>
+    <span class="figure-face"><span class="figure-eyes"></span><span class="figure-nose"></span><span class="figure-mouth"></span></span>
+   </div>
+   <button type="button" class="appearance-point point-face" data-appearance="face" aria-pressed="false">Face &amp; hair</button>
+   <button type="button" class="appearance-point point-eyes" data-appearance="eyes" aria-pressed="false">Eyes</button>
+   <button type="button" class="appearance-point point-build" data-appearance="build" aria-pressed="false">Build</button>
+   <button type="button" class="appearance-point point-star" data-appearance="presence" aria-pressed="true">Nakshatra</button>
+  </div>
+  <div class="profile-detail appearance-detail" aria-live="polite">
+   <p id="appearance-feature" class="profile-detail-label"></p>
+   <h3 id="appearance-cue"></h3>
+   <p id="appearance-description"></p>
+   <p id="appearance-source" class="profile-placement"></p>
+  </div>
+ </div>
+ <p class="profile-note">The illustration shows traditional chart cues. Real appearance depends on genetics, development and other factors.</p>
+ <details class="profile-method">
+  <summary>Appearance sources</summary>
+  <p>The rising-sign cues draw on <a href="https://vedicpupil.in/library/books/phaladipika/chapter-9">Phaladipika, chapter 9</a>. Planetary cues use the ruler of the rising Navamsha, described in Phaladipika <a href="https://www.wisdomlib.org/hinduism/book/phaladeepika-by-mantreswara-text-and-translation/d/doc1621574.html">chapter 2</a> and <a href="https://www.wisdomlib.org/hinduism/book/phaladeepika-by-mantreswara-text-and-translation/ocr/1621570/200">chapter 16</a>. The Moon’s Nakshatra cues draw on <a href="https://www.wisdomlib.org/hinduism/book/brihat-samhita/d/doc229365.html">Brihat Samhita, chapter 101</a>.</p>
+ </details>
+</section>
+<section id="mind-map" class="profile-panel mind-panel" aria-labelledby="mind-title" hidden>
+ <div class="profile-panel-heading">
+  <h2 id="mind-title">Mind map</h2>
+  <p id="mind-placement" class="profile-placement"></p>
+ </div>
+ <div class="mind-map" role="group" aria-label="Explore four personality tendencies">
+  <div class="mind-center"><span id="mind-code"></span><strong id="mind-archetype"></strong><small>Chart archetype</small></div>
+  <button type="button" class="mind-branch" data-mind="energy" aria-pressed="false"><span>Social energy</span><strong></strong></button>
+  <button type="button" class="mind-branch" data-mind="attention" aria-pressed="true"><span>Thought process</span><strong></strong></button>
+  <button type="button" class="mind-branch" data-mind="decision" aria-pressed="false"><span>Decision style</span><strong></strong></button>
+  <button type="button" class="mind-branch" data-mind="rhythm" aria-pressed="false"><span>Working rhythm</span><strong></strong></button>
+ </div>
+ <p id="mind-description" class="mind-description"></p>
+ <div class="profile-detail mind-detail" aria-live="polite">
+  <p id="mind-feature" class="profile-detail-label"></p>
+  <h3 id="mind-tendency"></h3>
+  <p id="mind-explanation"></p>
+  <div id="mind-axis" class="mind-axis"><span></span><span></span></div>
+  <p id="mind-influences" class="profile-placement"></p>
+ </div>
+ <details class="profile-method">
+  <summary>See all 16 chart archetypes</summary>
+  <ul id="mind-types" class="mind-types"></ul>
+  <p>Vedik builds the type from four sign-based comparisons. A formal personality assessment uses a questionnaire.</p>
+ </details>
+</section>
 <div class="chart-card"><div class="card-heading"><div><h2 id="chart-title" tabindex="-1">A moment, mapped.</h2></div><span class="pill">NORTH INDIAN</span></div><p id="chart-subtitle" class="muted">Example chart · 1 January 1990, 12:00 · New Delhi</p><div class="chart-wrap" id="chart"></div><div class="chart-stats" id="chart-stats"></div><div class="chart-footer"><span>Tap a house to explore it</span><button id="download" class="text-button">Download chart ↓</button></div><div id="house-detail" class="house-detail" aria-live="polite"></div><details class="placements"><summary>Explore planetary placements</summary><div class="table-scroll"><table><thead><tr><th>Planet</th><th>Sign</th><th>Degree</th><th>House</th></tr></thead><tbody id="planet-table"></tbody></table></div></details></div>
 </div></section>
 <section id="family-check" class="family-check" aria-labelledby="family-title" hidden>

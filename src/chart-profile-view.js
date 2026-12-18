@@ -1,0 +1,95 @@
+import {buildChartProfile, personalityTypes} from './chart-profile.js';
+
+const $ = selector => document.querySelector(selector);
+const appearancePanel = $('#appearance');
+const mindPanel = $('#mind-map');
+const figure = $('#appearance-figure');
+const typesList = $('#mind-types');
+const dimensions = {
+ faceWidth:'--face-width',
+ faceHeight:'--face-height',
+ eyeWidth:'--eye-width',
+ eyeHeight:'--eye-height',
+ noseHeight:'--nose-height',
+ neckWidth:'--neck-width',
+ shoulders:'--shoulders',
+ shoulderSlope:'--shoulder-slope',
+ torso:'--torso',
+ hips:'--hips'
+};
+let reading;
+let appearanceFeature = 'presence';
+let mindFeature = 'attention';
+
+for (const [code,[title]] of Object.entries(personalityTypes)) {
+ const item = document.createElement('li');
+ item.dataset.type = code;
+ const label = document.createElement('b');
+ label.textContent = code;
+ item.append(label, document.createTextNode(title));
+ typesList.append(item);
+}
+
+function updatePressed(panel, attribute, value) {
+ for (const button of panel.querySelectorAll('button[data-'+attribute+']')) {
+  button.setAttribute('aria-pressed', String(button.dataset[attribute] === value));
+ }
+}
+
+function drawAppearance() {
+ const {label,cue,detail,source} = reading.appearance[appearanceFeature];
+ figure.dataset.feature = appearanceFeature;
+ $('#appearance-feature').textContent = label;
+ $('#appearance-cue').textContent = cue;
+ $('#appearance-description').textContent = detail || '';
+ $('#appearance-source').textContent = source;
+ updatePressed(appearancePanel, 'appearance', appearanceFeature);
+}
+
+function drawTendency() {
+ const axis = reading.tendencies.find(tendency=>tendency.id===mindFeature);
+ $('#mind-feature').textContent = axis.name;
+ $('#mind-tendency').textContent = axis.label;
+ $('#mind-explanation').textContent = axis.cue;
+ $('#mind-axis').dataset.side = axis.side;
+ for (const [index,label] of axis.options.entries()) $('#mind-axis').children[index].textContent = label;
+ $('#mind-influences').textContent = axis.influences.join(' / ');
+ updatePressed(mindPanel, 'mind', mindFeature);
+}
+
+appearancePanel.addEventListener('click', event=>{
+ const button = event.target.closest('button[data-appearance]');
+ if (!button || !reading) return;
+ appearanceFeature = button.dataset.appearance;
+ drawAppearance();
+});
+
+mindPanel.addEventListener('click', event=>{
+ const button = event.target.closest('button[data-mind]');
+ if (!button || !reading) return;
+ mindFeature = button.dataset.mind;
+ drawTendency();
+});
+
+export function renderChartProfile(chart) {
+ reading = buildChartProfile(chart);
+ $('#appearance-placement').textContent = `${reading.nakshatra} · Pada ${reading.pada} · ${reading.rising} Lagna`;
+ for (const [key,variable] of Object.entries(dimensions)) {
+  const value = reading.shape[key];
+  if (value === undefined) figure.style.removeProperty(variable);
+  else figure.style.setProperty(variable, value + 'px');
+ }
+ $('#mind-placement').textContent = `${reading.nakshatra} Moon · ${reading.starTheme}`;
+ $('#mind-code').textContent = reading.type;
+ $('#mind-archetype').textContent = reading.title;
+ $('#mind-description').textContent = reading.description;
+ for (const axis of reading.tendencies) mindPanel.querySelector(`[data-mind="${axis.id}"] strong`).textContent = axis.label;
+ for (const item of typesList.children) {
+  if (item.dataset.type === reading.type) item.setAttribute('aria-current','true');
+  else item.removeAttribute('aria-current');
+ }
+ drawAppearance();
+ drawTendency();
+ appearancePanel.hidden = false;
+ mindPanel.hidden = false;
+}

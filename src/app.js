@@ -6,6 +6,7 @@ import {northIndianChart} from './kundali-chart.ts';
 import {startLifeHistory} from './history-view.js';
 import {resetFamilyCounts,renderFamilyCheck} from './family-view.js';
 import {setupBirthTimeDial} from './birth-time-dial.js';
+import {renderChartProfile} from './chart-profile-view.js';
 const $=s=>document.querySelector(s),form=$('#birth-form');
 let chart,example=true,selected=1;
 const now=new Date();$('#forecast-start').value=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
@@ -32,7 +33,7 @@ function update(isExample,birthTimeOverride){
  const date=new Date(input.date+'T12:00:00Z').toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
  $('#chart-subtitle').textContent=`${isExample?'Example chart · ':''}${date}, ${input.time} · ${input.city==='custom'?`${input.lat}°, ${input.lon}°`:$('#city').selectedOptions[0].textContent}`;
  const moon=chart.planets.find(p=>p.name==='Moon');$('#chart-stats').innerHTML=[['RISING SIGN',SIGNS[chart.ascSign]],['MOON SIGN',SIGNS[moon.sign]],['BIRTH STAR',chart.nakshatra]].map(([k,v])=>`<div class="stat"><span>${k}</span><strong>${v}</strong></div>`).join('');
- $('#planet-table').innerHTML=chart.planets.map(p=>`<tr><td>${p.name}</td><td>${SIGNS[p.sign]}</td><td>${p.degree.toFixed(2)}°</td><td>${p.house}</td></tr>`).join('');drawChart();showHouse();renderFamilyCheck(chart,input,applyFamilyTime,Boolean(birthTimeOverride));startLifeHistory(input,isExample,location);
+ $('#planet-table').innerHTML=chart.planets.map(p=>`<tr><td>${p.name}</td><td>${SIGNS[p.sign]}</td><td>${p.degree.toFixed(2)}°</td><td>${p.house}</td></tr>`).join('');drawChart();showHouse();renderChartProfile(chart);renderFamilyCheck(chart,input,applyFamilyTime,Boolean(birthTimeOverride));startLifeHistory(input,isExample,location);
 }
 function applyFamilyTime(candidate,baseline){
  const current=captureProfile(form);
@@ -49,7 +50,7 @@ function calculateFromForm(scrollToChart=false){
  try{
   update(false);
   $('#form-error').textContent='';
-  if(scrollToChart&&innerWidth<760)$('#chart-title').scrollIntoView({behavior:'smooth',block:'start'});
+  if(scrollToChart&&innerWidth<760)$('#appearance').scrollIntoView({behavior:'smooth',block:'start'});
  }catch(error){
   $('#form-error').textContent=error.message;
  }
