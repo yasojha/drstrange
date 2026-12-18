@@ -7,17 +7,9 @@ const binduHouses = {
     [1,2,4,7,8,9,10,11], [3,6,10,11], [1,2,4,7,8,9,10,11], [3,5,6,9,10,11,12],
     [5,6,9,11], [6,7,12], [1,2,4,7,8,9,10,11], [3,4,6,10,11,12]
   ],
-  Moon: [
-    [3,6,7,8,10,11], [1,3,6,7,10,11], [2,3,5,6,9,10,11], [1,3,4,5,7,8,10,11],
-    [1,2,4,7,8,10,11], [3,4,5,7,9,10,11], [3,5,6,11], [3,6,10,11]
-  ],
   Mars: [
     [3,5,6,10,11], [3,6,11], [1,2,4,7,8,10,11], [3,5,6,11],
     [6,10,11,12], [6,8,11,12], [1,4,7,8,9,10,11], [1,3,6,10,11]
-  ],
-  Mercury: [
-    [5,6,9,11,12], [2,4,6,8,10,11], [1,2,4,7,8,9,10,11], [1,3,5,6,9,10,11,12],
-    [6,8,11,12], [1,2,3,4,5,8,9,11], [1,2,4,7,8,9,10,11], [1,2,4,6,8,10,11]
   ],
   Jupiter: [
     [1,2,3,4,7,8,9,10,11], [2,5,7,9,11], [1,2,4,7,8,10,11], [1,2,4,5,6,9,10,11],
@@ -63,8 +55,6 @@ export function buildFamilyReading(chart) {
   signs.Lagna = chart.ascSign;
   const siblings = pointSources(signs, 'Mars', 3);
   const paternal = pointSources(signs, 'Sun', 9);
-  const maternal = pointSources(signs, 'Moon', 4);
-  const maternalCrossCheck = pointSources(signs, 'Mercury', 4);
   const children = pointSources(signs, 'Jupiter', 5);
   // Phaladipika 24.10 removes contributors in debilitation or an enemy sign.
   // Lagna is a reference point and has no planetary dignity of its own.
@@ -73,38 +63,49 @@ export function buildFamilyReading(chart) {
   return {
     siblings: { ...siblings, ...split(siblings.points) },
     paternal: { ...paternal, ...split(paternal.points) },
-    maternal: { ...maternal, ...split(maternal.points) },
-    relatives: split([...paternal.points, ...maternal.points]),
-    maternalCrossCheck,
     children: { ...children, excluded, total: children.points.length - excluded.length }
   };
 }
 
-export function checkFamilyCounts(reading, actual) {
-  const results = [];
-  for (const [first, second, estimate, label] of [
-    ['brothers', 'sisters', reading.siblings, 'Brothers and sisters'],
-    ['uncles', 'aunts', reading.relatives, 'Uncles and aunts']
-  ]) {
-    const a = actual[first], b = actual[second];
-    if (a === undefined && b === undefined) continue;
-    const matches = ({ male, female }) => (a === undefined || a === male) &&
-      (b === undefined || b === female);
-    const exact = matches(estimate.estimate);
-    const alternative = estimate.alternatives.some(matches);
-    const reported = a !== undefined && b !== undefined
-      ? `You entered ${a} ${first} and ${b} ${second}.`
-      : `You entered ${a ?? b} ${a !== undefined ? first : second}.`;
-    const primary = `The main estimate is ${estimate.estimate.male} ${first} and ${estimate.estimate.female} ${second}.`;
-    const comparison = exact
-      ? 'The entered counts fit the main estimate.'
-      : alternative ? 'The entered counts fit an alternate split.' : 'The entered counts miss all splits.';
-    results.push(`${label}. ${reported} ${primary} ${comparison}`);
+function compareSplit(estimate, male, female) {
+  if (male === undefined && female === undefined) return;
+  const complete = male !== undefined && female !== undefined;
+  const matches = split => (male === undefined || male === split.male) &&
+    (female === undefined || female === split.female);
+
+  if (matches(estimate.estimate)) {
+    return { kind: 'match', message: complete
+      ? 'Both counts match the main estimate.'
+      : 'The count you entered matches the main estimate.' };
   }
-  if (actual.children !== undefined) {
-    results.push(actual.children > reading.children.total
-      ? `The child estimate already misses. You entered ${actual.children}, above the chart’s ${reading.children.total}.`
-      : `Children so far: ${actual.children}. The chart’s estimate of ${reading.children.total} is still open.`);
+  if (estimate.alternatives.some(matches)) {
+    return { kind: 'alternate', message: 'Fits an alternate split.' };
+  }
+  if (!complete) {
+    return { kind: 'miss', message: 'The count you entered falls outside the chart estimates.' };
+  }
+  const total = male + female;
+  if (total === estimate.total) {
+    return { kind: 'alternate', message: `The total matches (${total}). The split differs from the chart’s estimates.` };
+  }
+  return { kind: 'miss', message: `Your total is ${total}. The chart estimates ${estimate.total}.` };
+}
+
+export function checkFamilyCounts(reading, actual) {
+  const { brothers, sisters, paternalUncles, paternalAunts, children } = actual;
+  const results = {
+    siblings: compareSplit(reading.siblings, brothers, sisters),
+    paternal: compareSplit(reading.paternal, paternalUncles, paternalAunts)
+  };
+  if (children === undefined) return results;
+
+  const estimate = reading.children.total;
+  if (children > estimate) {
+    results.children = { kind: 'miss', message: `Your count already exceeds the chart’s estimate of ${estimate}.` };
+  } else if (children === estimate) {
+    results.children = { kind: 'match', message: 'Your count so far matches the chart’s estimate.' };
+  } else {
+    results.children = { kind: 'open', message: `Your count so far is below the estimate of ${estimate}.` };
   }
   return results;
 }

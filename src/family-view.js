@@ -2,59 +2,80 @@ import { buildFamilyReading, checkFamilyCounts } from './family.js';
 
 const panel = document.querySelector('#family-check');
 const form = panel.querySelector('form');
-const result = panel.querySelector('[role=status]');
+const groups = [...form.querySelectorAll('[data-family-group]')].map(group => ({
+  key: group.dataset.familyGroup,
+  inputs: [...group.querySelectorAll('input')],
+  result: group.querySelector('[role=status]')
+}));
 let currentReading;
 let currentProfile;
 
-const pair = ({ male, female }, first, second) => `${male} ${first}, ${female} ${second}`;
+const countLabel = (count, relation) => `${count} ${count === 1 ? relation : relation + 's'}`;
+const pair = ({ male, female }, first, second) => `${countLabel(male, first)}, ${countLabel(female, second)}`;
 
 function formatSplits(group, first, second) {
   const primary = pair(group.estimate, first, second);
   const alternatives = group.alternatives.map(option => pair(option, first, second));
-  return alternatives.length ? `${primary}. Alternate splits: ${alternatives.join(' or ')}.` : `${primary}.`;
+  return alternatives.length ? `${primary}. Alternate splits include ${alternatives.join(' or ')}.` : `${primary}.`;
+}
+
+function renderComparison() {
+  if (!currentReading) return;
+  const actual = {};
+  for (const { inputs } of groups) {
+    for (const input of inputs) {
+      if (!input.validity.valid) input.setAttribute('aria-invalid', 'true');
+      else {
+        input.removeAttribute('aria-invalid');
+        if (input.value !== '') actual[input.name] = input.valueAsNumber;
+      }
+    }
+  }
+  const comparison = checkFamilyCounts(currentReading, actual);
+  for (const { key, inputs, result } of groups) {
+    const outcome = inputs.some(input => !input.validity.valid)
+      ? { kind: 'miss', message: 'Enter a whole number from 0 to 99.' }
+      : comparison[key];
+    const message = outcome?.message ?? '';
+    if (result.textContent !== message) result.textContent = message;
+    result.dataset.kind = outcome?.kind ?? '';
+  }
+}
+
+export function resetFamilyCounts() {
+  form.reset();
+  renderComparison();
 }
 
 export function renderFamilyCheck(chart, profile) {
   currentReading = buildFamilyReading(chart);
   if (profile !== currentProfile) {
     form.reset();
-    result.textContent = '';
     currentProfile = profile;
   }
-  const { siblings, paternal, maternal, relatives, children, maternalCrossCheck } = currentReading;
+  const { siblings, paternal, children } = currentReading;
   const values = {
     brothers: siblings.estimate.male,
     sisters: siblings.estimate.female,
-    children: String(children.total),
-    uncles: relatives.estimate.male,
-    aunts: relatives.estimate.female
+    children: children.total,
+    paternalUncles: paternal.estimate.male,
+    paternalAunts: paternal.estimate.female
   };
   for (const [key, value] of Object.entries(values)) {
     panel.querySelector(`[data-family-estimate="${key}"]`).textContent = value;
   }
   const points = ({ sign, points }) => `${sign} · ${points.join(', ') || 'no contributors'}`;
-  panel.querySelector('#family-totals').textContent = `Chart totals: ${siblings.total} siblings and ${relatives.total} uncles and aunts combined.`;
-  panel.querySelector('#family-sibling-splits').textContent = formatSplits(siblings, 'brothers', 'sisters');
-  panel.querySelector('#family-paternal-splits').textContent = formatSplits(paternal, 'uncles', 'aunts');
-  panel.querySelector('#family-maternal-splits').textContent = formatSplits(maternal, 'uncles', 'aunts');
+  panel.querySelector('#family-sibling-splits').textContent = formatSplits(siblings, 'brother', 'sister');
+  panel.querySelector('#family-paternal-splits').textContent = formatSplits(paternal, 'uncle', 'aunt');
   panel.querySelector('#family-evidence').textContent = [
     `Siblings (${siblings.total} combined), 3rd from Mars: ${points(siblings)}.`,
-    `Father’s siblings (${paternal.total}), 9th from Sun: ${points(paternal)}.`,
-    `Mother’s siblings (${maternal.total}), 4th from Moon: ${points(maternal)}.`,
-    `Maternal relatives, 4th from Mercury: ${points(maternalCrossCheck)}. This rule covers a broader group.`,
+    `Father’s siblings (${paternal.total} combined), 9th from Sun: ${points(paternal)}.`,
     `Children, 5th from Jupiter: ${points(children)}. Excluded for sign dignity: ${children.excluded.join(', ') || 'none'}.`,
-    'The main estimate assigns points from the Sun, Mars and Jupiter to brothers, and the remaining points to sisters. Alternate splits show how Mercury, Saturn and Lagna points can change the count.'
+    'The main split counts Sun, Mars and Jupiter points on the male side. Alternate splits can reassign points from Mercury, Saturn and Lagna.'
   ].join(' ');
   panel.hidden = false;
+  renderComparison();
 }
 
-form.addEventListener('submit', event => {
-  event.preventDefault();
-  const actual = Object.fromEntries(
-    [...new FormData(form)]
-      .filter(([, value]) => value !== '')
-      .map(([name, value]) => [name, Number(value)])
-  );
-  result.textContent = checkFamilyCounts(currentReading, actual).join(' ') ||
-    'Enter at least one count to compare.';
-});
+form.addEventListener('input', renderComparison);
+form.addEventListener('submit', event => event.preventDefault());

@@ -15,19 +15,38 @@ test('family counts use the referenced sign, contributor split and child dignity
   assert.deepEqual(reading.siblings.female, [1,3]);
   assert.deepEqual(reading.siblings.estimate, { male: 1, female: 3 });
   assert.deepEqual(reading.siblings.alternatives, [{ male: 2, female: 2 }, { male: 3, female: 1 }]);
-  assert.equal(reading.relatives.estimate.male, reading.paternal.estimate.male + reading.maternal.estimate.male);
-  assert.equal(reading.relatives.estimate.female, reading.paternal.estimate.female + reading.maternal.estimate.female);
-  assert.equal(reading.relatives.total, reading.paternal.total + reading.maternal.total);
+  assert.deepEqual(reading.paternal.points, ['Sun','Mars','Mercury','Jupiter','Saturn']);
+  assert.deepEqual(reading.paternal.estimate, { male: 3, female: 2 });
   assert.deepEqual(reading.children.excluded, ['Saturn']);
   assert.equal(reading.children.total, 4);
 });
 
-test('comparison checks the combined totals and treats children so far as a lower bound', () => {
+test('comparison uses only the father’s brothers and sisters', () => {
   const reading = buildFamilyReading(chart);
-  assert.match(checkFamilyCounts(reading, { brothers: 1, sisters: 1 })[0], /miss/);
-  assert.match(checkFamilyCounts(reading, { brothers: 1, sisters: 3 })[0], /fit the main estimate/);
-  assert.match(checkFamilyCounts(reading, { brothers: 2, sisters: 2 })[0], /fit an alternate split/);
-  assert.match(checkFamilyCounts(reading, { brothers: 1 })[0], /entered counts fit the main estimate/);
-  assert.match(checkFamilyCounts(reading, { children: 1 })[0], /still open/);
-  assert.match(checkFamilyCounts(reading, { children: 5 })[0], /already misses/);
+  assert.equal(checkFamilyCounts(reading, { paternalUncles: 3, paternalAunts: 2 }).paternal.kind, 'match');
+  assert.equal(checkFamilyCounts(reading, { paternalUncles: 4, paternalAunts: 1 }).paternal.kind, 'alternate');
+  assert.equal(checkFamilyCounts(reading, { paternalUncles: 4, paternalAunts: 4 }).paternal.kind, 'miss');
+  assert.equal(checkFamilyCounts(reading, { paternalUncles: 3 }).paternal.kind, 'match');
+  assert.equal(checkFamilyCounts(reading, {}).paternal, undefined);
+});
+
+test('one brother and three sisters can match an alternate when the main estimate shows zero brothers', () => {
+  const signs = [2,0,3,0,1,0,0];
+  const reading = buildFamilyReading({
+    ...chart,
+    planets: chart.planets.map((planet, index) => ({ ...planet, sign: signs[index] }))
+  });
+  assert.deepEqual(reading.siblings.estimate, { male: 0, female: 4 });
+  assert.equal(checkFamilyCounts(reading, { brothers: 1, sisters: 3 }).siblings.kind, 'alternate');
+  assert.equal(checkFamilyCounts(reading, { brothers: 0 }).siblings.kind, 'match');
+  assert.match(checkFamilyCounts(reading, { brothers: 3, sisters: 1 }).siblings.message, /total matches/);
+  assert.match(checkFamilyCounts(reading, { brothers: 1, sisters: 1 }).siblings.message, /total is 2/);
+  assert.equal(checkFamilyCounts(reading, { brothers: 3 }).siblings.kind, 'miss');
+});
+
+test('children so far can be below, equal to, or above the chart estimate', () => {
+  const reading = buildFamilyReading(chart);
+  assert.equal(checkFamilyCounts(reading, { children: 0 }).children.kind, 'open');
+  assert.equal(checkFamilyCounts(reading, { children: 4 }).children.kind, 'match');
+  assert.equal(checkFamilyCounts(reading, { children: 5 }).children.kind, 'miss');
 });
