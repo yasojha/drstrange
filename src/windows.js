@@ -1,6 +1,7 @@
 import {calculate,chartAt,wrap} from './engine.js';
 import {solarReturn,munthaLongitude,chartSignals} from './forecast.js';
 import {kpTimingCheck} from './kp.js';
+import {signalLevel,signalLevels} from './calendar-signals.js';
 import {milestoneEvidence, milestoneCandidates, selectMilestones} from './milestones.js';
 import {travelEvidence, travelSignals, selectTravelWindows, travelTypes} from './travel.js';
 const DAY=86400000;
@@ -8,16 +9,20 @@ const types=[
  {id:'marriage',label:'Marriage window',minAge:21,maxAge:40,domains:['relationships','home'],title:'A formal partnership has stronger support.',detail:'This period favors a major commitment or change in a formal partnership. It does not establish that a wedding will occur.'},
  {id:'children',label:'Childbirth window',minAge:21,maxAge:50,domains:['learning','home'],title:'A child joining the family has stronger support.',detail:'This window combines family and fifth-house themes. It cannot establish pregnancy, fertility, or a birth date.'},
  {id:'income',label:'Income increase window',minAge:18,maxAge:75,domains:['career','money'],title:'A substantial increase in earned income has stronger support.',detail:'Career and money indications rise together. A routine raise does not count.'},
+ {id:'job',label:'Job opportunity window',minAge:18,maxAge:75,domains:['career','workload'],title:'A job opportunity or role change has chart support.',detail:'Career and daily work signals align during this window. It can point to an interview, a new role or a substantial change in responsibilities.'},
  {id:'business',label:'Business start window',minAge:18,maxAge:75,domains:['initiative','career'],title:'Starting an independent business has stronger support.',detail:'Personal initiative and work indications rise together. This does not promise business success.'}
 ];
+const kpRule={children:'first-child',income:'career-leap',job:'first-job',business:'venture-breakthrough',marriage:'marriage'};
+
 export function rankWindows(candidates,limit=5){
  const picked=[];
- for(const c of [...candidates].sort((a,b)=>b.score-a.score||+a.start-+b.start)){
+ const levelRank=event=>event.signalLevel?signalLevels.indexOf(event.signalLevel):signalLevels.length;
+ for(const c of [...candidates].sort((a,b)=>levelRank(a)-levelRank(b)||b.score-a.score||+a.start-+b.start)){
   if(picked.length===limit)break;
   if(picked.some(p=>Math.abs(+p.start-+c.start)<18*30*DAY))continue;
   picked.push(c);
  }
- return picked.map((e,i)=>({...e,strength:i===0?'Strongest':i<3?'Potential':'Lower signal',rank:i+1})).sort((a,b)=>+a.start-+b.start);
+ return picked.map((e,i)=>({...e,strength:e.signalLevel??(i===0?'Strongest':i<3?'Potential':'Lower signal'),rank:i+1})).sort((a,b)=>+a.start-+b.start);
 }
 export function buildLifeWindows(input,A,{asOf=new Date(),location={lat:input.lat,lon:input.lon},horizonYears=10,onProgress=()=>{}}={}){
  const natal=calculate(input,A),birth=new Date(natal.date),today=new Date(asOf),to=new Date(Date.UTC(today.getUTCFullYear()+horizonYears,today.getUTCMonth(),today.getUTCDate()));
@@ -47,7 +52,7 @@ export function buildLifeWindows(input,A,{asOf=new Date(),location={lat:input.la
      age, start:left, end:new Date(Math.min(+right,+to)), solarYear:year, solarMonth:month, era:future?'future':'past'
     }));
     for(const signal of travelSignals(future?annualTravel:pastAnnualTravel,travelEvidence(returnChart))){
-     travel.push({...signal,id:`window-${signal.type}-${year}-${month}`,age,solarYear:year,start:left,end:new Date(Math.min(+right,+to)),era:future?'future':'past'});
+     travel.push({...signal,id:`window-${signal.type}-${year}-${month}`,age,solarYear:year,start:left,end:right,era:future?'future':'past'});
     }
    }
    if(age<18)continue;
@@ -59,9 +64,15 @@ export function buildLifeWindows(input,A,{asOf=new Date(),location={lat:input.la
     const evidence=rows.flatMap(pair=>pair.flatMap(r=>r.evidence.filter(e=>e.kind==='good')));
     if(new Set(evidence.map(e=>e.reason)).size<2)continue;
     const score=rows.flatMap(pair=>pair).reduce((n,r)=>n+r.positive-r.negative,0);
-    const kp=kpTimingCheck(natal,type.id==='children'?'first-child':type.id==='income'?'career-leap':type.id==='business'?'venture-breakthrough':'marriage',new Date((+left+ +right)/2));
+    const kp=kpTimingCheck(natal,kpRule[type.id],new Date((+left+ +right)/2));
     if(score<2)continue;
-    all.push({id:`window-${type.id}-${year}-${month}`,type:type.id,label:type.label,title:type.title,detail:type.detail,age,score:score+kp.support,kp,start:left,end:right,era:future?'future':'past',signalSummary:`Annual and monthly return signals in ${type.domains.join(' and ')}; KP timing ${kp.status}.`,evidence});
+    const signal=type.id==='job'||type.id==='marriage';
+    const positiveNet=row=>row.positive-row.negative>=1;
+    const level=signal?signalLevel(
+     rows.every(pair=>pair.every(positiveNet)),kp,
+     [0,1].every(index=>rows.some(pair=>positiveNet(pair[index])))
+    ):undefined;
+    all.push({...(level?{signalLevel:level}:{}),id:`window-${type.id}-${year}-${month}`,type:type.id,label:type.label,title:type.title,detail:type.detail,age,score:score+kp.support,kp,start:left,end:right,era:future?'future':'past',signalSummary:`Annual and monthly return signals in ${type.domains.join(' and ')}; KP timing ${kp.status}.`,evidence});
    }
   }
   onProgress({completed:year-first+1,total:last-first+1});

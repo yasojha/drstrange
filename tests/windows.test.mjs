@@ -3,12 +3,25 @@ import {buildLifeWindows,rankWindows} from '../src/windows.js';
 const ctx={Date};vm.createContext(ctx);vm.runInContext(fs.readFileSync(new URL('../src/vendor/astronomy.js',import.meta.url),'utf8'),ctx);const A=ctx.Astronomy;
 const input={date:'1990-01-01',time:'12:00',offset:5.5,lat:28.6139,lon:77.209};
 const report=buildLifeWindows(input,A,{asOf:new Date('2026-11-11Z')});
-test('four event types have up to five ranked nonoverlapping windows',()=>{
- assert.deepEqual(Object.keys(report.groups),['marriage','children','income','business']);
+test('ranked categories have up to five nonoverlapping windows',()=>{
+ assert.deepEqual(Object.keys(report.groups),['marriage','children','income','job','business']);
  for(const [type,events] of Object.entries(report.groups)){
   assert.ok(events.length<=5);assert.equal(new Set(events.map(e=>e.rank)).size,events.length);
   for(const e of events){assert.equal(e.type,type);assert.ok(+e.start<+e.end);assert.ok(e.evidence.length>=2);if(type==='marriage')assert.ok(e.age>=21&&e.age<=40);}
  }
+});
+test('job and marriage windows use evidence-based strength rather than rank position',()=>{
+ for(const type of ['job','marriage']){
+  const windows=report.groups[type];
+  assert.ok(windows.length>0);
+  assert.ok(windows.every(event=>['Super Strong','Strong','Mid'].includes(event.signalLevel)&&event.strength===event.signalLevel));
+  assert.ok(windows.some(event=>event.era==='future'));
+  assert.ok(windows.filter(event=>event.signalLevel==='Super Strong').every(event=>event.kp.support===2));
+ }
+ const start=new Date('2020-01-01'),end=new Date('2021-11-01');
+ const ranked=rankWindows([{start,score:12,signalLevel:'Mid'},{start:end,score:6,signalLevel:'Strong'}]);
+ assert.equal(ranked[0].strength,'Mid');
+ assert.equal(ranked[1].rank,1);
 });
 test('travel groups appear on the shared calendar with both strengths',()=>{
  for(const type of ['foreign-travel','domestic-travel']){

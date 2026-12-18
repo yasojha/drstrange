@@ -1,6 +1,7 @@
 import {reviewSummary} from './history.js';
 import {calendarBounds,periodSegment,scheduleEventStrips,spansMonths} from './timeline.js';
 import {buildDashboard,lineChart} from './dashboard.js';
+import {calendarSignal,filterCalendarEvents} from './calendar-signals.js';
 const $=s=>document.querySelector(s);
 const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const date=d=>new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
@@ -8,6 +9,8 @@ const range=e=>`${date(e.start)} – ${date(new Date(+e.end-1))}`;
 let worker=null,report=null,futureReport=null,windowsReport=null,reviews={},selected=null,identity=null,isExample=false;
 let periods=[],selectedYear=null;
 let drawerTimer=null,drawerScroll=0;
+const categoryFilter=$('#calendar-signal-category');
+const levelFilter=$('#calendar-signal-level');
 const states={match:'Matches',miss:'Doesn’t match',unsure:'Not sure'};
 export function startLifeHistory(input,example,location){
  closeDrawer(true);
@@ -57,14 +60,21 @@ function renderPeriodTracks(year,firstMonth,lastMonth){
  }).join('');
 }
 
-function renderEventButton({event,past},year,segment){
+function signalBadge(signal){
+ return signal?`<span class="calendar-signal-badge" data-level="${escape(signal.level)}">${escape(signal.level)}</span>`:'';
+}
+
+function renderEventButton({event,past,signal},year,segment){
  const attr=past?'data-event':'data-future';
  const kind=past?'past-event':event.kind==='watch'?'caution-window':event.era==='past'?'historical-window':'positive-window';
- const title=`${past?'Past candidate':event.era==='past'?'Past window':'Future candidate'}: ${event.label}, ${range(event)}${past?', '+(states[status(event)]||'Not reviewed'):''}`;
- const rank=event.rank?` · #${event.rank} ${event.strength}`:event.strength?` · ${event.strength}`:'';
+ const title=`${past?'Past candidate':event.era==='past'?'Past window':'Future candidate'}: ${event.label}${signal?` · ${signal.level} signal`:''}, ${range(event)}${past?', '+(states[status(event)]||'Not reviewed'):''}`;
+ const strength=event.strength&&!signal?` ${event.strength}`:'';
+ const rank=event.rank?` · #${event.rank}${strength}`:strength?` ·${strength}`:'';
  const style=segment?stripStyle(segment):`class="${past?'past-event':'forecast-event'} ${kind} ${selected===event.id?'active':''}"`;
- const content=segment?`<span>${escape(event.label+rank)}</span>`:`${escape(event.label+rank)}<small>${escape(range(event))}</small>`;
- return `<button type="button" ${style} data-kind="${kind}" ${attr}="${escape(event.id)}" data-year="${year}" aria-pressed="${selected===event.id}" aria-label="${escape(title)}" title="${escape(title)}">${content}</button>`;
+ const label=escape(event.label+rank);
+ const content=segment?`${signalBadge(signal)}<span>${label}</span>`:`${signalBadge(signal)}${label}<small>${escape(range(event))}</small>`;
+ const signalData=signal?`data-signal-type="${signal.category}" data-signal-level="${escape(signal.level)}"`:'';
+ return `<button type="button" ${style} data-kind="${kind}" ${signalData} ${attr}="${escape(event.id)}" data-year="${year}" aria-pressed="${selected===event.id}" aria-label="${escape(title)}" title="${escape(title)}">${content}</button>`;
 }
 
 function renderEventTracks(lanes,year,firstMonth,lastMonth){
@@ -84,7 +94,21 @@ function drawCalendar(){
  const {startYear:first,startMonth:firstMonth,endYear:last,endMonth:lastMonth}=bounds;
  $('#calendar-range').textContent=`${date(bounds.first)} → ${date(new Date(+bounds.last-1))}`;
  const byMonth=new Map(),multiMonth=[];
- const items=[...report.events.map(event=>({event,past:true})),...ranked.map(event=>({event,past:false}))];
+ const allEntries=[...report.events.map(event=>({event,past:true})),...ranked.map(event=>({event,past:false}))]
+  .map(entry=>({...entry,signal:calendarSignal(entry.event)}));
+ const category=categoryFilter.value,level=levelFilter.value;
+ const items=filterCalendarEvents(allEntries,{category,level});
+ $('#calendar-signal-status').textContent=category||level
+  ? items.length?`${items.length} matching event window${items.length===1?'':'s'}.`:'No event windows match these filters.'
+  : '';
+ if(allEntries.some(({event})=>event.id===selected)&&!items.some(({event})=>event.id===selected)){
+  closeDrawer(true);
+  selected=null;
+  selectedYear=null;
+  $('#future-detail').hidden=true;
+  document.querySelectorAll('[data-card]').forEach(card=>{card.hidden=true;});
+  $('#timeline-prompt').hidden=false;
+ }
  for(const entry of items){
   const {event}=entry;
   if(spansMonths(event)){multiMonth.push(entry);continue;}
@@ -112,11 +136,15 @@ function drawCalendar(){
  $('#life-event-key').innerHTML='<span class="calendar-legend past">● Past candidate</span><span class="calendar-legend future">● Positive window</span><span class="calendar-legend caution">● Watch out</span><span class="calendar-legend historical">● Past ranked window</span><span class="calendar-legend sade-sati">● Shani Sade Sati</span><span class="calendar-legend dhaiya">● Shani Dhaiya</span><span class="calendar-legend mahadasha">● Mahadasha</span><span class="calendar-legend antardasha">● Antardasha</span>';
 }
 
+for(const filter of [categoryFilter,levelFilter]){
+ filter.addEventListener('change',()=>{if(report)drawCalendar();});
+}
+
 function render(){
  $('#life-count-title').textContent=`Your timeline · ${report.events.length} past candidates, ${futureReport?.events.length||0} future turning points, ${windowsReport?.events.length||0} life and travel windows.`;
- $('#life-note').textContent=`${isExample?'Example profile · ':''}Select an event or a period strip for its dates.`;
+ $('#life-note').textContent=`${isExample?'Example profile · ':''}Select a strip for its dates. Job and marriage strength reflects agreement between the chart signals.`;
  $('#life-shortfall').textContent=report.events.length<10?'The top ten distinct claims are shown when available. Exploratory entries have weaker support; mark them as misses if they did not happen.':'';
- $('#life-cards').innerHTML=report.events.map((e,i)=>`<article class="life-card ${selected===e.id?'selected':''}" id="life-card-${e.id}" data-card="${e.id}" ${selected===e.id?'':'hidden'}><div class="life-card-top"><span class="event-number">${String(i+1).padStart(2,'0')}</span><span class="eyebrow">${escape(e.label)} · AGE ${e.age}</span><span class="review-badge" data-badge="${e.id}">${states[status(e)]||'Not reviewed'}</span></div><p class="life-date">${escape(range(e))} · ${e.tier==='stronger'?'Stronger Tajika match':'Exploratory Tajika match'}</p><p class="kp-status">KP timing (partial): ${e.kp.status==='supports'?'supports this event type':e.kp.status==='mixed'?'mixed':'no support'} · ${e.kp.period.maha}/${e.kp.period.bhukti}</p><h3>${escape(e.title)}</h3><p>${escape(e.detail)}</p><div class="match-definition"><strong>Match criteria</strong><p>${escape(e.check)} The event must fall inside the dates above.</p></div><fieldset class="review-options"><legend>Did this happen?</legend>${Object.entries(states).map(([value,label])=>`<button type="button" data-verdict="${value}" data-id="${e.id}" aria-pressed="${status(e)===value}">${label}</button>`).join('')}<button type="button" data-clear="${e.id}" class="clear-review">Clear</button></fieldset><label class="event-note-label">What actually happened? <span>optional, kept in this tab</span><textarea data-note="${e.id}" maxlength="1000" rows="2" placeholder="Event, approximate date, and what matched or did not match">${escape(reviews[e.id]?.note||'')}</textarea></label></article>`).join('');
+ $('#life-cards').innerHTML=report.events.map((e,i)=>`<article class="life-card ${selected===e.id?'selected':''}" id="life-card-${e.id}" data-card="${e.id}" ${selected===e.id?'':'hidden'}><div class="life-card-top"><span class="event-number">${String(i+1).padStart(2,'0')}</span><span class="eyebrow">${escape(e.label)} · AGE ${e.age}</span><span class="review-badge" data-badge="${e.id}">${states[status(e)]||'Not reviewed'}</span></div><p class="life-date">${escape(range(e))} · ${signalBadge(calendarSignal(e))}${e.tier==='stronger'?'Stronger Tajika match':'Exploratory Tajika match'}</p><p class="kp-status">KP timing (partial): ${e.kp.status==='supports'?'supports this event type':e.kp.status==='mixed'?'mixed':'no support'} · ${e.kp.period.maha}/${e.kp.period.bhukti}</p><h3>${escape(e.title)}</h3><p>${escape(e.detail)}</p><div class="match-definition"><strong>Match criteria</strong><p>${escape(e.check)} The event must fall inside the dates above.</p></div><fieldset class="review-options"><legend>Did this happen?</legend>${Object.entries(states).map(([value,label])=>`<button type="button" data-verdict="${value}" data-id="${e.id}" aria-pressed="${status(e)===value}">${label}</button>`).join('')}<button type="button" data-clear="${e.id}" class="clear-review">Clear</button></fieldset><label class="event-note-label">What actually happened? <span>optional, kept in this tab</span><textarea data-note="${e.id}" maxlength="1000" rows="2" placeholder="Event, approximate date, and what matched or did not match">${escape(reviews[e.id]?.note||'')}</textarea></label></article>`).join('');
  const futureEvent=[...(futureReport?.events||[]),...(windowsReport?.events||[])].find(e=>e.id===selected);
  const period=periods.find(period=>period.id===selected);
  if(futureEvent)renderFuture(futureEvent);
@@ -148,13 +176,14 @@ function renderHeadlines(){
 }
 function renderFuture(event){
  const detail=$('#future-detail');detail.hidden=false;
+ const signal=calendarSignal(event);
  if(!event.kp){
   detail.innerHTML=`<article class="month-card"><span class="eyebrow">${escape(event.strength)} · ${event.era==='past'?'Past window':'Future window'}</span><h3>${escape(event.title)}</h3><p class="month-date">${escape(range(event))}</p><p>${escape(event.detail)} Signal strength describes agreement between charts. Evidence can come from different solar months in a combined window.</p><ul>${event.evidence.map(item=>`<li>${escape(item)}</li>`).join('')}</ul></article>`;
   return;
  }
  const milestoneEvidence=event.check&&Array.isArray(event.evidence)&&typeof event.evidence[0]==='string'
   ? `<ul>${event.evidence.map(item=>`<li>${escape(item)}</li>`).join('')}</ul>` : '';
- detail.innerHTML=`<article class="month-card"><div class="month-top"><span class="eyebrow">${event.kind==='watch'?'Caution · ':''}${escape(event.label)} · ${event.rank?`#${event.rank} · ${escape(event.strength)} relative signal`:event.strength?escape(event.strength)+' signal':event.tier==='stronger'?'Stronger Tajika match':'Exploratory Tajika match'}</span></div><h3>${escape(event.title)}</h3><p class="month-date">${escape(range(event))}</p><p>${escape(event.detail)}</p>${milestoneEvidence}<p class="kp-status">KP timing (partial): ${event.kp.status==='supports'?'supports this event type':event.kp.status==='mixed'?'mixed':'no supporting period'} · ${escape(event.kp.period.maha)}/${escape(event.kp.period.bhukti)}</p><div class="match-definition"><strong>What this would mean</strong><p>${escape(event.check||'This is a relative astrological window, not a confirmed outcome or exact date.')}</p></div>${event.rank?`<p class="kp-status">Rank ${event.rank} within ${escape(event.label.toLowerCase())} · ${event.era==='past'?'Past hypothesis':'Future hypothesis'} · Relative signal ${event.score.toFixed(1)}. ${escape(event.signalSummary||'')}</p>`:''}</article>`;
+ detail.innerHTML=`<article class="month-card"><div class="month-top"><span class="eyebrow">${event.kind==='watch'?'Caution · ':''}${escape(event.label)} · ${signal?`${signalBadge(signal)}${event.rank?`Rank ${event.rank}`:''}`:event.rank?`#${event.rank} · ${escape(event.strength)} relative signal`:event.strength?escape(event.strength)+' signal':event.tier==='stronger'?'Stronger Tajika match':'Exploratory Tajika match'}</span></div><h3>${escape(event.title)}</h3><p class="month-date">${escape(range(event))}</p><p>${escape(event.detail)}</p>${milestoneEvidence}<p class="kp-status">KP timing (partial): ${event.kp.status==='supports'?'supports this event type':event.kp.status==='mixed'?'mixed':'no supporting period'} · ${escape(event.kp.period.maha)}/${escape(event.kp.period.bhukti)}</p><div class="match-definition"><strong>What this would mean</strong><p>${escape(event.check||'This is a relative astrological window, not a confirmed outcome or exact date.')}</p></div>${event.rank?`<p class="kp-status">Rank ${event.rank} within ${escape(event.label.toLowerCase())} · ${event.era==='past'?'Past hypothesis':'Future hypothesis'} · Relative signal ${event.score.toFixed(1)}. ${escape(event.signalSummary||'')}</p>`:''}</article>`;
 }
 function renderPeriod(period){
  const detail=$('#future-detail');
