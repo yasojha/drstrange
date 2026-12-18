@@ -56,7 +56,23 @@ const planetaryForms = {
  Mercury:{eyes:'Elongated eyes', build:'Even proportions', shape:{eyeWidth:21}},
  Jupiter:{build:'A full chest and larger frame', shape:{shoulders:180,hips:118}},
  Venus:{face:'Curled hair', eyes:'Wide eyes', build:'A fuller frame', shape:{eyeWidth:22,shoulders:168,hips:114}},
- Saturn:{eyes:'Deep-set eyes', build:'A long, lean frame', shape:{eyeHeight:5,shoulders:131,torso:137}}
+ Saturn:{eyes:'Deep-set eyes', build:'A long, lean frame', teeth:'Prominent teeth', shape:{eyeHeight:5,shoulders:131,torso:137}}
+};
+
+// Phaladipika 2.32 associates each planet with a region and a side.
+const markRegions = {
+ Sun:{side:'Right', region:'hip', view:'Front', x:34, y:49},
+ Moon:{side:'Left', region:'side of the head', view:'Front', x:56, y:9},
+ Mars:{side:'Right', region:'side of the back', view:'Back', x:59, y:36},
+ Mercury:{side:'Right', region:'underarm', view:'Front', x:28, y:33},
+ Jupiter:{side:'Right', region:'shoulder', view:'Front', x:27, y:25},
+ Venus:{side:'Left', region:'side of the face', view:'Front', x:56, y:15},
+ Saturn:{side:'Left', region:'lower limb', view:'Front', x:59, y:80}
+};
+
+const dentalSymbols = {
+ Swati:'Swati represents the teeth in the traditional Nakshatra body map.',
+ Shatabhisha:'Shatabhisha represents the smile in the traditional Nakshatra body map.'
 };
 
 const elements = ['Fire','Earth','Air','Water'];
@@ -101,14 +117,32 @@ export function buildChartProfile(chart) {
  const ascSource = rising + ' Lagna · Phaladipika 9';
  const starSource = chart.nakshatra + ' Moon · Brihat Samhita 101';
  const planetSource = ruler + ' rules the rising Navamsha · Phaladipika 2 & 16';
+ const markRegion = markRegions[ruler];
+ const dentalSymbol = dentalSymbols[chart.nakshatra];
+ const teeth = chartCue('Teeth', planet.teeth || (dentalSymbol && 'Teeth and smile symbolism'),
+  planet.teeth ? ruler + ' rules the rising Navamsha · Phaladipika 2.14 & 16.1'
+   : dentalSymbol ? chart.nakshatra + ' · Brihat Samhita 105' : '');
  const appearance = {
   face:chartCue('Face & hair', lagna.face || planet.face, lagna.face ? ascSource : planetSource),
   eyes:chartCue('Eyes', star.eyes || lagna.eyes || planet.eyes, star.eyes ? starSource : lagna.eyes ? ascSource : planetSource),
   build:chartCue('Build', star.build || lagna.build || planet.build, star.build ? starSource : lagna.build ? ascSource : planetSource),
-  presence:chartCue('Nakshatra cue', star.theme, starSource)
+  teeth,
+  marks:{...chartCue('Moles & marks', markRegion.side + ' ' + markRegion.region, ruler + ' · Phaladipika 2.32'),
+   detail:'The illustration marks a broad region. Vedik uses the rising Navamsha ruler to choose which traditional region to show.'}
  };
  if (lagna.detail) appearance.face.detail = lagna.detail;
- if (star.note) appearance.presence.detail = star.note;
+ if (planet.teeth) {
+  teeth.detail = ['The planetary description refers to tooth size.', dentalSymbol].filter(Boolean).join(' ');
+ } else if (dentalSymbol) {
+  teeth.detail = dentalSymbol + ' This association is symbolic and describes a body region.';
+ } else {
+  teeth.cue = 'No specific tooth-shape cue';
+  teeth.detail = 'The selected chart rules give no description of tooth size or shape for this placement.';
+ }
+ if (appearance.eyes.source === starSource || appearance.build.source === starSource) {
+  const feature = appearance.eyes.source === starSource ? appearance.eyes : appearance.build;
+  feature.detail = star.note;
+ }
 
  const tendencies = tendencyAxes.map(axis => {
   const first = axis.factors.filter(name=>axis.reads(signs[name])).length >= 2;
@@ -127,6 +161,7 @@ export function buildChartProfile(chart) {
  const [title, description] = personalityTypes[type];
  return {
   rising, nakshatra:chart.nakshatra, pada:chart.pada, appearance,
-  shape:{...planet.shape,...lagna.shape,...star.shape}, tendencies, type, title, description, starTheme:star.theme
+  shape:{...planet.shape,...lagna.shape,...star.shape}, markRegion, hasTeethCue:Boolean(planet.teeth),
+  tendencies, type, title, description, starTheme:star.theme, starSource
  };
 }

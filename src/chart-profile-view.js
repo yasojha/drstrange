@@ -4,6 +4,7 @@ const $ = selector => document.querySelector(selector);
 const appearancePanel = $('#appearance');
 const mindPanel = $('#mind-map');
 const figure = $('#appearance-figure');
+const markMap = $('#mark-map');
 const typesList = $('#mind-types');
 const dimensions = {
  faceWidth:'--face-width',
@@ -18,7 +19,7 @@ const dimensions = {
  hips:'--hips'
 };
 let reading;
-let appearanceFeature = 'presence';
+let appearanceFeature = 'face';
 let mindFeature = 'attention';
 
 for (const [code,[title]] of Object.entries(personalityTypes)) {
@@ -39,6 +40,7 @@ function updatePressed(panel, attribute, value) {
 function drawAppearance() {
  const {label,cue,detail,source} = reading.appearance[appearanceFeature];
  figure.dataset.feature = appearanceFeature;
+ markMap.hidden = appearanceFeature !== 'marks';
  $('#appearance-feature').textContent = label;
  $('#appearance-cue').textContent = cue;
  $('#appearance-description').textContent = detail || '';
@@ -79,7 +81,16 @@ export function renderChartProfile(chart) {
   if (value === undefined) figure.style.removeProperty(variable);
   else figure.style.setProperty(variable, value + 'px');
  }
- $('#mind-placement').textContent = `${reading.nakshatra} Moon · ${reading.starTheme}`;
+ const {x,y,view} = reading.markRegion;
+ markMap.style.setProperty('--mark-x', x + '%');
+ markMap.style.setProperty('--mark-y', y + '%');
+ markMap.dataset.view = view.toLowerCase();
+ markMap.querySelector('.mark-view').textContent = view + ' view';
+ figure.dataset.dental = reading.hasTeethCue ? 'prominent' : 'reference';
+ $('#mind-placement').textContent = `Moon in ${reading.nakshatra} · Pada ${reading.pada}`;
+ $('#mind-nakshatra').textContent = `${reading.nakshatra} · Nakshatra tendency`;
+ $('#mind-nakshatra-cue').textContent = reading.starTheme;
+ $('#mind-nakshatra-source').textContent = reading.starSource;
  $('#mind-code').textContent = reading.type;
  $('#mind-archetype').textContent = reading.title;
  $('#mind-description').textContent = reading.description;

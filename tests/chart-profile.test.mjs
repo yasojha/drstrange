@@ -25,7 +25,7 @@ test('each of the 27 Nakshatras and 12 rising signs has a defined profile', () =
   const profile = buildChartProfile({...chart, ascSign, ascendant:ascSign*30 + 5, nakshatra});
   assert.equal(profile.rising, SIGNS[ascSign]);
   assert.equal(profile.nakshatra, nakshatra);
-  for (const cue of Object.values(profile.appearance)) assert.ok(cue.cue && cue.source);
+  for (const cue of Object.values(profile.appearance)) assert.ok(cue.cue);
   assert.ok(profile.tendencies.every(axis=>axis.influences.length===3 && axis.options.length===2));
  }
 });
@@ -39,4 +39,30 @@ test('the four chart tendencies select one of 16 named profiles and refresh with
  assert.notEqual(original.type, later.type);
  assert.notEqual(original.rising, later.rising);
  assert.notEqual(original.nakshatra, later.nakshatra);
+});
+
+test('mark map uses the chart ruler and keeps the person’s left and right consistent', () => {
+ const mars = buildChartProfile({...chart, ascSign:0, ascendant:0});
+ const venus = buildChartProfile({...chart, ascSign:0, ascendant:4});
+ const saturn = buildChartProfile({...chart, ascSign:1, ascendant:30});
+ assert.equal(mars.appearance.marks.cue, 'Right side of the back');
+ assert.equal(mars.markRegion.view, 'Back');
+ assert.ok(mars.markRegion.x > 50);
+ assert.equal(venus.appearance.marks.cue, 'Left side of the face');
+ assert.equal(venus.markRegion.view, 'Front');
+ assert.ok(venus.markRegion.x > 50);
+ assert.equal(saturn.appearance.marks.cue, 'Left lower limb');
+});
+
+test('dental cues use the documented teeth description or label the Nakshatra symbolism', () => {
+ const swati = buildChartProfile({...chart, ascSign:0, ascendant:0, nakshatra:'Swati'});
+ const saturn = buildChartProfile({...chart, ascSign:1, ascendant:30, nakshatra:'Ashwini'});
+ const noCue = buildChartProfile({...chart, ascSign:0, ascendant:0, nakshatra:'Ashwini'});
+ assert.equal(saturn.appearance.teeth.cue, 'Prominent teeth');
+ assert.equal(saturn.hasTeethCue, true);
+ assert.match(swati.appearance.teeth.detail, /symbolic/);
+ assert.equal(swati.hasTeethCue, false);
+ assert.equal(noCue.appearance.teeth.cue, 'No specific tooth-shape cue');
+ assert.equal(swati.appearance.presence, undefined);
+ assert.match(swati.starSource, /Swati Moon/);
 });

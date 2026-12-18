@@ -65,12 +65,22 @@
    <span class="figure-target" aria-hidden="true"></span>
    <div class="figure-body" aria-hidden="true">
     <span class="figure-torso"></span><span class="figure-neck"></span>
-    <span class="figure-face"><span class="figure-eyes"></span><span class="figure-nose"></span><span class="figure-mouth"></span></span>
+    <span class="figure-face"><span class="figure-eyes"></span><span class="figure-nose"></span><span class="figure-mouth"></span><span class="figure-dental"></span></span>
    </div>
-   <button type="button" class="appearance-point point-face" data-appearance="face" aria-pressed="false">Face &amp; hair</button>
+   <div id="mark-map" class="mark-map" aria-hidden="true" hidden>
+    <div class="mark-model">
+     <span class="mark-torso"></span><span class="mark-head"></span>
+     <span class="mark-arm left"></span><span class="mark-arm right"></span>
+     <span class="mark-leg left"></span><span class="mark-leg right"></span>
+     <span class="mark-dot"></span>
+    </div>
+    <span class="mark-view"></span>
+   </div>
+   <button type="button" class="appearance-point point-face" data-appearance="face" aria-pressed="true">Face &amp; hair</button>
    <button type="button" class="appearance-point point-eyes" data-appearance="eyes" aria-pressed="false">Eyes</button>
    <button type="button" class="appearance-point point-build" data-appearance="build" aria-pressed="false">Build</button>
-   <button type="button" class="appearance-point point-star" data-appearance="presence" aria-pressed="true">Nakshatra</button>
+   <button type="button" class="appearance-point point-teeth" data-appearance="teeth" aria-pressed="false">Teeth</button>
+   <button type="button" class="appearance-point point-marks" data-appearance="marks" aria-pressed="false">Moles &amp; marks</button>
   </div>
   <div class="profile-detail appearance-detail" aria-live="polite">
    <p id="appearance-feature" class="profile-detail-label"></p>
@@ -79,10 +89,10 @@
    <p id="appearance-source" class="profile-placement"></p>
   </div>
  </div>
- <p class="profile-note">The illustration shows traditional chart cues. Real appearance depends on genetics, development and other factors.</p>
+ <p class="profile-note">These drawings show traditional cues. Tooth shape, dental health, and the presence or location of a mole need direct observation.</p>
  <details class="profile-method">
   <summary>Appearance sources</summary>
-  <p>The rising-sign cues draw on <a href="https://vedicpupil.in/library/books/phaladipika/chapter-9">Phaladipika, chapter 9</a>. Planetary cues use the ruler of the rising Navamsha, described in Phaladipika <a href="https://www.wisdomlib.org/hinduism/book/phaladeepika-by-mantreswara-text-and-translation/d/doc1621574.html">chapter 2</a> and <a href="https://www.wisdomlib.org/hinduism/book/phaladeepika-by-mantreswara-text-and-translation/ocr/1621570/200">chapter 16</a>. The Moon’s Nakshatra cues draw on <a href="https://www.wisdomlib.org/hinduism/book/brihat-samhita/d/doc229365.html">Brihat Samhita, chapter 101</a>.</p>
+  <p>The rising-sign cues draw on <a href="https://vedicpupil.in/library/books/phaladipika/chapter-9">Phaladipika, chapter 9</a>. Planetary cues use the ruler of the rising Navamsha, described in Phaladipika <a href="https://www.wisdomlib.org/hinduism/book/phaladeepika-by-mantreswara-text-and-translation/d/doc1621574.html">chapter 2</a> and <a href="https://www.wisdomlib.org/hinduism/book/phaladeepika-by-mantreswara-text-and-translation/ocr/1621570/200">chapter 16</a>. Body-mark regions follow <a href="https://www.wisdomlib.org/hinduism/book/phaladeepika-by-mantreswara-text-and-translation/ocr/1621570/58">Phaladipika 2.32</a>. The Moon’s Nakshatra cues draw on <a href="https://www.wisdomlib.org/hinduism/book/brihat-samhita/d/doc229365.html">Brihat Samhita, chapter 101</a>. Teeth and smile symbols come from the <a href="https://www.wisdomlib.org/hinduism/book/brihat-samhita/d/doc229369.html">Nakshatra body map in chapter 105</a>.</p>
  </details>
 </section>
 <section id="mind-map" class="profile-panel mind-panel" aria-labelledby="mind-title" hidden>
@@ -104,6 +114,11 @@
   <p id="mind-explanation"></p>
   <div id="mind-axis" class="mind-axis"><span></span><span></span></div>
   <p id="mind-influences" class="profile-placement"></p>
+ </div>
+ <div class="profile-detail nakshatra-detail">
+  <p id="mind-nakshatra" class="profile-detail-label"></p>
+  <p id="mind-nakshatra-cue"></p>
+  <p id="mind-nakshatra-source" class="profile-placement"></p>
  </div>
  <details class="profile-method">
   <summary>See all 16 chart archetypes</summary>
