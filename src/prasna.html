@@ -5,17 +5,21 @@
  <meta name="viewport" content="width=device-width,initial-scale=1">
  <meta name="theme-color" content="#0a1020">
  <meta name="description" content="Cast a North Indian Prasna Kundali for one question about work, travel, lost items and more.">
- <title>Prasna Kundali · Vedik Dimensions</title>
+ <title>Prasna Kundali · V Dimensions</title>
  <link rel="stylesheet" href="styles.css">
 </head>
 <body class="prasna-page">
  <header>
-  <a class="brand" href="./">✳ <span>Vedik Dimensions</span></a>
-  <nav aria-label="Main navigation">
+  <a class="brand" href="./">✳ <span>V Dimensions</span></a>
+  <div class="header-actions"><nav aria-label="Main navigation">
    <a href="./#chart-section">Your kundali</a>
    <a href="./#life-section">Your timeline</a>
    <a class="prasna-tab" href="prasna.html" aria-current="page">Prasna Kundali</a>
-  </nav>
+  </nav><div class="language-switch" role="group" aria-label="Language">
+    <button type="button" data-language="en" lang="en" aria-label="English" aria-pressed="true">EN</button>
+    <span aria-hidden="true">|</span>
+    <button type="button" data-language="hi" lang="hi" aria-label="हिन्दी" aria-pressed="false">HI</button>
+  </div></div>
  </header>
  <main>
   <div class="prasna-intro">
@@ -113,7 +117,7 @@
     <section id="prasna-result" aria-labelledby="prasna-result-title" hidden>
      <div class="chart-card prasna-result-card">
       <p class="eyebrow" id="prasna-result-label">TRADITIONAL CLUE</p>
-      <h2 id="prasna-result-title" tabindex="-1"></h2>
+      <h2 id="prasna-result-title" data-i18n-skip tabindex="-1"></h2>
       <dl class="prasna-loss-summary" id="prasna-loss-summary" hidden></dl>
       <p id="prasna-clue" class="prasna-clue"></p>
       <p id="prasna-clue-detail"></p>
@@ -145,7 +149,8 @@
    </div>
   </div>
  </main>
- <footer><a class="brand" href="./">✳ <span>Vedik Dimensions</span></a><a class="experiment-link" href="./about.html">About this experiment</a></footer>
+ <footer><a class="brand" href="./">✳ <span>V Dimensions</span></a><a class="experiment-link" href="./about.html">About this experiment</a></footer>
+ <script type="module" src="./i18n.js"></script>
  <script type="module" src="./prasna-view.js"></script>
 </body>
 </html>

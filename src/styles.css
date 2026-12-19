@@ -446,3 +446,19 @@ header .brand{line-height:1}
 [data-alignment=spaced] .dental-upper{gap:5px}
 [data-alignment=spaced] .dental-upper i:is(:nth-child(3),:nth-child(4)){flex:1 0 19%;height:27px}
 [data-alignment=spaced] .dental-upper i:nth-child(3){margin-right:3px}
+
+.header-actions{display:flex;align-items:center;gap:clamp(10px,3vw,34px)}
+.language-switch{display:inline-flex;align-items:center;gap:2px;padding:2px;border:1px solid var(--line);border-radius:8px;color:var(--muted);font:11px var(--mono)}
+.language-switch button{min-width:33px;min-height:32px;padding:4px;border:0;border-radius:5px;background:transparent}
+.language-switch button[aria-pressed=true]{background:var(--action);color:var(--action-ink);font-weight:600}
+html[lang=hi]{--display:'Noto Sans Devanagari',system-ui,sans-serif;--body:'Noto Sans Devanagari',system-ui,sans-serif}
+html[lang=hi] h1,html[lang=hi] h2,html[lang=hi] .eyebrow{letter-spacing:normal}
+@media(max-width:560px){
+ header .brand{flex:none}
+ header .brand span{font-size:clamp(16px,4vw,22px)}
+ .header-actions{gap:10px}
+ header nav{gap:10px}
+}
+@media(max-width:420px){
+ header nav a[href="#life-section"]{display:none}
+}
