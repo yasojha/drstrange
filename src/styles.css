@@ -359,9 +359,6 @@ input[type=date],input[type=time]{max-width:100%}
 .point-eyes{top:23%}
 .point-teeth{top:43%;right:5%}
 .point-marks{right:5%;bottom:6%}
-.figure-dental{display:none;position:absolute;left:50%;top:74%;transform:translateX(-50%);height:8px;width:21px;border:1px solid #c5ffff;border-radius:45% 45% 50% 50%;background:repeating-linear-gradient(90deg,#92d9da 0 3px,#16354b 3px 4px)}
-.appearance-figure[data-feature=teeth] .figure-dental{display:block;box-shadow:0 0 10px #83e8dc}
-.appearance-figure[data-feature=teeth] .figure-mouth{display:none}
 .appearance-figure[data-feature=marks] .figure-body{display:none}
 .mark-map{position:absolute;inset:0;display:grid;justify-items:center;color:#bfecef}
 .mark-model{position:absolute;top:16px;width:130px;height:216px;filter:drop-shadow(0 0 10px #86f1e240)}
@@ -389,6 +386,40 @@ input[type=date],input[type=time]{max-width:100%}
 #appearance-dental ul{margin:5px 0;padding-left:16px;font-size:11px;line-height:1.55}
 #appearance-dental li+li{margin-top:5px}
 #appearance-dental li small{display:block;color:var(--muted);font-size:10px}
-#appearance-dental .dental-health-note{margin-top:11px;padding-top:8px;border-top:1px solid var(--line)}
 #appearance-dental .dental-links{font-size:10px}
 .dental-links a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+
+header .brand span,footer .brand span{font-size:clamp(18px,2.5vw,27px);line-height:1.05;letter-spacing:-.05em}
+header .brand{line-height:1}
+.experiment-link{color:var(--muted);font-size:11px;text-decoration:underline;text-underline-offset:3px}
+.experiment-page{max-width:850px;padding-block:40px 52px}
+.experiment-page h1{font-size:clamp(38px,6vw,62px);margin:0 0 15px}
+.experiment-page section{margin-top:28px;padding-top:16px;border-top:1px solid var(--line)}
+.experiment-page p{color:var(--muted);line-height:1.7;overflow-wrap:anywhere}
+.experiment-page a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+
+.appearance-figure[data-feature=teeth] .figure-body{display:none}
+.dental-figure{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:16px;padding-top:26px}
+.dental-mouth{width:clamp(103px,40cqi,142px);height:83px;border:1px solid #a4eef0;border-radius:46% 46% 48% 48% / 45% 45% 43% 43%;background:#0a2239;box-shadow:0 0 28px #81eee135,inset 0 0 14px #84e2e437;display:flex;flex-direction:column;justify-content:center;gap:7px;overflow:hidden}
+.appearance-figure{container-type:inline-size}
+.dental-row{display:flex;justify-content:center;align-items:flex-start;gap:2px;padding:0 8px}
+.dental-row i{display:block;width:calc(100% / 6 - 2px);height:20px;border:1px solid #abd9e5;border-radius:4px 4px 5px 5px;background:linear-gradient(#a4d6e3,#e7fbfd)}
+.dental-row i:is(:first-child,:last-child){height:15px}
+.dental-row i:is(:nth-child(3),:nth-child(4)){height:24px}
+.dental-lower{align-items:flex-end}
+.dental-lower i{height:15px;background:linear-gradient(#e7fbfd,#82bbcb)}
+.dental-lower i:is(:first-child,:last-child){height:11px}
+.dental-lower i:is(:nth-child(3),:nth-child(4)){height:17px}
+.dental-figure[data-alignment=uneven] .dental-upper{transform:translateX(3px)}
+.dental-figure[data-alignment=uneven] .dental-upper i:nth-child(2){transform:translateY(4px) rotate(-14deg)}
+.dental-figure[data-alignment=uneven] .dental-upper i:nth-child(4){transform:translateY(-3px) rotate(12deg)}
+.dental-figure[data-alignment=uneven] .dental-lower i:nth-child(3){transform:translateY(-4px) rotate(10deg)}
+.dental-figure[data-alignment=prominent] .dental-upper i:is(:nth-child(3),:nth-child(4)){height:29px;flex-grow:1}
+.dental-figure-caption{font:500 10px var(--mono);color:#c0e8f3}
+#appearance-shape:not(:empty){font-weight:650;color:var(--ink)}
+
+@media(max-width:480px){
+ header .brand{flex:0 1 125px}
+ header .brand span{font-size:19px}
+ footer .brand span{font-size:18px}
+}

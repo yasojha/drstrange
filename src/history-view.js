@@ -39,7 +39,7 @@ function status(e){return reviews[e.id]?.verdict;}
 function updateSummary(){
  const s=reviewSummary(report.events,reviews);
  $('#life-summary').innerHTML=[['Matches',s.matches],['Doesn’t match',s.misses],['Not sure',s.unsure],['Not reviewed',s.unreviewed]].map(([name,n])=>`<div><strong>${n}</strong><span>${name}</span></div>`).join('');
- $('#life-review-progress').textContent=`${s.total-s.unreviewed} of ${s.total} reviewed. This is your assessment, not a measured accuracy score.`;
+ $('#life-review-progress').textContent=`${s.total-s.unreviewed} of ${s.total} reviewed.`;
 }
 const periodLabels={saturn:'Shani transits',mahadasha:'Mahadasha',antardasha:'Antardasha'};
 const visiblePeriodLanes=()=>periodFilters.filter(filter=>filter.checked).map(filter=>filter.dataset.periodLane);
@@ -174,7 +174,7 @@ function renderDashboard(){
  const year=e=>new Date(e.start).getUTCFullYear();
  $('#dashboard-pills').innerHTML=[
   pill('Child-related windows',String(summary.children.length),'Ranked timing windows'),
-  pill('Marriage timing hypothesis',summary.marriage?String(year(summary.marriage)):'No selected window',summary.marriage?`${date(summary.marriage.start)} – ${date(new Date(+summary.marriage.end-1))} · unvalidated`:'The current rules found none'),
+  pill('Marriage timing hypothesis',summary.marriage?String(year(summary.marriage)):'No selected window',summary.marriage?`${date(summary.marriage.start)} – ${date(new Date(+summary.marriage.end-1))}`:'The current rules found none'),
   pill('Career stability theme',summary.stability?String(summary.stability.year):'No signal','Highest combined career and money return'),
   pill('Income rise window',summary.income?String(year(summary.income)):'No selected window',summary.income?'Top-ranked window in its category':'The current rules found none'),
   pill('Business start window',summary.business?String(year(summary.business)):'No selected window',summary.business?'Top-ranked window in its category':'The current rules found none')
@@ -186,7 +186,7 @@ function renderDashboard(){
 function renderHeadlines(){
  if(!futureReport)return;
  $('#forecast-range').textContent=`${date(futureReport.from)} – ${date(new Date(+futureReport.to-1))}`;
- $('#reading-note').textContent=`${isExample?'Example profile · ':''}Selected major turning points, not a monthly forecast. Astrological hypotheses, not established facts.`;
+ $('#reading-note').textContent=`${isExample?'Example profile · ':''}Highest-ranked turning-point candidates.`;
  $('#headlines').innerHTML=futureReport.headlines.length?futureReport.headlines.map((event,i)=>`<article class="headline"><span class="headline-number">${String(i+1).padStart(2,'0')}</span><div><div class="headline-meta"><span class="${event.kind==='watch'?'watch-tag':'good-tag'}">${event.kind==='watch'?'WATCH OUT':'GOOD THINGS'}</span><span>${escape(event.label)}</span></div><h3>${escape(event.title)}</h3><p>${escape(event.detail)}</p><p class="kp-status">KP timing (partial): ${escape(event.kp.status)}</p></div><span class="headline-date">${escape(range(event))}</span></article>`).join(''):'<p class="empty">No major turning point cleared the current signal threshold. The ten-year span is still shown below.</p>';
 }
 function renderFuture(event){
@@ -198,7 +198,7 @@ function renderFuture(event){
  }
  const milestoneEvidence=event.check&&Array.isArray(event.evidence)&&typeof event.evidence[0]==='string'
   ? `<ul>${event.evidence.map(item=>`<li>${escape(item)}</li>`).join('')}</ul>` : '';
- detail.innerHTML=`<article class="month-card"><div class="month-top"><span class="eyebrow">${event.kind==='watch'?'Caution · ':''}${escape(event.label)} · ${signal?`${signalBadge(signal)}${event.rank?`Rank ${event.rank}`:''}`:event.rank?`#${event.rank} · ${escape(event.strength)} relative signal`:event.strength?escape(event.strength)+' signal':event.tier==='stronger'?'Stronger Tajika match':'Exploratory Tajika match'}</span></div><h3>${escape(event.title)}</h3><p class="month-date">${escape(range(event))}</p><p>${escape(event.detail)}</p>${milestoneEvidence}<p class="kp-status">KP timing (partial): ${event.kp.status==='supports'?'supports this event type':event.kp.status==='mixed'?'mixed':'no supporting period'} · ${escape(event.kp.period.maha)}/${escape(event.kp.period.bhukti)}</p><div class="match-definition"><strong>What this would mean</strong><p>${escape(event.check||'This is a relative astrological window, not a confirmed outcome or exact date.')}</p></div>${event.rank?`<p class="kp-status">Rank ${event.rank} within ${escape(event.label.toLowerCase())} · ${event.era==='past'?'Past hypothesis':'Future hypothesis'} · Relative signal ${event.score.toFixed(1)}. ${escape(event.signalSummary||'')}</p>`:''}</article>`;
+ detail.innerHTML=`<article class="month-card"><div class="month-top"><span class="eyebrow">${event.kind==='watch'?'Caution · ':''}${escape(event.label)} · ${signal?`${signalBadge(signal)}${event.rank?`Rank ${event.rank}`:''}`:event.rank?`#${event.rank} · ${escape(event.strength)} relative signal`:event.strength?escape(event.strength)+' signal':event.tier==='stronger'?'Stronger Tajika match':'Exploratory Tajika match'}</span></div><h3>${escape(event.title)}</h3><p class="month-date">${escape(range(event))}</p><p>${escape(event.detail)}</p>${milestoneEvidence}<p class="kp-status">KP timing (partial): ${event.kp.status==='supports'?'supports this event type':event.kp.status==='mixed'?'mixed':'no supporting period'} · ${escape(event.kp.period.maha)}/${escape(event.kp.period.bhukti)}</p><div class="match-definition"><strong>What this would mean</strong><p>${escape(event.check||'Ranked by the chart signals for this category.')}</p></div>${event.rank?`<p class="kp-status">Rank ${event.rank} within ${escape(event.label.toLowerCase())} · ${event.era==='past'?'Past hypothesis':'Future hypothesis'} · Relative signal ${event.score.toFixed(1)}. ${escape(event.signalSummary||'')}</p>`:''}</article>`;
 }
 function renderPeriod(period){
  const detail=$('#future-detail');

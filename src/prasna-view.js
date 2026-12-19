@@ -128,7 +128,6 @@ function showLostResult(reading,fields){
  $('#prasna-result-title').textContent=fields.name.trim();
  $('#prasna-clue').textContent=clue.title;
  $('#prasna-clue-detail').textContent=clue.detail;
- $('#prasna-reading-note').textContent='These are symbolic clues. Use what you can verify to decide where to search.';
  $('#prasna-placement').textContent=`Moon in ${clue.moonSign}. Highlighted: ${clue.ruler.name} in ${clue.sign}, house ${clue.ruler.house}.`;
  showChecklist(reading.steps);
  return [clue.ruler.house];
@@ -139,7 +138,6 @@ function showTopicResult(reading,type){
  $('#prasna-result-title').textContent=reading.text;
  $('#prasna-clue').textContent=reading.headline;
  $('#prasna-clue-detail').textContent=reading.reason;
- $('#prasna-reading-note').textContent='Traditional interpretation. The chart can’t verify the outcome or promise a date.';
  $('#prasna-action').textContent=reading.next;
  $('#prasna-placement').textContent=`Houses with the main planets checked: ${reading.selected.join(', ')}.`;
  $('#prasna-evidence').replaceChildren(...reading.evidence.map((entry,i)=>{

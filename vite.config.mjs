@@ -14,7 +14,8 @@ export default defineConfig(({mode}) => ({
   rolldownOptions: {
    input: {
     index: projectPath('./src/index.html'),
-    prasna: projectPath('./src/prasna.html')
+    prasna: projectPath('./src/prasna.html'),
+    about: projectPath('./src/about.html')
    }
   }
  },

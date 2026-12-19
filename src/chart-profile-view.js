@@ -5,6 +5,7 @@ const appearancePanel = $('#appearance');
 const mindPanel = $('#mind-map');
 const figure = $('#appearance-figure');
 const markMap = $('#mark-map');
+const dentalFigure = $('#dental-figure');
 const typesList = $('#mind-types');
 const dimensions = {
  faceWidth:'--face-width',
@@ -41,7 +42,11 @@ function drawAppearance() {
  const {label,cue,detail,source} = reading.appearance[appearanceFeature];
  figure.dataset.feature = appearanceFeature;
  markMap.hidden = appearanceFeature !== 'marks';
- $('#appearance-dental').hidden = appearanceFeature !== 'teeth';
+ const showTeeth = appearanceFeature === 'teeth';
+ $('#appearance-dental').hidden = !showTeeth;
+ dentalFigure.hidden = !showTeeth;
+ const shapeLabel = reading.shapeLabels[appearanceFeature];
+ $('#appearance-shape').textContent = shapeLabel ? 'Illustration · ' + shapeLabel : '';
  $('#appearance-feature').textContent = label;
  $('#appearance-cue').textContent = cue;
  $('#appearance-description').textContent = detail || '';
@@ -50,7 +55,11 @@ function drawAppearance() {
 }
 
 function drawDental() {
- const {ruler,occupants,aspects,formations,motifs} = reading.dental;
+ const {ruler,occupants,aspects,formations,motifs,illustration} = reading.dental;
+ dentalFigure.dataset.alignment = illustration;
+ $('#dental-figure-caption').textContent = {
+  uneven:'Uneven alignment', prominent:'Prominent front teeth', reference:'Tooth outline'
+ }[illustration];
  $('#dental-ruler').textContent = ruler;
  $('#dental-occupants').textContent = occupants.join(', ') || 'None';
  $('#dental-aspects').textContent = aspects.join(', ') || 'None in this view';

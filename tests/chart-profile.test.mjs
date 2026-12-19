@@ -90,3 +90,26 @@ test('Saturn and Nakshatra descriptions remain separate from second-house placem
  assert.ok(profile.dental.motifs.some(({source})=>source.includes('rising Navamsha')));
  assert.equal(profile.appearance.presence, undefined);
 });
+
+test('uneven tooth illustration requires Aries, Taurus or Sagittarius rising and a full malefic aspect', () => {
+ for (const ascSign of [0,1,8]) {
+  const opposed = (ascSign+6)%12;
+  const profile = buildChartProfile(dentalChart(ascSign,{Sun:opposed,Mars:ascSign,Saturn:ascSign,Rahu:ascSign}));
+  assert.equal(profile.dental.illustration,'uneven');
+  assert.match(profile.dental.motifs[0].text,/Uneven teeth/);
+  assert.match(profile.dental.motifs[0].text,/Sun/);
+ }
+ const noAspect = buildChartProfile(dentalChart(8,{Sun:8,Mars:8,Saturn:8}));
+ const otherSign = buildChartProfile(dentalChart(5,{Sun:11,Mars:5,Saturn:5}));
+ assert.notEqual(noAspect.dental.illustration,'uneven');
+ assert.notEqual(otherSign.dental.illustration,'uneven');
+});
+
+test('face and body text describe the proportions used by the illustration', () => {
+ assert.equal(buildChartProfile(dentalChart(1,{})).shapeLabels.face,'Round face');
+ assert.equal(buildChartProfile(dentalChart(8,{})).shapeLabels.face,'Long face');
+ assert.equal(buildChartProfile(dentalChart(0,{})).shapeLabels.face,'Oval face');
+ assert.match(buildChartProfile(dentalChart(7,{})).shapeLabels.build,/Broad shoulders/);
+ assert.match(buildChartProfile(dentalChart(5,{})).shapeLabels.build,/Sloping shoulders/);
+ assert.match(buildChartProfile(dentalChart(9,{})).shapeLabels.build,/Narrower lower frame/);
+});
