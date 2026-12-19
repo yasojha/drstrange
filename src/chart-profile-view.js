@@ -46,7 +46,7 @@ function drawAppearance() {
  $('#appearance-dental').hidden = !showTeeth;
  dentalFigure.hidden = !showTeeth;
  const shapeLabel = reading.shapeLabels[appearanceFeature];
- $('#appearance-shape').textContent = shapeLabel ? 'Illustration · ' + shapeLabel : '';
+ $('#appearance-shape').textContent = shapeLabel && shapeLabel !== cue ? 'Illustration · ' + shapeLabel : '';
  $('#appearance-feature').textContent = label;
  $('#appearance-cue').textContent = cue;
  $('#appearance-description').textContent = detail || '';
@@ -58,7 +58,7 @@ function drawDental() {
  const {ruler,occupants,aspects,formations,motifs,illustration} = reading.dental;
  dentalFigure.dataset.alignment = illustration;
  $('#dental-figure-caption').textContent = {
-  uneven:'Uneven alignment', prominent:'Prominent front teeth', reference:'Tooth outline'
+  uneven:'Uneven alignment', spaced:'Broad front teeth with spacing', prominent:'Prominent front teeth', reference:'Tooth outline'
  }[illustration];
  $('#dental-ruler').textContent = ruler;
  $('#dental-occupants').textContent = occupants.join(', ') || 'None';
@@ -108,6 +108,7 @@ mindPanel.addEventListener('click', event=>{
 
 export function renderChartProfile(chart) {
  reading = buildChartProfile(chart);
+ figure.dataset.hair = reading.hair || 'unspecified';
  $('#appearance-placement').textContent = `${reading.nakshatra} · Pada ${reading.pada} · ${reading.rising} Lagna`;
  for (const [key,variable] of Object.entries(dimensions)) {
   const value = reading.shape[key];

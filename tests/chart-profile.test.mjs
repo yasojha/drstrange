@@ -113,3 +113,36 @@ test('face and body text describe the proportions used by the illustration', () 
  assert.match(buildChartProfile(dentalChart(5,{})).shapeLabels.build,/Sloping shoulders/);
  assert.match(buildChartProfile(dentalChart(9,{})).shapeLabels.build,/Narrower lower frame/);
 });
+
+test('the second house and sign-independent dental rules apply across all rising signs', () => {
+ for (const [ascSign,rising] of SIGNS.entries()) {
+  const seventhLordSign=3;
+  const planetsAt=Object.fromEntries(chart.planets.map(({name})=>[name,seventhLordSign]));
+  const profile=buildChartProfile(dentalChart(ascSign,{...planetsAt,Rahu:4}));
+  assert.equal(profile.rising,rising);
+  assert.equal(profile.appearance.teeth.cue,'Second house · '+SIGNS[(ascSign+1)%12]);
+  assert.match(profile.dental.ruler,/Cancer/);
+  assert.ok(profile.dental.motifs.some(({source})=>source.includes('item 16')));
+  assert.equal(profile.dental.motifs.some(({source})=>source.includes('Pisces rising')),rising==='Pisces');
+  if(rising==='Pisces') assert.equal(profile.dental.illustration,'spaced');
+ }
+});
+
+test('visual hair uses the rising-sign cue first and the Navamsha ruler otherwise', () => {
+ const samples=[
+  [0,0,'curly','Curly hair'],
+  [0,10.5,'fine','Fine hair'],
+  [0,13.5,'sparse','Sparse coverage'],
+  [1,30,'stiff','Stiff strands'],
+  [0,8,undefined,'No specific hair cue']
+ ];
+ for(const [ascSign,ascendant,texture,label] of samples){
+  const profile=buildChartProfile({...chart,ascSign,ascendant});
+  assert.equal(profile.hair,texture);
+  assert.equal(profile.appearance.hair.cue,label);
+ }
+ const gemini=buildChartProfile({...chart,ascSign:2,ascendant:64});
+ assert.equal(gemini.hair,'curly');
+ assert.match(gemini.appearance.hair.source,/Gemini Lagna/);
+ assert.equal(gemini.appearance.face.cue,'A high nose bridge');
+});

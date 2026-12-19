@@ -423,3 +423,26 @@ header .brand{line-height:1}
  header .brand span{font-size:19px}
  footer .brand span{font-size:18px}
 }
+
+.point-hair{top:8%;left:5%}
+.point-face{top:29%}
+.figure-hair{position:absolute;left:-2%;right:-2%;top:-8%;height:40%;color:#80a8cd;filter:drop-shadow(0 0 4px #77a3de55)}
+.figure-hair i{position:absolute;left:var(--x);transform:translateX(-50%);top:var(--y);width:var(--w);height:var(--h);border:1px solid currentColor}
+.figure-hair i:nth-child(1){--x:11%;--y:46%;--w:22%;--h:44%}
+.figure-hair i:nth-child(2){--x:22%;--y:21%;--w:24%;--h:48%}
+.figure-hair i:nth-child(3){--x:34%;--y:7%;--w:26%;--h:50%}
+.figure-hair i:nth-child(4){--x:48%;--y:0%;--w:25%;--h:49%}
+.figure-hair i:nth-child(5){--x:63%;--y:5%;--w:26%;--h:49%}
+.figure-hair i:nth-child(6){--x:77%;--y:17%;--w:25%;--h:48%}
+.figure-hair i:nth-child(7){--x:88%;--y:39%;--w:24%;--h:44%}
+[data-hair=unspecified] .figure-hair{display:none}
+[data-hair=curly] .figure-hair i{border-radius:48%;background:#264260}
+[data-hair=curly] .figure-hair i::after{content:'';position:absolute;inset:25% 24%;border:1px solid currentColor;border-inline-start-color:transparent;border-radius:50%;opacity:.75}
+[data-hair=fine] .figure-hair i{width:16%;height:76%;border-inline-end:0;border-block-end:0;border-radius:90% 0 0 0;transform:translateX(-50%) rotate(15deg)}
+[data-hair=sparse] .figure-hair i{top:26%;width:13%;height:40%;border-inline-end:0;border-block-end:0;border-radius:85% 0 0 0;transform:translateX(-50%) rotate(22deg)}
+[data-hair=sparse] .figure-hair i:is(:nth-child(odd)){display:none}
+[data-hair=stiff] .figure-hair i{border:0;width:19%;height:60%;background:currentColor;clip-path:polygon(10% 100%,39% 0,67% 72%,95% 100%);transform:translateX(-50%) rotate(8deg);opacity:.84}
+[data-feature=hair] .figure-hair{color:#e8efff;filter:drop-shadow(0 0 6px #b5c4ff)}
+[data-alignment=spaced] .dental-upper{gap:5px}
+[data-alignment=spaced] .dental-upper i:is(:nth-child(3),:nth-child(4)){flex:1 0 19%;height:27px}
+[data-alignment=spaced] .dental-upper i:nth-child(3){margin-right:3px}

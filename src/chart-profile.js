@@ -4,7 +4,7 @@ import {NAKSHATRAS, SIGNS, wrap} from './engine.js';
 const risingCues = {
  Aries: {eyes:'Rounded eyes', shape:{eyeHeight:9}},
  Taurus: {face:'Broad face', shape:{faceWidth:98}},
- Gemini: {face:'A high nose bridge', detail:'The rising-sign verse also mentions curly hair.', shape:{noseHeight:22}},
+ Gemini: {face:'A high nose bridge', hair:'curly', shape:{noseHeight:22}},
  Cancer: {build:'A fuller neck', shape:{neckWidth:35}},
  Leo: {face:'Broad face', shape:{faceWidth:98}},
  Virgo: {build:'Sloping shoulders', shape:{shoulders:157, shoulderSlope:52}},
@@ -50,14 +50,16 @@ const starCues = [
 // Phaladipika 16.1 uses the rising Navamsha ruler, whose form is described in 2.8–14.
 const rulers = ['Mars','Venus','Mercury','Moon','Sun','Mercury','Venus','Mars','Jupiter','Saturn','Saturn','Jupiter'];
 const planetaryForms = {
- Sun:{face:'A sparse hair pattern', build:'A square-set frame', shape:{shoulders:176}},
- Moon:{face:'Fine hair', eyes:'Soft-looking eyes', shape:{eyeHeight:8}},
- Mars:{face:'Curled hair', eyes:'A sharp gaze', build:'A narrow waist', shape:{eyeHeight:5,hips:81}},
+ Sun:{hair:'sparse', build:'A square-set frame', shape:{shoulders:176}},
+ Moon:{hair:'fine', eyes:'Soft-looking eyes', shape:{eyeHeight:8}},
+ Mars:{hair:'curly', eyes:'A sharp gaze', build:'A narrow waist', shape:{eyeHeight:5,hips:81}},
  Mercury:{eyes:'Elongated eyes', build:'Even proportions', shape:{eyeWidth:21}},
  Jupiter:{build:'A full chest and larger frame', shape:{shoulders:180,hips:118}},
- Venus:{face:'Curled hair', eyes:'Wide eyes', build:'A fuller frame', shape:{eyeWidth:22,shoulders:168,hips:114}},
- Saturn:{eyes:'Deep-set eyes', build:'A long, lean frame', shape:{eyeHeight:5,shoulders:131,torso:137}}
+ Venus:{hair:'curly', eyes:'Wide eyes', build:'A fuller frame', shape:{eyeWidth:22,shoulders:168,hips:114}},
+ Saturn:{hair:'stiff', eyes:'Deep-set eyes', build:'A long, lean frame', shape:{eyeHeight:5,shoulders:131,torso:137}}
 };
+
+const hairLabels = {curly:'Curly hair', fine:'Fine hair', sparse:'Sparse coverage', stiff:'Stiff strands'};
 
 // Phaladipika 2.32 associates each planet with a region and a side.
 const markRegions = {
@@ -113,8 +115,13 @@ function dentalFactors(chart, navamshaRuler) {
    source:'AstroShastra · Brihat Jataka 23.15'
   });
  }
- const prominent = signDistance(seventhLord.sign,Rahu.sign)===2 || navamshaRuler==='Saturn';
- if (signDistance(seventhLord.sign,Rahu.sign)===2) {
+ const pisces = SIGNS[chart.ascSign]==='Pisces';
+ if (pisces) {
+  motifs.push({text:'Broad front teeth with spacing · traditional description for Pisces rising.',source:'AstroShastra · Pisces rising'});
+ }
+ const rahuProminence = signDistance(seventhLord.sign,Rahu.sign)===2;
+ const prominent = rahuProminence || navamshaRuler==='Saturn';
+ if (rahuProminence) {
   motifs.push({text:'AstroShastra associates prominent teeth with Rahu in the second sign from the seventh-house ruler.',source:'AstroShastra · Dental combinations, item 16'});
  }
  if (navamshaRuler==='Saturn') {
@@ -126,7 +133,7 @@ function dentalFactors(chart, navamshaRuler) {
  return {
   sign:SIGNS[secondSign],
   ruler:`${lord.name} · ${SIGNS[lord.sign]} · House ${lord.house}`,
-  occupants, aspects, formations, motifs, illustration:uneven ? 'uneven' : prominent ? 'prominent' : 'reference'
+  occupants, aspects, formations, motifs, illustration:uneven ? 'uneven' : pisces ? 'spaced' : prominent ? 'prominent' : 'reference'
  };
 }
 
@@ -191,15 +198,16 @@ export function buildChartProfile(chart) {
  const dental = dentalFactors(chart, ruler);
  const shape = {...defaultShape,...planet.shape,...lagna.shape,...star.shape};
  const shapeLabels = describeShape(shape);
+ const hair = lagna.hair || planet.hair;
  const appearance = {
-  face:chartCue('Face & hair', lagna.face || planet.face, lagna.face ? ascSource : planetSource),
+  face:chartCue('Face', lagna.face || shapeLabels.face, lagna.face ? ascSource : ''),
+  hair:chartCue('Hair', hairLabels[hair] || 'No specific hair cue', lagna.hair ? ascSource : hair ? planetSource : ''),
   eyes:chartCue('Eyes', star.eyes || lagna.eyes || planet.eyes, star.eyes ? starSource : lagna.eyes ? ascSource : planetSource),
   build:chartCue('Body structure', star.build || lagna.build || planet.build, star.build ? starSource : lagna.build ? ascSource : planetSource),
   teeth:chartCue('Teeth', 'Second house · ' + dental.sign, 'AstroShastra · Traditional dental astrology'),
   marks:{...chartCue('Moles & marks', markRegion.side + ' ' + markRegion.region, ruler + ' · Phaladipika 2.32'),
    detail:'The illustration marks a broad region. The region follows the ruler of the rising Navamsha.'}
  };
- if (lagna.detail) appearance.face.detail = lagna.detail;
  if (appearance.eyes.source === starSource || appearance.build.source === starSource) {
   const feature = appearance.eyes.source === starSource ? appearance.eyes : appearance.build;
   feature.detail = star.note;
@@ -222,7 +230,7 @@ export function buildChartProfile(chart) {
  const [title, description] = personalityTypes[type];
  return {
   rising, nakshatra:chart.nakshatra, pada:chart.pada, appearance,
-  shape, shapeLabels, markRegion, dental,
+  shape, shapeLabels, hair, markRegion, dental,
   tendencies, type, title, description, starTheme:star.theme, starSource
  };
 }
