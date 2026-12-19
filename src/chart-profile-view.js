@@ -41,11 +41,35 @@ function drawAppearance() {
  const {label,cue,detail,source} = reading.appearance[appearanceFeature];
  figure.dataset.feature = appearanceFeature;
  markMap.hidden = appearanceFeature !== 'marks';
+ $('#appearance-dental').hidden = appearanceFeature !== 'teeth';
  $('#appearance-feature').textContent = label;
  $('#appearance-cue').textContent = cue;
  $('#appearance-description').textContent = detail || '';
  $('#appearance-source').textContent = source;
  updatePressed(appearancePanel, 'appearance', appearanceFeature);
+}
+
+function drawDental() {
+ const {ruler,occupants,aspects,formations,motifs} = reading.dental;
+ $('#dental-ruler').textContent = ruler;
+ $('#dental-occupants').textContent = occupants.join(', ') || 'None';
+ $('#dental-aspects').textContent = aspects.join(', ') || 'None in this view';
+ const formationItems = formations.map(text=>{
+  const item = document.createElement('li');
+  item.textContent = text;
+  return item;
+ });
+ $('#dental-formations-list').replaceChildren(...formationItems);
+ $('#dental-formations').hidden = formationItems.length===0;
+ const motifItems = motifs.map(({text,source})=>{
+  const item = document.createElement('li');
+  const attribution = document.createElement('small');
+  attribution.textContent = source;
+  item.append(document.createTextNode(text),attribution);
+  return item;
+ });
+ $('#dental-motifs-list').replaceChildren(...motifItems);
+ $('#dental-motifs').hidden = motifItems.length===0;
 }
 
 function drawTendency() {
@@ -86,7 +110,7 @@ export function renderChartProfile(chart) {
  markMap.style.setProperty('--mark-y', y + '%');
  markMap.dataset.view = view.toLowerCase();
  markMap.querySelector('.mark-view').textContent = view + ' view';
- figure.dataset.dental = reading.hasTeethCue ? 'prominent' : 'reference';
+ drawDental();
  $('#mind-placement').textContent = `Moon in ${reading.nakshatra} · Pada ${reading.pada}`;
  $('#mind-nakshatra').textContent = `${reading.nakshatra} · Nakshatra tendency`;
  $('#mind-nakshatra-cue').textContent = reading.starTheme;

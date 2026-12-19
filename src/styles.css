@@ -362,7 +362,6 @@ input[type=date],input[type=time]{max-width:100%}
 .figure-dental{display:none;position:absolute;left:50%;top:74%;transform:translateX(-50%);height:8px;width:21px;border:1px solid #c5ffff;border-radius:45% 45% 50% 50%;background:repeating-linear-gradient(90deg,#92d9da 0 3px,#16354b 3px 4px)}
 .appearance-figure[data-feature=teeth] .figure-dental{display:block;box-shadow:0 0 10px #83e8dc}
 .appearance-figure[data-feature=teeth] .figure-mouth{display:none}
-.appearance-figure[data-dental=prominent] .figure-dental{height:11px;width:26px}
 .appearance-figure[data-feature=marks] .figure-body{display:none}
 .mark-map{position:absolute;inset:0;display:grid;justify-items:center;color:#bfecef}
 .mark-model{position:absolute;top:16px;width:130px;height:216px;filter:drop-shadow(0 0 10px #86f1e240)}
@@ -380,3 +379,16 @@ input[type=date],input[type=time]{max-width:100%}
 .mark-view{align-self:end;margin-bottom:7px;color:var(--muted);font:10px var(--mono)}
 .nakshatra-detail{margin-top:10px}
 .nakshatra-detail #mind-nakshatra-cue{font:650 14px/1.5 var(--display);color:var(--ink)}
+
+
+.dental-positions{display:grid;gap:7px;margin:10px 0;font-size:11px}
+.dental-positions>div{display:grid;gap:3px;padding:7px 8px;background:var(--surface);border:1px solid var(--line);border-radius:7px}
+.dental-positions dt{color:var(--muted)}
+.dental-positions dd{margin:0;font-weight:650}
+#appearance-dental .dental-heading{color:var(--ink);font-weight:650;margin-top:12px}
+#appearance-dental ul{margin:5px 0;padding-left:16px;font-size:11px;line-height:1.55}
+#appearance-dental li+li{margin-top:5px}
+#appearance-dental li small{display:block;color:var(--muted);font-size:10px}
+#appearance-dental .dental-health-note{margin-top:11px;padding-top:8px;border-top:1px solid var(--line)}
+#appearance-dental .dental-links{font-size:10px}
+.dental-links a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}

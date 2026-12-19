@@ -56,7 +56,7 @@ const planetaryForms = {
  Mercury:{eyes:'Elongated eyes', build:'Even proportions', shape:{eyeWidth:21}},
  Jupiter:{build:'A full chest and larger frame', shape:{shoulders:180,hips:118}},
  Venus:{face:'Curled hair', eyes:'Wide eyes', build:'A fuller frame', shape:{eyeWidth:22,shoulders:168,hips:114}},
- Saturn:{eyes:'Deep-set eyes', build:'A long, lean frame', teeth:'Prominent teeth', shape:{eyeHeight:5,shoulders:131,torso:137}}
+ Saturn:{eyes:'Deep-set eyes', build:'A long, lean frame', shape:{eyeHeight:5,shoulders:131,torso:137}}
 };
 
 // Phaladipika 2.32 associates each planet with a region and a side.
@@ -74,6 +74,50 @@ const dentalSymbols = {
  Swati:'Swati represents the teeth in the traditional Nakshatra body map.',
  Shatabhisha:'Shatabhisha represents the smile in the traditional Nakshatra body map.'
 };
+
+// Full Parashari graha aspects, shown at whole-sign resolution.
+const extraFullAspects = {Mars:[4,8], Jupiter:[5,9], Saturn:[3,10]};
+const waterySign = sign => sign % 4 === 3;
+const signDistance = (from, to) => (to - from + 12) % 12 + 1;
+
+function dentalFactors(chart, navamshaRuler) {
+ const planets = Object.fromEntries(chart.planets.map(planet=>[planet.name,planet]));
+ const secondSign = (chart.ascSign + 1) % 12;
+ const seventhSign = (chart.ascSign + 6) % 12;
+ const lord = planets[rulers[secondSign]];
+ const seventhLord = planets[rulers[seventhSign]];
+ const {Sun, Mars, Saturn, Rahu} = planets;
+ const occupants = chart.planets.filter(planet=>planet.house===2).map(planet=>planet.name);
+ const aspects = chart.planets.filter(({name,sign})=>{
+  const distance = signDistance(sign,secondSign);
+  return name!=='Rahu' && name!=='Ketu' && (distance===7 || extraFullAspects[name]?.includes(distance));
+ }).map(planet=>planet.name);
+
+ // These entries report the selected formations AstroShastra discusses, without health outcomes.
+ const formations = [];
+ if (Mars.house===1 && waterySign(chart.ascSign)) formations.push(`Mars in ${SIGNS[Mars.sign]} Lagna`);
+ if (Sun.sign===Saturn.sign && waterySign(Sun.sign) && [1,6].includes(Sun.house)) {
+  formations.push(`Sun and Saturn share ${SIGNS[Sun.sign]} in house ${Sun.house}`);
+ }
+ const companions = [Saturn,Rahu].filter(planet=>planet.name!==lord.name && planet.sign===lord.sign);
+ if (companions.length) formations.push(`${companions.map(planet=>planet.name).join(' and ')} in the same sign as the second-house ruler`);
+
+ const motifs = [];
+ if (signDistance(seventhLord.sign,Rahu.sign)===2) {
+  motifs.push({text:'AstroShastra associates prominent teeth with Rahu in the second sign from the seventh-house ruler.',source:'AstroShastra · Dental combinations, item 16'});
+ }
+ if (navamshaRuler==='Saturn') {
+  motifs.push({text:'The planetary description of Saturn includes larger teeth.',source:'Saturn rules the rising Navamsha · Phaladipika 2.14 & 16.1'});
+ }
+ const symbol = dentalSymbols[chart.nakshatra];
+ if (symbol) motifs.push({text:symbol,source:`${chart.nakshatra} · Brihat Samhita 105`});
+
+ return {
+  sign:SIGNS[secondSign],
+  ruler:`${lord.name} · ${SIGNS[lord.sign]} · House ${lord.house}`,
+  occupants, aspects, formations, motifs
+ };
+}
 
 const elements = ['Fire','Earth','Air','Water'];
 const modes = ['Cardinal','Fixed','Mutable'];
@@ -118,27 +162,16 @@ export function buildChartProfile(chart) {
  const starSource = chart.nakshatra + ' Moon · Brihat Samhita 101';
  const planetSource = ruler + ' rules the rising Navamsha · Phaladipika 2 & 16';
  const markRegion = markRegions[ruler];
- const dentalSymbol = dentalSymbols[chart.nakshatra];
- const teeth = chartCue('Teeth', planet.teeth || (dentalSymbol && 'Teeth and smile symbolism'),
-  planet.teeth ? ruler + ' rules the rising Navamsha · Phaladipika 2.14 & 16.1'
-   : dentalSymbol ? chart.nakshatra + ' · Brihat Samhita 105' : '');
+ const dental = dentalFactors(chart, ruler);
  const appearance = {
   face:chartCue('Face & hair', lagna.face || planet.face, lagna.face ? ascSource : planetSource),
   eyes:chartCue('Eyes', star.eyes || lagna.eyes || planet.eyes, star.eyes ? starSource : lagna.eyes ? ascSource : planetSource),
   build:chartCue('Build', star.build || lagna.build || planet.build, star.build ? starSource : lagna.build ? ascSource : planetSource),
-  teeth,
+  teeth:chartCue('Teeth', 'Second house · ' + dental.sign, 'AstroShastra · Traditional dental astrology'),
   marks:{...chartCue('Moles & marks', markRegion.side + ' ' + markRegion.region, ruler + ' · Phaladipika 2.32'),
    detail:'The illustration marks a broad region. Vedik uses the rising Navamsha ruler to choose which traditional region to show.'}
  };
  if (lagna.detail) appearance.face.detail = lagna.detail;
- if (planet.teeth) {
-  teeth.detail = ['The planetary description refers to tooth size.', dentalSymbol].filter(Boolean).join(' ');
- } else if (dentalSymbol) {
-  teeth.detail = dentalSymbol + ' This association is symbolic and describes a body region.';
- } else {
-  teeth.cue = 'No specific tooth-shape cue';
-  teeth.detail = 'The selected chart rules give no description of tooth size or shape for this placement.';
- }
  if (appearance.eyes.source === starSource || appearance.build.source === starSource) {
   const feature = appearance.eyes.source === starSource ? appearance.eyes : appearance.build;
   feature.detail = star.note;
@@ -161,7 +194,7 @@ export function buildChartProfile(chart) {
  const [title, description] = personalityTypes[type];
  return {
   rising, nakshatra:chart.nakshatra, pada:chart.pada, appearance,
-  shape:{...planet.shape,...lagna.shape,...star.shape}, markRegion, hasTeethCue:Boolean(planet.teeth),
+  shape:{...planet.shape,...lagna.shape,...star.shape}, markRegion, dental,
   tendencies, type, title, description, starTheme:star.theme, starSource
  };
 }

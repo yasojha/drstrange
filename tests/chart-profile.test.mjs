@@ -54,15 +54,39 @@ test('mark map uses the chart ruler and keeps the person’s left and right cons
  assert.equal(saturn.appearance.marks.cue, 'Left lower limb');
 });
 
-test('dental cues use the documented teeth description or label the Nakshatra symbolism', () => {
- const swati = buildChartProfile({...chart, ascSign:0, ascendant:0, nakshatra:'Swati'});
- const saturn = buildChartProfile({...chart, ascSign:1, ascendant:30, nakshatra:'Ashwini'});
- const noCue = buildChartProfile({...chart, ascSign:0, ascendant:0, nakshatra:'Ashwini'});
- assert.equal(saturn.appearance.teeth.cue, 'Prominent teeth');
- assert.equal(saturn.hasTeethCue, true);
- assert.match(swati.appearance.teeth.detail, /symbolic/);
- assert.equal(swati.hasTeethCue, false);
- assert.equal(noCue.appearance.teeth.cue, 'No specific tooth-shape cue');
- assert.equal(swati.appearance.presence, undefined);
- assert.match(swati.starSource, /Swati Moon/);
+function dentalChart(ascSign, placements, nakshatra='Ashwini') {
+ return {
+  ...chart,ascSign,ascendant:ascSign*30,nakshatra,
+  planets:chart.planets.map(planet=>{
+   const sign=placements[planet.name] ?? planet.sign;
+   return {...planet, sign, house:(sign-ascSign+12)%12+1};
+  })
+ };
+}
+
+test('dental view reads the second sign, its ruler, occupants and full aspects', () => {
+ const profile = buildChartProfile(dentalChart(11,{Moon:0,Sun:6,Mars:9,Jupiter:4,Saturn:3,Rahu:6,Ketu:0}));
+ assert.equal(profile.appearance.teeth.cue, 'Second house · Aries');
+ assert.equal(profile.dental.ruler, 'Mars · Capricorn · House 11');
+ assert.deepEqual(profile.dental.occupants, ['Moon','Ketu']);
+ assert.deepEqual(profile.dental.aspects, ['Sun','Mars','Jupiter','Saturn']);
+});
+
+test('dental formations report matching chart placements without making health assessments', () => {
+ const profile = buildChartProfile(dentalChart(3,{
+  Sun:3, Mars:3, Saturn:3, Moon:2, Venus:1, Jupiter:8, Rahu:4
+ },'Swati'));
+ assert.ok(profile.dental.formations.includes('Mars in Cancer Lagna'));
+ assert.ok(profile.dental.formations.includes('Sun and Saturn share Cancer in house 1'));
+ assert.ok(profile.dental.formations.includes('Saturn in the same sign as the second-house ruler'));
+ assert.equal(profile.dental.motifs.length,2);
+ assert.match(profile.dental.motifs[0].source,/AstroShastra/);
+ assert.match(profile.dental.motifs[1].text,/traditional Nakshatra body map/);
+});
+
+test('Saturn and Nakshatra descriptions remain separate from second-house placements', () => {
+ const profile = buildChartProfile(dentalChart(1,{Saturn:8,Rahu:2},'Ashwini'));
+ assert.equal(profile.appearance.teeth.cue, 'Second house · Gemini');
+ assert.ok(profile.dental.motifs.some(({source})=>source.includes('rising Navamsha')));
+ assert.equal(profile.appearance.presence, undefined);
 });
