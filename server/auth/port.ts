@@ -5,6 +5,7 @@ export type AccountInput = Record<string, string>;
 export interface AuthOutcome { body: unknown; cookies?: readonly string[] }
 export interface AuthGateway {
   readonly configured: boolean;
+  readonly methods?: {google: boolean; password: boolean; passwordReset: boolean};
   session(headers: Readonly<Record<string, string | string[] | undefined>>): Promise<VerifiedIdentity | null>;
   execute(action: AccountAction, input: AccountInput, headers: Readonly<Record<string, string | string[] | undefined>>): Promise<AuthOutcome>;
 }

@@ -13,6 +13,7 @@
     "allowImportingTsExtensions": true,
     "isolatedModules": true,
     "strict": true,
+    "skipLibCheck": true,
     "noEmit": true,
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,
