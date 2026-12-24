@@ -117,6 +117,65 @@ Select “I don’t know my birth time” in the birth dial to search the entire
 
 Use “I only know the year” per event rather than entering an invented month. If at least one fitting event has an exact month, year-only events are evaluated separately at the returned candidate times and do not change the score or ranking. If all fitting events are year-only, search using those broader windows, display the percentage as a year-only match rather than a strong birth-time claim, with no minimum filter. Reserved year-only checks are also separate from reserved exact-month results.
 
+## Durable profile architecture
+
+Keep charts, predictions and guest calculations client-side. Signed-in profile
+operations will flow via same-origin HTTP endpoints into a profile application
+service. The service receives an authenticated subject from the server-side
+identity provider and passes it to the repository on every operation.
+
+```text
+Browser / email registration, sign-in or Google
+    -> NestJS on Vercel (verify session, validate request)
+       -> ProfileService
+          -> ProfileRepository [port]
+             -> PostgresProfileRepository [adapter]
+                -> SqlExecutor [driver]
+                   -> Neon Postgres
+
+Chart engine and prediction rules remain independent of the API and database.
+```
+
+The profile domain and repository port are in `server/profiles/`; the
+Postgres adapter uses parameterized SQL, with a driver injected instead of
+importing a Neon SDK into the domain. A migration for `birth_profiles` lives in
+`db/migrations/`. A different database can implement the same repository
+contract. Authentication is separate from profile persistence. The contract
+tests run against a test-only in-memory adapter and exercise SQL parameter
+binding. There is no client-side database credential or production in-memory
+fallback.
+
+The draft now includes a NestJS TypeScript API with account and profile controllers,
+an auth gateway port, a generic PostgreSQL pool executor, same-origin client adapters,
+and the sign-in/register/password reset UI. Guest calculations stay local. Scoped
+profile CRUD, CSRF validation, input validation and fail-closed unconfigured state are
+covered by HTTP integration tests using a synthetic test-only identity/repository.
+
+**Account activation prerequisite:** provision a dedicated Neon Postgres database and real
+identity provider (verified email registration, password reset delivery, Google OAuth).
+Inject the provider and database adapters at the composition root. Configure the
+same-origin callback and test two real synthetic test accounts on separate preview
+database data before enabling sign-in in production. The shared Vercel preview and production builds expose the account UI with account operations disabled until these dependencies are configured.
+
+### Database migrations
+
+`db/migrations/0001_birth_profiles.sql` defines the initial app schema: `birth_profiles`
+has composite primary key `(owner_id, id)`, profile label, validated birth JSON,
+and creation/update times; an owner/time index supports account profile lists.
+The separate identity provider owns its user/session schema. No password or Google
+token belongs in `birth_profiles`.
+
+Run `npm run db:migrate` explicitly against a **dedicated** Postgres direct connection
+configured through `DATABASE_URL_UNPOOLED`. The migration runner locks schema
+changes, verifies applied checksums, prevents out-of-order migrations, and applies
+pending SQL in a transaction. Runtime Postgres uses pooled `DATABASE_URL`; no
+migration or schema creation runs on a user request. Never point migrations at
+Dalal360 or another app's database. Do not add connection strings to Git.
+
+Local API: `npm run dev:api` (port 3001); frontend: `npm run dev` (Vite proxies
+`/api` to Nest). Test API behavior with `npm run test:api`, then `npm test`
+and `npm run build`. The Vercel API routing and real provider wiring must be
+verified in an isolated preview before merging.
 ### Maraka activation windows
 
 The Life signals dashboard includes a separate monthly Maraka activation chart and

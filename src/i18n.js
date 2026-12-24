@@ -173,7 +173,7 @@ function setupLanguage() {
   if (node.nodeType === 3) {
    const parent = node.parentElement;
    if (!parent || parent.closest(`${skip}, textarea`)) return;
-   if (parent.tagName === 'OPTION' && /^(saved|preset):/.test(parent.value)) return;
+   if (parent.tagName === 'OPTION' && /^(saved|preset|cloud):/.test(parent.value)) return;
    const source = sourceText(node);
    const rendered = translateText(source, language);
    if (rendered !== node.data) {

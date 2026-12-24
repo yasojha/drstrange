@@ -1,6 +1,6 @@
 // Move the existing navigation into a native modal dialog on small screens.
 // Keep one link set, so desktop/mobile navigation and widget listeners cannot drift.
-export const MOBILE_NAV_QUERY = '(max-width: 1024px)';
+export const MOBILE_NAV_QUERY = '(max-width: 1200px)';
 
 export function outsidePanel(rect, x, y) {
  return x < rect.left || x > rect.right || y < rect.top || y > rect.bottom;

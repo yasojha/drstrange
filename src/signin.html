@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="theme-color" content="#0a1020">
+ <meta name="robots" content="noindex">
+ <meta name="referrer" content="no-referrer">
+ <title>Sign in · V Dimensions</title>
+ <link rel="stylesheet" href="./styles.css">
+</head>
+<body class="account-page">
+ <header>
+  <a class="brand" href="./">✳ <span>V Dimensions</span></a>
+  <div class="header-actions">
+   <nav aria-label="Main navigation"><a href="./#chart-section">Your kundali</a><a href="./prasna.html">Prasna Kundali</a><a href="./about.html">About this experiment</a></nav>
+   <div class="language-switch" role="group" aria-label="Language">
+    <button type="button" data-language="en" lang="en" aria-label="English" aria-pressed="true">EN</button>
+    <span aria-hidden="true">|</span>
+    <button type="button" data-language="hi" lang="hi" aria-label="हिन्दी" aria-pressed="false">HI</button>
+   </div>
+  </div>
+ </header>
+ <main class="account-main">
+  <section class="account-intro">
+   <p class="eyebrow">✦ YOUR PRIVATE SPACE</p>
+   <h1>Your kundali.<br><em>Always with you.</em></h1>
+   <p>Keep birth profiles for yourself and your family. Access them securely on any device.</p>
+   <ul><li>Save and switch between multiple birth profiles.</li><li>Your saved birth details are private to your account.</li><li>Explore charts and predictions without signing in.</li></ul>
+  </section>
+  <section class="account-card" aria-labelledby="account-heading">
+   <h2 id="account-heading">Welcome to V Dimensions</h2>
+   <p class="account-description">Sign in to save your profiles. You can continue as a guest anytime.</p>
+   <div id="account-status" class="account-status" role="status" aria-live="polite">Checking account availability…</div>
+   <div id="account-options">
+    <div class="account-tabs" role="group" aria-label="Account actions">
+     <button type="button" data-account-mode="signin" aria-pressed="true">Sign in</button>
+     <button type="button" data-account-mode="register" aria-pressed="false">Create account</button>
+    </div>
+    <button id="google-signin" class="google-signin" type="button" disabled>
+     <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.4-.2-2.1H12v4h5.4a4.6 4.6 0 0 1-2 3v2.6h3.2c1.9-1.8 3-4.4 3-7.5Z"/><path fill="#34A853" d="M12 22c2.7 0 5-.9 6.6-2.3l-3.2-2.6a7 7 0 0 1-10.2-3.6H2v2.7A10 10 0 0 0 12 22Z"/><path fill="#FBBC05" d="M5.2 13.5a6 6 0 0 1 0-3V7.8H2a10 10 0 0 0 0 8.4l3.2-2.7Z"/><path fill="#EA4335" d="M12 6c1.5 0 2.8.5 3.8 1.5l2.8-2.9A10 10 0 0 0 2 7.8l3.2 2.7A7 7 0 0 1 12 6Z"/></svg>
+     <span>Continue with Google</span>
+    </button>
+    <div class="account-divider"><span>or use your email</span></div>
+    <form id="account-form">
+     <label id="account-name-field" hidden>Full name<input name="name" maxlength="80" autocomplete="name" disabled></label>
+     <label>Email address<input name="email" type="email" maxlength="254" autocomplete="email" required disabled></label>
+     <label id="account-password-field">Password<input name="password" type="password" maxlength="128" autocomplete="current-password" required disabled></label>
+     <p id="account-password-help" class="small" hidden>Use at least 12 characters.</p>
+     <button id="account-submit" class="primary" type="submit" disabled>Sign in</button>
+     <button id="account-forgot" class="text-button" type="button">Forgot password?</button>
+    </form>
+    <p id="account-error" class="error" role="alert"></p>
+   </div>
+   <div id="account-member" hidden><a class="primary" href="./#profile-section">Open your profiles</a><button type="button" id="account-signout" class="text-button">Sign out</button></div>
+   <a class="account-guest" href="./#chart-section">Continue as a guest</a>
+  </section>
+ </main>
+ <footer><a class="brand" href="./">✳ <span>V Dimensions</span></a><a href="./about.html">About this experiment</a></footer>
+ <script type="module" src="./mobile-nav.js"></script>
+ <script type="module" src="./i18n.js"></script>
+ <script type="module" src="./signin-view.js"></script>
+</body>
+</html>

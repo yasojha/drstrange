@@ -41,8 +41,9 @@ export function setupWidgets(){
   }
   button.addEventListener('click',()=>set(!panel.classList.contains('widget-collapsed')));
   panel.addEventListener('expandwidget',()=>set(false));
-  set(saved[id]===undefined?id==='blind-replay'&&location.hash!=='#blind-replay':saved[id]===true,false);
+  set(id==='birth-card'&&location.hash==='#profile-section'?false:saved[id]===undefined?id==='blind-replay'&&location.hash!=='#blind-replay':saved[id]===true,false);
   if(id==='blind-replay')for(const link of document.querySelectorAll('a[href="#blind-replay"]'))link.addEventListener('click',()=>set(false));
+  if(id==='birth-card')for(const link of document.querySelectorAll('a[href$="#profile-section"]'))link.addEventListener('click',()=>set(false));
   panels.set(id,set);
  }
  return {set:(id,collapsed)=>panels.get(id)?.(collapsed)};
