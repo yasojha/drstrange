@@ -117,7 +117,7 @@ Select “I don’t know my birth time” in the birth dial to search the entire
 
 Use “I only know the year” per event rather than entering an invented month. If at least one fitting event has an exact month, year-only events are evaluated separately at the returned candidate times and do not change the score or ranking. If all fitting events are year-only, search using those broader windows, display the percentage as a year-only match rather than a strong birth-time claim, with no minimum filter. Reserved year-only checks are also separate from reserved exact-month results.
 
-## Durable profile architecture (in progress)
+## Durable profile architecture
 
 Keep charts, predictions and guest calculations client-side. Signed-in profile
 operations will flow via same-origin HTTP endpoints into a profile application
@@ -151,12 +151,11 @@ and the sign-in/register/password reset UI. Guest calculations stay local. Scope
 profile CRUD, CSRF validation, input validation and fail-closed unconfigured state are
 covered by HTTP integration tests using a synthetic test-only identity/repository.
 
-**Deployment prerequisite:** provision a dedicated Neon Postgres database and real
+**Account activation prerequisite:** provision a dedicated Neon Postgres database and real
 identity provider (verified email registration, password reset delivery, Google OAuth).
 Inject the provider and database adapters at the composition root. Configure the
 same-origin callback and test two real synthetic test accounts on separate preview
-database data before enabling sign-in in production. No mock identity or database is
-used in production. Production currently does not include this draft.
+database data before enabling sign-in in production. The shared Vercel preview and production builds expose the account UI with account operations disabled until these dependencies are configured.
 
 ### Database migrations
 
@@ -177,3 +176,24 @@ Local API: `npm run dev:api` (port 3001); frontend: `npm run dev` (Vite proxies
 `/api` to Nest). Test API behavior with `npm run test:api`, then `npm test`
 and `npm run build`. The Vercel API routing and real provider wiring must be
 verified in an isolated preview before merging.
+### Maraka activation windows
+
+The Life signals dashboard includes a separate monthly Maraka activation chart and
+a ranked windows table for self, father and mother. The native's whole-sign
+reference houses are 1, 9 and 4, respectively; each subject's derived 2nd and
+7th houses supply the lord and occupant candidates. The D12 check for parents
+uses the native's Dwadashamsha with the same derived reference convention, not
+a separate parental nativity. Vimshottari MD/AD calculation reuses the existing
+period generator. Transits are sampled at each monthly midpoint and monthly
+intervals are split at computed Antardasha boundaries.
+
+The model checks additional natal and transit contacts and parental D12
+agreement and tempers activation with benefic contacts. Whole-sign conjunctions,
+seventh aspects and the special Mars, Jupiter and Saturn aspects are included;
+nodes use conjunctions only. Strong and moderate activation thresholds are
+editorial, not classical quantitative scores or validated predictions.
+Adjacent intervals of equal qualifying level merge; rank uses level, peak
+rule score, duration and earliest start. No qualifying window is invented.
+The annual health-theme graph overlays strong self windows where it has plotted
+trend segments; the monthly chart and table use the same full-horizon interval
+data. No medical or mortality risk can be inferred from these categories.
