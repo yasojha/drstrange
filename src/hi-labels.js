@@ -4,6 +4,9 @@ V Dimensions · Kundali and life timeline|V Dimensions · कुंडली औ
 Prasna Kundali · V Dimensions|प्रश्न कुंडली · V Dimensions
 About this experiment · V Dimensions|प्रयोग के बारे में · V Dimensions
 Main navigation|मुख्य नेविगेशन
+Navigation|नेविगेशन
+Open navigation menu|नेविगेशन मेनू खोलें
+Close navigation menu|नेविगेशन मेनू बंद करें
 Language|भाषा
 Your kundali|आपकी कुंडली
 Your timeline|आपकी समयरेखा
