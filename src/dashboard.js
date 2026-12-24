@@ -5,9 +5,18 @@ export function buildDashboard(future,windows){
  const best=(key)=>series.length?[...series].sort((a,b)=>b[key]-a[key])[0]:null;
  return {marriage:top('marriage'),children:windows.groups.children||[],income:top('income'),business:top('business'),stability:best('income'),series};
 }
-export function lineChart(series,key,label){
- const points=series.map((p,i)=>({year:p.year,value:p[key],x:36+i*42})),max=Math.max(3,...points.map(p=>Math.abs(p.value))),toY=v=>80-v/max*48;
+export function lineChart(series,key,label,marakaWindows=[]){
+ const points=series.map((p,i)=>({year:p.year,value:p[key],from:p.from,x:36+i*42})),max=Math.max(3,...points.map(p=>Math.abs(p.value))),toY=v=>80-v/max*48;
  const poly=points.map(p=>`${p.x},${toY(p.value).toFixed(1)}`).join(' '),width=Math.max(320,points.length*42+32);
+ // Overlay the measured dates of strong traditional activation only where the
+ // annual trend has two points. Keep the monthly activation chart authoritative.
+ const overlay=key==='wellbeing'?marakaWindows.filter(w=>w.level==='strong').flatMap(w=>points.slice(1).map((b,i)=>{
+  const a=points[i],start=Math.max(+w.start,+a.from),end=Math.min(+w.end,+b.from);
+  if(start>=end)return '';
+  const x=t=>a.x+(b.x-a.x)*(t-+a.from)/(+b.from-+a.from);
+  const y=t=>toY(a.value+(b.value-a.value)*(t-+a.from)/(+b.from-+a.from));
+  return `<line data-maraka-overlay="strong" x1="${x(start).toFixed(2)}" y1="${y(start).toFixed(2)}" x2="${x(end).toFixed(2)}" y2="${y(end).toFixed(2)}" stroke="#f46b76" stroke-width="3.5"><title>Strong traditional Maraka activation, not a health forecast</title></line>`;
+ })).join(''):'';
  const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- return `<svg viewBox="0 0 ${width} 146" role="img" aria-label="${escape(label)} by solar return year. Values are relative astrological signals, not actual outcomes."><line x1="30" y1="80" x2="${width-10}" y2="80" stroke="#415676" stroke-dasharray="4 4"/><polyline points="${poly}" fill="none" stroke="${key==='income'?'#73e6c5':'#acb5ff'}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>${points.map(p=>`<g><circle cx="${p.x}" cy="${toY(p.value).toFixed(1)}" r="4" fill="${key==='income'?'#73e6c5':'#acb5ff'}"><title>${p.year}: relative signal ${p.value.toFixed(1)}</title></circle><text x="${p.x}" y="132" text-anchor="middle" font-size="10" fill="#a5b4cc">${p.year}</text></g>`).join('')}</svg>`;
+ return `<svg viewBox="0 0 ${width} 146" role="img" aria-label="${escape(label)} by solar return year. Values are relative astrological signals, not actual outcomes."><line x1="30" y1="80" x2="${width-10}" y2="80" stroke="#415676" stroke-dasharray="4 4"/><polyline points="${poly}" fill="none" stroke="${key==='income'?'#73e6c5':'#acb5ff'}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>${overlay}${points.map(p=>`<g><circle cx="${p.x}" cy="${toY(p.value).toFixed(1)}" r="4" fill="${key==='income'?'#73e6c5':'#acb5ff'}"><title>${p.year}: relative signal ${p.value.toFixed(1)}</title></circle><text x="${p.x}" y="132" text-anchor="middle" font-size="10" fill="#a5b4cc">${p.year}</text></g>`).join('')}</svg>`;
 }

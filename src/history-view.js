@@ -1,6 +1,7 @@
 import {reviewSummary} from './history.js';
 import {calendarBounds,calendarPeriodTracks,calendarYears,groupRelocationWindows,periodSegment,scheduleEventStrips,spansMonths,visiblePeriodRange} from './timeline.js';
 import {buildDashboard,lineChart} from './dashboard.js';
+import {renderMaraka} from './maraka-view.js';
 import {calendarFlag,calendarSignal,defaultCalendarFilters,defaultCalendarLevel,filterCalendarEvents,flagLabels} from './calendar-signals.js';
 import {calendarIcon} from './calendar-icons.js';
 import {setupCalendarPreview} from './calendar-preview.js';
@@ -284,7 +285,8 @@ function renderDashboard(){
   pill('Business start window',summary.business?String(year(summary.business)):'No selected window',summary.business?'Top-ranked window in its category':'The current rules found none')
  ].join('');
  $('#income-chart').innerHTML=lineChart(summary.series,'income','Income opportunity signal');
- $('#health-chart').innerHTML=lineChart(summary.series,'wellbeing','Health theme signal');
+ $('#health-chart').innerHTML=lineChart(summary.series,'wellbeing','Health theme signal',futureReport.maraka?.subjects.find(s=>s.id==='self')?.windows);
+ renderMaraka(futureReport.maraka);
  $('#insight-dashboard').hidden=false;
 }
 function renderHeadlines(){

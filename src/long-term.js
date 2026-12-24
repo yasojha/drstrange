@@ -2,6 +2,7 @@ import {calculate,chartAt,wrap} from './engine.js';
 import {solarReturn,munthaLongitude,chartSignals,addMonths} from './forecast.js';
 import {majorEventMatches,exploratoryMatches,selectLifeEvents} from './history.js';
 import {kpTimingCheck} from './kp.js';
+import {buildMarakaTimeline} from './maraka.js';
 const DAY=86400000;
 // Only unusually large, repeatable changes. A birth chart alone cannot tell us
 // whether a first marriage, job, qualification or child has already happened.
@@ -37,5 +38,6 @@ export function buildLongTermForecast(input,A,{start=new Date(),location={lat:in
  const chosen=[];for(const event of ranked){if(chosen.length>=8)break;if(chosen.filter(e=>e.ruleId===event.ruleId).length>=2)continue;if(chosen.some(e=>e.annualYear===event.annualYear))continue;chosen.push(event);}
  const events=chosen.sort((a,b)=>+a.start-+b.start);
  const headlines=[...events].sort((a,b)=>b.score-a.score).slice(0,5);
- return {version:'long-term-major-1',from,to,events,headlines,annualSeries,candidateCount:candidates.length,location:{lat:Number(location.lat),lon:Number(location.lon)},limits:['Selected turning-point hypotheses, not a monthly prediction or factual promise','Windows are approximate solar months, not exact event dates','KP timing is partial; no independent predictive validation','Residence is held fixed across ten years','One-time milestones are excluded when prior life status is unknown']};
+ const maraka=buildMarakaTimeline(natal,from,to,A,location);
+ return {version:'long-term-major-2',from,to,events,headlines,annualSeries,maraka,candidateCount:candidates.length,location:{lat:Number(location.lat),lon:Number(location.lon)},limits:['Selected turning-point hypotheses, not a monthly prediction or factual promise','Windows are approximate solar months, not exact event dates','KP timing is partial; no independent predictive validation','Residence is held fixed across ten years','One-time milestones are excluded when prior life status is unknown']};
 }

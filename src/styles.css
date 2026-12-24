@@ -818,3 +818,53 @@ body.mobile-nav-open{overflow:hidden}
  header .mobile-nav-drawer nav a[href="#reading-section"]{display:flex;align-items:center;min-height:48px;padding:12px 10px;line-height:1.4;border-radius:6px;color:var(--ink);white-space:normal}
  header .mobile-nav-drawer nav a:hover,header .mobile-nav-drawer nav a:focus-visible,header .mobile-nav-drawer nav a[aria-current=page]{background:var(--soft);color:var(--accent)}
 }
+
+/* Maraka uses separate symbolic activation levels, not clinical risk scores. */
+#maraka-panel{display:grid;gap:16px;margin-top:16px}
+.maraka-activation,.maraka-windows{min-width:0;padding:20px;background:var(--surface);border:1px solid var(--line);border-radius:7px}
+.maraka-activation h3,.maraka-windows h3{font:21px var(--display);margin:0 0 14px}
+.maraka-heading h3 span{font:14px var(--body);color:var(--muted);margin-left:8px}
+.maraka-subjects,.maraka-legend{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.maraka-subjects button{border:1px solid var(--line);background:var(--field);color:var(--muted);padding:8px 18px;border-radius:6px;font-size:14px;min-height:40px}
+.maraka-subjects button[aria-pressed=true]{color:var(--ink);border-color:var(--accent);background:var(--soft)}
+.maraka-legend{gap:16px;font-size:13px;color:var(--muted)}
+.maraka-legend span{display:inline-flex;align-items:center;gap:7px}
+.maraka-legend span::before{content:'';width:16px;height:3px;border-radius:3px;background:#8798b6}
+.maraka-legend [data-level=strong]::before{background:#f46b76}
+.maraka-legend [data-level=moderate]::before{background:#e9b86d}
+.maraka-chart svg{min-width:620px;color:var(--muted)}
+.maraka-chart [role=button]{cursor:pointer;outline:none}
+.maraka-chart [role=button]:focus-visible .maraka-hit,.maraka-chart [role=button]:hover .maraka-hit{stroke:var(--ink);stroke-width:1;fill:var(--soft);fill-opacity:.2}
+.maraka-note{font-size:13px;line-height:1.6;color:var(--muted);margin:9px 0}
+.maraka-table-wrapper{margin-top:16px}
+.maraka-table{font-size:14px;table-layout:fixed;width:100%}
+.maraka-table th,.maraka-table td{vertical-align:top;padding:13px 12px;overflow-wrap:anywhere}
+.maraka-table thead th:first-child{width:22%}
+.maraka-table thead th:last-child{width:26%}
+.maraka-table tbody th{color:var(--ink);font-weight:600}
+.maraka-table th small{display:block;font-weight:400;font-size:12px;color:var(--muted);line-height:1.5;margin-top:6px}
+.maraka-window summary,.maraka-more summary{font-size:14px;color:var(--ink);line-height:1.5;padding:0}
+.maraka-more{margin-top:10px}
+.maraka-more>summary{color:var(--accent);font-size:13px}
+.maraka-more>.maraka-window{margin-top:12px;padding-left:10px;border-left:1px solid var(--line)}
+.maraka-window summary .maraka-badge{margin-left:6px}
+.maraka-badge{display:inline-block;font:600 12px var(--body);border:1px solid var(--line);padding:4px 7px;border-radius:5px;white-space:nowrap}
+.maraka-badge[data-level=strong]{color:#f46b76;border-color:#f46b7666;background:#f46b7615}
+.maraka-badge[data-level=moderate]{color:#e9b86d;border-color:#e9b86d66;background:#e9b86d15}
+.maraka-window p,.maraka-selected p,.maraka-window ul,.maraka-selected ul{font-size:13px;line-height:1.6;color:var(--muted);margin:8px 0}
+.maraka-window ul,.maraka-selected ul{padding-left:18px}
+.maraka-selected{padding:14px;background:var(--field);border:1px solid var(--line);border-radius:6px;margin-top:12px}
+.maraka-detail-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:14px}
+@media(max-width:550px){.maraka-activation,.maraka-windows{padding:14px}.maraka-table th,.maraka-table td{padding:10px 5px}.maraka-table{font-size:13px}.maraka-table thead th:first-child{width:25%}.maraka-table thead th:last-child{width:26%}.maraka-window summary{font-size:13px}.maraka-badge{font-size:11px;padding:3px 5px}}
+.maraka-red-key{display:inline-block;width:16px;height:3px;background:#f46b76;vertical-align:middle;margin-right:6px;border-radius:3px}
+@media(max-width:550px){
+ .maraka-table,.maraka-table tbody{display:block;width:100%}
+ .maraka-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .maraka-table tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
+ .maraka-table tbody :is(th,td){border:0;padding:0}
+ .maraka-table tbody th{grid-column:1;grid-row:1}
+ .maraka-table tbody td:nth-child(2){grid-column:1/-1;grid-row:2}
+ .maraka-table tbody td:nth-child(3){grid-column:2;grid-row:1}
+ .maraka-table tbody th small{display:inline-block;margin:0 0 0 6px}
+ .maraka-window summary,.maraka-more summary{min-height:28px;font-size:14px}
+}

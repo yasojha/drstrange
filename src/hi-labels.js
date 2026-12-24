@@ -1,5 +1,22 @@
 // English source copy and its Hindi translation. Brand and profile names retain their spelling.
 export const labels = `
+Self|स्वयं
+Father|पिता
+Mother|माता
+Person|व्यक्ति
+Maraka activation timeline|मारक सक्रियता समयरेखा
+Maraka Windows|मारक काल
+Strongest window|सबसे प्रबल समयावधि
+Activation|सक्रियता
+No qualifying activation|कोई पात्र सक्रियता नहीं
+No qualifying window|कोई पात्र समयावधि नहीं
+Select person|व्यक्ति चुनें
+Moderate|मध्यम
+Active Dasha:|सक्रिय दशा:
+Red marks strong self Maraka activation, not a health forecast.|लाल रंग स्वयं की प्रबल मारक सक्रियता दर्शाता है, स्वास्थ्य का पूर्वानुमान नहीं।
+Select a red or amber window to see the supporting combinations. Transits are sampled monthly; Dasha boundaries can split a month.|समर्थक योगों के लिए लाल या नारंगी समयावधि चुनें। गोचर का मासिक आकलन किया जाता है; दशा की सीमा महीने को विभाजित कर सकती है।
+Strongest qualifying window per person. Expand for the evidence and up to five ranked windows. Parental rows use derived houses in the native’s D1 and D12, not the parents’ own birth charts.|प्रत्येक व्यक्ति की सबसे प्रबल पात्र समयावधि। योग तथा पाँच तक क्रमबद्ध समयावधियाँ देखने के लिए खोलें। माता-पिता की पंक्तियाँ जातक के D1 और D12 के सापेक्ष भावों से बनती हैं, उनकी अपनी जन्म कुंडली से नहीं।
+Traditional astrological rule agreement only. Red does not indicate a medical health risk or predict death.|केवल पारंपरिक ज्योतिषीय नियमों का मेल। लाल रंग चिकित्सकीय जोखिम या मृत्यु का पूर्वानुमान नहीं है।
 V Dimensions · Kundali and life timeline|V Dimensions · कुंडली और जीवन की समयरेखा
 Prasna Kundali · V Dimensions|प्रश्न कुंडली · V Dimensions
 About this experiment · V Dimensions|प्रयोग के बारे में · V Dimensions

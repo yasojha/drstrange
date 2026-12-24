@@ -6,6 +6,10 @@ const hindi = new Map([labels, readings, prasnaReadings, profileReadings, timeli
 const monthNames = 'January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec';
 const dateMonth = new RegExp(String.raw`\b(\d{1,2}\s+)(${monthNames})(?=\s+\d{4}\b)`, 'g');
 const patterns = [
+ [new RegExp(`^(${monthNames}) (\\d{4})$`), ([name,year]) => `${fragment(name)} ${year}`],
+ [new RegExp(`^(${monthNames} \\d{4}) – (${monthNames} \\d{4})$`), ([start,end]) => `${fragment(start)} – ${fragment(end)}`],
+ [/^More windows \((\d+)\)$/, ([count]) => `अन्य समयावधियाँ (${count})`],
+ [/^House (\d+) · Maraka (\d+) \/ (\d+)$/, ([reference,first,second]) => `भाव ${reference} · मारक ${first} / ${second}`],
  [/^(.+)’s kundali$/, ([name]) => `${name} की कुंडली`],
  [/^Saved “(.+)” on this device\.$/, ([name]) => `“${name}” इस डिवाइस पर सहेजी गई।`],
  [/^Loaded “(.+)”\. Complete the birth details below\.$/, ([name]) => `“${name}” खुल गई। नीचे जन्म जानकारी पूरी करें।`],
