@@ -4,7 +4,50 @@ V Dimensions · Kundali and life timeline|V Dimensions · कुंडली औ
 Prasna Kundali · V Dimensions|प्रश्न कुंडली · V Dimensions
 About this experiment · V Dimensions|प्रयोग के बारे में · V Dimensions
 Main navigation|मुख्य नेविगेशन
+Navigation|नेविगेशन
+Open navigation menu|नेविगेशन मेनू खोलें
+Close navigation menu|नेविगेशन मेनू बंद करें
 Language|भाषा
+Sign in|साइन इन करें
+Sign in · V Dimensions|साइन इन · V Dimensions
+Create account|खाता बनाएँ
+Continue with Google|Google से साइन इन करें
+Full name|पूरा नाम
+Email address|ईमेल पता
+Password|पासवर्ड
+Use at least 12 characters.|कम से कम 12 अक्षरों का उपयोग करें।
+Forgot password?|पासवर्ड भूल गए?
+Back to sign in|साइन इन पर वापस जाएँ
+Send reset link|रीसेट लिंक भेजें
+Set new password|नया पासवर्ड सेट करें
+Continue as a guest|अतिथि के रूप में जारी रखें
+Sign out|साइन आउट करें
+Open your profiles|अपनी प्रोफ़ाइल खोलें
+Welcome to V Dimensions|V Dimensions में आपका स्वागत है
+Your kundali.|आपकी कुंडली।
+Always with you.|हमेशा आपके साथ।
+YOUR PRIVATE SPACE|आपका निजी स्थान
+Save your birth profiles|अपनी जन्म प्रोफ़ाइल सहेजें
+Sign in or create an account|साइन इन करें या खाता बनाएँ
+Account actions|खाते के विकल्प
+My account|मेरा खाता
+Import browser profiles|ब्राउज़र की प्रोफ़ाइल आयात करें
+Profile saved to your account.|प्रोफ़ाइल आपके खाते में सहेजी गई।
+Profile deleted from your account.|प्रोफ़ाइल आपके खाते से हटा दी गई।
+Sign in to manage profiles.|प्रोफ़ाइल प्रबंधित करने के लिए साइन इन करें।
+Checking account availability…|खाते की उपलब्धता जाँची जा रही है…
+Account services are not available yet.|खाता सेवाएँ अभी उपलब्ध नहीं हैं।
+You are signed in.|आप साइन इन हैं।
+or use your email|या ईमेल का उपयोग करें
+Sign in to save your profiles. You can continue as a guest anytime.|प्रोफ़ाइल सहेजने के लिए साइन इन करें। आप कभी भी अतिथि के रूप में जारी रख सकते हैं।
+Keep birth profiles for yourself and your family. Access them securely on any device.|अपने और परिवार के लिए जन्म प्रोफ़ाइल सहेजें। किसी भी डिवाइस पर सुरक्षित रूप से खोलें।
+Save and switch between multiple birth profiles.|कई जन्म प्रोफ़ाइल सहेजें और बदलें।
+Your saved birth details are private to your account.|आपकी जन्म जानकारी आपके खाते में निजी रहती है।
+Explore charts and predictions without signing in.|बिना साइन इन किए कुंडली और भविष्यवाणियाँ देखें।
+Sign in to keep multiple birth profiles private and available on any device.|कई निजी जन्म प्रोफ़ाइल किसी भी डिवाइस पर खोलने के लिए साइन इन करें।
+You can calculate a kundali as a guest.|आप अतिथि के रूप में कुंडली बना सकते हैं।
+Your saved birth profiles are private to your account.|आपकी सहेजी गई जन्म प्रोफ़ाइल आपके खाते में निजी रहती हैं।
+◈ Guest calculations stay in this browser. Saved profiles require your account.|◈ अतिथि गणना इसी ब्राउज़र में रहती है। प्रोफ़ाइल सहेजने के लिए खाता चाहिए।
 Your kundali|आपकी कुंडली
 Your timeline|आपकी समयरेखा
 Astrocartography|ज्योतिषीय विश्व मानचित्र
@@ -599,5 +642,5 @@ Balabhadra’s Hāyanaratna|बलभद्र का हायनरत्न
 Prasna and lost items|प्रश्न कुंडली और खोई हुई चीज़ें
 The chart gives symbolic clues to explore. Start with the last confirmed sighting. Establishing a theft, identifying someone, or verifying recovery requires real-world evidence.|कुंडली खोज के लिए प्रतीकात्मक संकेत देती है। खोज उस जगह से शुरू करें जहाँ चीज़ आख़िरी बार पक्के तौर पर दिखी थी। चोरी की पुष्टि, किसी व्यक्ति की पहचान या चीज़ वापस मिलने की पुष्टि के लिए वास्तविक सबूत चाहिए।
 Privacy|गोपनीयता
-Your birth details stay in the browser. Saved profiles use browser storage. Downloaded reports can include dates and chart positions, so review a file before sharing it.|आपकी जन्म जानकारी और सहेजी गई प्रोफ़ाइल ब्राउज़र में रहती हैं। डाउनलोड की गई रिपोर्ट में तिथियाँ और ग्रहों की स्थितियाँ हो सकती हैं। फ़ाइल साझा करने से पहले उसे देख लें।
+Guest calculations stay in your browser. Only profiles you explicitly save or import are sent to your account. Downloaded reports can include dates and chart positions, so review a file before sharing it.|अतिथि गणना ब्राउज़र में रहती है। केवल आपकी सहेजी या आयात की गई प्रोफ़ाइल आपके खाते में भेजी जाती हैं। डाउनलोड की गई रिपोर्ट में तिथियाँ और ग्रहों की स्थितियाँ हो सकती हैं। फ़ाइल साझा करने से पहले उसे देख लें।
 `;

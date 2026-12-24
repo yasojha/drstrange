@@ -13,11 +13,18 @@
     "allowImportingTsExtensions": true,
     "isolatedModules": true,
     "strict": true,
-    "noEmit": true
+    "noEmit": true,
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "types": [
+      "node"
+    ]
   },
   "include": [
     "src/**/*",
-    "server/**/*.ts"
+    "server/**/*.ts",
+    "api/**/*.ts",
+    "scripts/**/*.ts"
   ],
   "exclude": [
     "src/vendor"

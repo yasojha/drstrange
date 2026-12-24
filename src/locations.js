@@ -1,4 +1,6 @@
-import {readProfiles,captureProfile,saveProfile,deleteProfile} from './profiles.js';
+import {captureProfile,readProfiles} from './profiles.js';
+import {createAccountClient} from './account-client.js';
+import {createProfileClient} from './profile-client.js';
 // Coordinates are city centres, not hospital-level positions.
 export const places = [
  ['Delhi','New Delhi','Delhi',28.6139,77.209],
@@ -44,43 +46,78 @@ export function setupLocations(form, onProfileSelected) {
  const details=$('#birth-details'), editButton=$('#edit-birth-details');
  const deleteButton=$('#delete-profile'), locationButton=$('#use-current-location');
  let locationRequest=0;
- let presets={}, saved={};
+ const account=createAccountClient(), repository=createProfileClient();
+ let saved=new Map(), signedIn=false, busy=false;
+ const saveButton=$('#save-my-details'), guest=$('#profile-guest'), cloud=$('#cloud-profile-controls');
+ const notice=$('#profile-account-status'), accountLink=$('#profile-account-link'), importButton=$('#import-local-profiles');
  function refresh(preferred=selector.value) {
-  try { saved=readProfiles(localStorage); } catch { saved={}; }
   selector.replaceChildren(new Option('Enter details manually',''));
-  for(const [source, profiles, label] of [['preset',presets,'Built-in profiles'],['saved',saved,'Saved on this browser']]){
-   const names=Object.keys(profiles).sort((a,b)=>a.localeCompare(b));
-   if(!names.length)continue;
-   const group=document.createElement('optgroup');
-   group.label=label;
-   for(const name of names)group.append(new Option(name,source+':'+name));
-   selector.append(group);
-  }
+  for(const profile of [...saved.values()].sort((a,b)=>a.label.localeCompare(b.label)))selector.add(new Option(profile.label,'cloud:'+profile.id));
   if([...selector.options].some(option=>option.value===preferred))selector.value=preferred;
   updateProfileButtons();
  }
  function updateProfileButtons(){
-  deleteButton.disabled=!selector.value.startsWith('saved:');
+  const selected=selector.value.startsWith('cloud:');
+  saveButton.disabled=busy||!signedIn;
+  deleteButton.disabled=busy||!signedIn||!selected;
+  selector.disabled=busy;
+  importButton.disabled=busy||!signedIn;
+ }
+ function setBusy(value){busy=value;updateProfileButtons();}
+ function markGuest(message){
+  signedIn=false;saved.clear();guest.hidden=false;cloud.hidden=true;
+  notice.textContent=message||'';refresh('');
+ }
+ async function reload(){
+  const session=await account.session();
+  if(!session.ready||!session.user){ markGuest(session.ready?'':'Account services are not available yet.');return; }
+  const profiles=await repository.list();
+  saved=new Map(profiles.map(profile=>[profile.id,profile]));
+  signedIn=true;guest.hidden=true;cloud.hidden=false;
+  accountLink.textContent='My account';
+  accountLink.href='./signin.html';
+  for(const link of document.querySelectorAll('[data-account-link]'))link.textContent='My account';
+  try{importButton.hidden=!Object.keys(readProfiles(localStorage)).length;}catch{importButton.hidden=true;}
+  refresh('');
  }
  selector.addEventListener('change',applySelectedProfile);
  function editBirthDetails(){
-  selector.value='';
-  applySelectedProfile();
+  lockDetails(false);
+  updateProfileButtons();
+  status.textContent='You can edit the birth details below.';
  }
  editButton.addEventListener('click',()=>{
-  editBirthDetails();
-  form.elements.name.focus();
+  editBirthDetails();form.elements.name.focus();
  });
- refresh();
- $('#save-my-details').addEventListener('click',()=>{
-  if(!form.reportValidity())return;
-  const name=profileName.value.trim()||form.elements.name.value.trim()||selector.selectedOptions[0]?.textContent;
-  if(!name||!profileName.value.trim()&&!form.elements.name.value.trim()&&!selector.value){
-   status.textContent='Give this profile a name.';
-   return;
-  }
-  try{saveProfile(localStorage,name,captureProfile(form));refresh('saved:'+name);profileName.value=name;lockDetails(true);status.textContent=`Saved “${name}” on this device.`;}
-  catch{status.textContent='Could not save this profile. Check browser storage settings.';}
+ refresh();reload().catch(()=>markGuest('Account services are not available yet.'));
+ saveButton.addEventListener('click',async()=>{
+  if(!signedIn||busy||!form.reportValidity())return;
+  const label=profileName.value.trim()||form.elements.name.value.trim()||selector.selectedOptions[0]?.textContent;
+  if(!label||(!profileName.value.trim()&&!form.elements.name.value.trim()&&!selector.value)){status.textContent='Give this profile a name.';return;}
+  const input={label,birth:captureProfile(form)};
+  const id=selector.value.startsWith('cloud:')?selector.value.slice(6):null;
+  setBusy(true);
+  try{
+   const result=id?await repository.update(id,input):await repository.create(input);
+   saved.set(result.id,result);refresh('cloud:'+result.id);profileName.value=result.label;lockDetails(true);status.textContent='Profile saved to your account.';
+  }catch(error){status.textContent=error.message;}
+  finally{setBusy(false);}
+ });
+ importButton.addEventListener('click',async()=>{
+  if(!signedIn||busy)return;
+  let local={};
+  try{local=readProfiles(localStorage);}catch{}
+  if(!Object.keys(local).length)return;
+  if(!confirm('Import the saved profiles on this device into your signed-in account?'))return;
+  setBusy(true);let imported=0,skipped=0;
+  try{
+   for(const [label,birth] of Object.entries(local)){
+    if([...saved.values()].some(p=>p.label===label)){skipped++;continue;}
+    try{const result=await repository.create({label,birth:{...birth,unknownTime:birth.unknownTime===true}});saved.set(result.id,result);imported++;}
+    catch{skipped++;}
+   }
+   refresh();status.textContent='Import finished. '+imported+' added, '+skipped+' skipped.';
+  }finally{setBusy(false);}
  });
  function lockDetails(locked){
   details.disabled=locked;
@@ -94,13 +131,13 @@ export function setupLocations(form, onProfileSelected) {
   updateProfileButtons();
   if(!selector.value){
    $('#form-unknown-time').checked=false;
+   profileName.value='';
    status.textContent='You can edit the birth details below.';
    return;
   }
-  const source=selector.value.startsWith('preset:')?presets:saved;
-  const name=selector.value.slice(selector.value.indexOf(':')+1);
-  if(!Object.hasOwn(source,name))return;
-  const profile=source[name];
+  const item=saved.get(selector.value.slice(6));
+  if(!item)return;
+  const name=item.label,profile=item.birth;
   const place=places.find(p=>p[0]===profile.city);
   state.value=place?.[2]||'';render(place?.[0]||'custom');
   for(const key of ['name','gender','date','time','returnLat','returnLon'])form.elements[key].value=profile[key]??'';
@@ -121,11 +158,14 @@ export function setupLocations(form, onProfileSelected) {
   status.textContent=`Loaded “${name}”. Birth details are locked.`;
   onProfileSelected();
  }
- deleteButton.addEventListener('click',()=>{
-  if(!selector.value.startsWith('saved:'))return;
-  const name=selector.value.slice('saved:'.length);
-  try{deleteProfile(localStorage,name);refresh('');profileName.value='';lockDetails(false);status.textContent=`Deleted “${name}” from this device.`;}
-  catch{status.textContent='Could not delete this profile. Check browser storage settings.';}
+ deleteButton.addEventListener('click',async()=>{
+  if(!signedIn||busy||!selector.value.startsWith('cloud:'))return;
+  const id=selector.value.slice(6);
+  if(!confirm('Delete this saved profile from your account?'))return;
+  setBusy(true);
+  try{await repository.remove(id);saved.delete(id);refresh('');profileName.value='';lockDetails(false);status.textContent='Profile deleted from your account.';}
+  catch(error){status.textContent=error.message;}
+  finally{setBusy(false);}
  });
  locationButton.addEventListener('click',()=>{
   if(!navigator.geolocation){status.textContent='Location is unavailable in this browser. Select a city or enter coordinates.';return;}
