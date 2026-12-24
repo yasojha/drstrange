@@ -116,3 +116,35 @@ Select “I don’t know my birth time” in the birth dial to search the entire
 ### Year-only event dates
 
 Use “I only know the year” per event rather than entering an invented month. If at least one fitting event has an exact month, year-only events are evaluated separately at the returned candidate times and do not change the score or ranking. If all fitting events are year-only, search using those broader windows, display the percentage as a year-only match rather than a strong birth-time claim, with no minimum filter. Reserved year-only checks are also separate from reserved exact-month results.
+
+## Durable profile architecture (in progress)
+
+Keep charts, predictions and guest calculations client-side. Signed-in profile
+operations will flow via same-origin HTTP endpoints into a profile application
+service. The service receives an authenticated subject from the server-side
+identity provider and passes it to the repository on every operation.
+
+```text
+Browser / Google sign-in
+    -> Vercel API (verify session, validate request)
+       -> ProfileService
+          -> ProfileRepository [port]
+             -> PostgresProfileRepository [adapter]
+                -> SqlExecutor [driver]
+                   -> Neon Postgres
+
+Chart engine and prediction rules remain independent of the API and database.
+```
+
+The profile domain and repository port are in `server/profiles/`; the
+Postgres adapter uses parameterized SQL, with a driver injected instead of
+importing a Neon SDK into the domain. A migration for `birth_profiles` lives in
+`db/migrations/`. A different database can implement the same repository
+contract. Authentication is separate from profile persistence. The contract
+tests run against a test-only in-memory adapter and exercise SQL parameter
+binding. There is no client-side database credential or production in-memory
+fallback.
+
+The Vercel API, managed Google authentication, database provisioning and
+deployed integration tests are not yet connected. Do not treat the presence of
+this adapter or migration as evidence that production profiles are synced.
