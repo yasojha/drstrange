@@ -3,10 +3,10 @@ import {
   Post, Param, Body, Req, Res, ServiceUnavailableException, UnauthorizedException
 } from '@nestjs/common';
 import type {Request, Response} from 'express';
-import type {AuthGateway, AccountAction} from '../auth/port.ts';
-import {accountInput, accountActions} from '../auth/input.ts';
-import type {createProfileService} from '../profiles/service.ts';
-import {AUTH_GATEWAY, PROFILE_SERVICE, APP_ORIGIN} from './tokens.ts';
+import type {AuthGateway, AccountAction} from '../auth/port.js';
+import {accountInput, accountActions} from '../auth/input.js';
+import type {createProfileService} from '../profiles/service.js';
+import {AUTH_GATEWAY, PROFILE_SERVICE, APP_ORIGIN} from './tokens.js';
 
 function assertSameOrigin(request: Request, origin: string) {
   if (!origin || request.headers.origin !== origin) throw new ForbiddenException('Origin not permitted.');

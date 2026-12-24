@@ -3,10 +3,10 @@ import {
   Param, Post, Put, Body, Req, ServiceUnavailableException, UnauthorizedException
 } from '@nestjs/common';
 import type {Request} from 'express';
-import type {AuthGateway} from '../auth/port.ts';
-import type {createProfileService} from '../profiles/service.ts';
-import {InvalidProfileError} from '../profiles/domain.ts';
-import {AUTH_GATEWAY, PROFILE_SERVICE, APP_ORIGIN} from './tokens.ts';
+import type {AuthGateway} from '../auth/port.js';
+import type {createProfileService} from '../profiles/service.js';
+import {InvalidProfileError} from '../profiles/domain.js';
+import {AUTH_GATEWAY, PROFILE_SERVICE, APP_ORIGIN} from './tokens.js';
 
 @Controller('profiles')
 export class ProfilesController {

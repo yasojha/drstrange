@@ -1,4 +1,4 @@
-import type {AccountAction, AccountInput} from './port.ts';
+import type {AccountAction, AccountInput} from './port.js';
 
 const fields: Record<AccountAction, readonly string[]> = {
   'sign-in': ['email','password'],

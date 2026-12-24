@@ -1,4 +1,4 @@
-import {createApp} from './bootstrap.ts';
+import {createApp} from './bootstrap.js';
 // Local startup only; the Vercel adapter uses the same Nest application factory.
 // Production composition must inject verified auth and persistence adapters.
 const port=Number(process.env.PORT??3001);

@@ -1,5 +1,5 @@
 import type {IncomingMessage, ServerResponse} from 'node:http';
-import {createApp} from '../server/bootstrap.ts';
+import {createApp} from '../server/bootstrap.js';
 
 // Provider composition intentionally fail-closed until Neon and real auth are configured.
 // One Nest application handles both profile and account API routes.

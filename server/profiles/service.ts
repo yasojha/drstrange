@@ -1,5 +1,5 @@
-import {validateProfile, InvalidProfileError} from './domain.ts';
-import type {ProfileRepository} from './repository.ts';
+import {validateProfile, InvalidProfileError} from './domain.js';
+import type {ProfileRepository} from './repository.js';
 
 export class UnauthorizedProfileError extends Error {}
 function subject(ownerId: string): string {

@@ -1,5 +1,5 @@
 import pg from 'pg';
-import type {SqlExecutor} from './postgres-repository.ts';
+import type {SqlExecutor} from './postgres-repository.js';
 
 /** Generic PostgreSQL driver, works with Neon or any compatible provider. */
 export function createPgExecutor(connectionString:string): SqlExecutor & {close:()=>Promise<void>} {

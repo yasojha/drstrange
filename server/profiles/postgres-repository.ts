@@ -1,5 +1,5 @@
-import type {BirthDetails, ProfileInput, SavedProfile} from './domain.ts';
-import type {ProfileRepository} from './repository.ts';
+import type {BirthDetails, ProfileInput, SavedProfile} from './domain.js';
+import type {ProfileRepository} from './repository.js';
 
 /** Driver adapter keeps Neon serverless, pg, or a test harness out of SQL repository logic. */
 export interface SqlExecutor {

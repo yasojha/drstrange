@@ -1,4 +1,4 @@
-import type {ProfileInput, SavedProfile} from './domain.ts';
+import type {ProfileInput, SavedProfile} from './domain.js';
 
 /** Inbound identity must be a verified auth subject, never client-supplied data. */
 export interface ProfileRepository {
