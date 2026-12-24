@@ -1,11 +1,11 @@
 import type {IncomingMessage, ServerResponse} from 'node:http';
 import {createApp} from '../server/bootstrap.js';
+import {runtimeDependencies} from '../server/runtime.js';
 
-// Provider composition intentionally fail-closed until Neon and real auth are configured.
 // One Nest application handles both profile and account API routes.
 let application: ReturnType<typeof createApp> | undefined;
 export default async function handler(request:IncomingMessage,response:ServerResponse){
-  application??=createApp({origin:process.env.APP_ORIGIN});
+  application??=runtimeDependencies().then(createApp);
   try{
     const app=await application;
     const server=app.getHttpAdapter().getInstance();

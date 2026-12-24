@@ -6,25 +6,32 @@ const params=new URLSearchParams(location.search), returnTo=safeReturnPath(param
 const resetToken=params.get('token');
 if(resetToken){const clean=new URL(location.href);clean.searchParams.delete('token');history.replaceState(null,'',clean.href);}
 let mode=resetToken?'finish-reset':'signin', ready=false, pending=false;
+let methods={google:false,password:false,passwordReset:false};
 const tabs=[...document.querySelectorAll('[data-account-mode]')];
 function configure(){
+ const passwordReady=ready&&methods.password;
  const register=mode==='register', resetting=mode==='reset', finish=mode==='finish-reset';
+ $('account-tabs').hidden=!methods.password;
+ $('account-divider').hidden=!methods.password;
+ form.hidden=!methods.password;
+ $('account-email-status').hidden=!ready||methods.password;
  $('account-name-field').hidden=!register;
  $('account-password-field').hidden=resetting;
  form.elements.name.required=register;
- form.elements.name.disabled=!ready||pending||!register;
- form.elements.email.disabled=!ready||pending||finish;
+ form.elements.name.disabled=!passwordReady||pending||!register;
+ form.elements.email.disabled=!passwordReady||pending||finish;
  form.elements.email.required=!finish;
  form.elements.email.closest('label').hidden=finish;
- form.elements.password.disabled=!ready||pending||resetting;
+ form.elements.password.disabled=!passwordReady||pending||resetting;
  form.elements.password.required=!resetting;
  form.elements.password.minLength=register||finish?12:0;
  form.elements.password.autocomplete=register||finish?'new-password':'current-password';
  $('account-password-help').hidden=!(register||finish);
- submit.disabled=!ready||pending;
+ submit.disabled=!passwordReady||pending;
  submit.textContent=register?'Create account':resetting?'Send reset link':finish?'Set new password':'Sign in';
  $('account-forgot').textContent=resetting||finish?'Back to sign in':'Forgot password?';
- google.disabled=!ready||pending;
+ $('account-forgot').hidden=!methods.passwordReset;
+ google.disabled=!ready||!methods.google||pending;
  google.hidden=resetting||finish;
  for(const tab of tabs){tab.setAttribute('aria-pressed',String(tab.dataset.accountMode===mode));tab.disabled=pending;}
 }
@@ -35,14 +42,16 @@ async function state(){
  try{
   const session=await client.session();
   ready=session.ready===true;
+  methods=session.methods??{google:false,password:false,passwordReset:false};
   status.textContent=ready?'':'Account services are not available yet.';
   options.hidden=!!session.user; member.hidden=!session.user;
   if(session.user)status.textContent='You are signed in.';
  }catch{ready=false;status.textContent='Account services are not available yet.'}
  configure();
+ if(params.has('error'))$('account-error').textContent='Google sign-in could not be completed. Please try again.';
 }
 form.addEventListener('submit',async event=>{
- event.preventDefault();if(!ready||pending)return;
+ event.preventDefault();if(!ready||!methods.password||pending)return;
  pending=true;$('account-error').textContent='';configure();
  const email=form.elements.email.value.trim(),password=form.elements.password.value;
  try{
@@ -54,7 +63,7 @@ form.addEventListener('submit',async event=>{
  finally{form.elements.password.value='';pending=false;configure()}
 });
 google.addEventListener('click',async()=>{
- if(!ready||pending)return;pending=true;configure();
+ if(!ready||!methods.google||pending)return;pending=true;configure();
  try{
   const {url}=await client.google(returnTo);
   const destination=new URL(url);

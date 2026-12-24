@@ -24,7 +24,7 @@ export class AccountController {
   async session(@Req() request: Request) {
     if (!this.auth.configured || !this.profiles) return {ready:false,user:null};
     const user = await this.auth.session(request.headers);
-    return {ready:true,user:user ? {name:user.name,email:user.email} : null};
+    return {ready:true,user:user ? {name:user.name,email:user.email} : null,...(this.auth.methods?{methods:this.auth.methods}:{})};
   }
   @Post(':action')
   @HttpCode(200)

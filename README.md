@@ -145,25 +145,43 @@ tests run against a test-only in-memory adapter and exercise SQL parameter
 binding. There is no client-side database credential or production in-memory
 fallback.
 
-The draft now includes a NestJS TypeScript API with account and profile controllers,
-an auth gateway port, a generic PostgreSQL pool executor, same-origin client adapters,
-and the sign-in/register/password reset UI. Guest calculations stay local. Scoped
-profile CRUD, CSRF validation, input validation and fail-closed unconfigured state are
-covered by HTTP integration tests using a synthetic test-only identity/repository.
+The NestJS account/profile API uses Better Auth behind `AuthGateway` for Google
+OAuth and database-backed sessions. `server/runtime.ts` composes the provider and
+Postgres repository with one shared connection pool. Guest calculations stay local.
+Account operations remain unavailable when configuration is incomplete. The provider
+owns OAuth state, PKCE, token verification, encrypted stored tokens, session cookies,
+and persistent rate limits; profile ownership uses the provider's verified user ID.
 
-**Account activation prerequisite:** provision a dedicated Neon Postgres database and real
-identity provider (verified email registration, password reset delivery, Google OAuth).
-Inject the provider and database adapters at the composition root. Configure the
-same-origin callback and test two real synthetic test accounts on separate preview
-database data before enabling sign-in in production. The shared Vercel preview and production builds expose the account UI with account operations disabled until these dependencies are configured.
+Google configuration in Vercel:
+
+| Variable | Purpose |
+| --- | --- |
+| `GCP_CLIENT_ID` | Google OAuth web client ID; server only |
+| `GCP_CLIENT_SECRET` | Google OAuth client secret; sensitive, server only |
+| `BETTER_AUTH_SECRET` | Stable random session/encryption secret, at least 32 characters |
+| `APP_ORIGIN` | Canonical origin, currently `https://v-dimensions.vercel.app` |
+| `DATABASE_URL` | Dedicated Neon pooled PostgreSQL connection |
+| `DATABASE_URL_UNPOOLED` | Direct connection used only for explicit migrations |
+
+In Google Console, allow `https://v-dimensions.vercel.app` as the JavaScript origin
+and `https://v-dimensions.vercel.app/api/auth/callback/google` as the redirect URI.
+Secrets never use a `VITE_` prefix. Changing environment variables requires a new
+Vercel deployment. Keep preview and production on the same release; preview auth
+requires its own configured origin and registered Google callback, and an isolated
+database rather than pointing preview code at production account data.
+
+Only Google sign-in is enabled by this adapter. Email/password registration and
+password reset stay unavailable until verified email delivery is implemented. The
+sign-in page shows the server's available methods, without enabling inert forms.
 
 ### Database migrations
 
 `db/migrations/0001_birth_profiles.sql` defines the initial app schema: `birth_profiles`
 has composite primary key `(owner_id, id)`, profile label, validated birth JSON,
 and creation/update times; an owner/time index supports account profile lists.
-The separate identity provider owns its user/session schema. No password or Google
-token belongs in `birth_profiles`.
+`0002_google_auth.sql` is generated from the pinned Better Auth provider options;
+it adds users, sessions, provider accounts, OAuth verifications, and rate limits.
+No password or Google token belongs in `birth_profiles`.
 
 Run `npm run db:migrate` explicitly against a **dedicated** Postgres direct connection
 configured through `DATABASE_URL_UNPOOLED`. The migration runner locks schema
@@ -174,8 +192,11 @@ Dalal360 or another app's database. Do not add connection strings to Git.
 
 Local API: `npm run dev:api` (port 3001); frontend: `npm run dev` (Vite proxies
 `/api` to Nest). Test API behavior with `npm run test:api`, then `npm test`
-and `npm run build`. The Vercel API routing and real provider wiring must be
-verified in an isolated preview before merging.
+and `npm run build`. API tests exercise the real Better Auth adapter against a
+temporary SQLite database, mocking only the external Google responses. They cover
+state/PKCE, cookie propagation through Nest, session revocation, origin checks,
+unverified identity rejection, and shared rate-limit storage. A real Google login
+still requires the configured console callback and migrated Neon database.
 ### Maraka activation windows
 
 The Life signals dashboard includes a separate monthly Maraka activation chart and
