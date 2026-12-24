@@ -7,6 +7,46 @@ Main navigation|मुख्य नेविगेशन
 Language|भाषा
 Your kundali|आपकी कुंडली
 Your timeline|आपकी समयरेखा
+Astrocartography|ज्योतिषीय विश्व मानचित्र
+Tap an event for its evidence.|संकेत का आधार देखने के लिए घटना पर टैप करें।
+Long-distance travel can be within the country or abroad. Foreign travel signals require extra evidence for being away from home.|लंबी दूरी की यात्रा देश के भीतर या विदेश में हो सकती है। विदेश यात्रा के संकेत के लिए घर से दूर रहने का अतिरिक्त योग देखा जाता है।
+Other milestones · Mid / Weak|अन्य प्रमुख घटनाएँ · मध्यम / कमजोर
+Explore places to live and compare how your birth chart emphasizes career, relationships, home or personal growth.|रहने की संभावित जगहें देखें और तुलना करें कि आपकी कुंडली कहाँ करियर, रिश्तों, घर या व्यक्तिगत विकास पर ज़ोर देती है।
+What matters most?|आपके लिए क्या ज़्यादा महत्वपूर्ण है?
+Compare a place|किसी जगह की तुलना करें
+Career & visibility|करियर और पहचान
+Home & belonging|घर और अपनापन
+All themes|सभी विषय
+All shown planets|दिख रहे सभी ग्रह
+Birthplace|जन्मस्थान
+Map point|मानचित्र पर चुनी जगह
+Planet colors|ग्रहों के रंग
+Shading fades within 250 km of a line. Tap the map to check a point.|रेखा से 250 किमी तक छाया धीरे-धीरे हल्की होती है। कोई जगह देखने के लिए मानचित्र पर टैप करें।
+Within a shaded corridor.|छाया वाले क्षेत्र में।
+Outside the shown corridors.|दिखाए गए छाया क्षेत्रों से बाहर।
+Closest cities in the shaded areas|छाया वाले क्षेत्रों के सबसे नज़दीकी शहर
+No listed cities in the shown corridors. Choose another theme or try a point on the map.|दिखाए गए क्षेत्रों में सूची का कोई शहर नहीं है। दूसरा विषय चुनें या मानचित्र पर कोई जगह देखें।
+Use coordinates|अक्षांश और देशांतर से देखें
+Check location|जगह देखें
+How to read the map|मानचित्र कैसे पढ़ें
+MC · Midheaven|MC · मध्य आकाश
+IC · Imum Coeli|IC · आकाश का निचला बिंदु
+AC · Ascendant|AC · लग्न
+DC · Descendant|DC · अस्त बिंदु
+Career and public life|करियर और सार्वजनिक जीवन
+Home and private life|घर और निजी जीवन
+Identity and new beginnings|पहचान और नई शुरुआत
+Partnerships and close relationships|साझेदारी और करीबी रिश्ते
+World map of planetary angular lines. Use the city or coordinate controls to compare a place.|ग्रहों की कोणीय रेखाओं का विश्व मानचित्र। तुलना के लिए शहर चुनें या अक्षांश और देशांतर भरें।
+The basemap could not load. Planetary lines and city comparisons are still available.|आधार मानचित्र लोड नहीं हुआ। ग्रहों की रेखाएँ और शहरों की तुलना अभी भी उपलब्ध हैं।
+Lines show where each planet was culminating, at its lower culmination, rising or setting at the time of birth. The city list ranks proximity to lines for your selected theme. Interpretations are astrological themes, rather than predictions of relocation outcomes.|रेखाएँ दिखाती हैं कि जन्म के समय हर ग्रह कहाँ ऊपरी या निचले मध्य बिंदु पर था, उदय हो रहा था या अस्त हो रहा था। शहरों की सूची चुने हुए विषय की रेखाओं से दूरी के आधार पर है। ये ज्योतिषीय संकेत हैं।
+Visibility, confidence and leadership|पहचान, आत्मविश्वास और नेतृत्व
+Belonging, emotional life and familiar routines|अपनापन, भावनात्मक जीवन और जानी-पहचानी दिनचर्या
+Learning, communication and connections|सीखना, संवाद और संपर्क
+Affection, creativity and ease|स्नेह, रचनात्मकता और सहजता
+Initiative, drive and friction|पहल, ऊर्जा और टकराव
+Growth, teaching and opportunity|विकास, शिक्षण और अवसर
+Discipline, responsibility and long-term work|अनुशासन, ज़िम्मेदारी और लंबे समय का काम
 Kundali|कुंडली
 Prasna Kundali|प्रश्न कुंडली
 About this experiment|प्रयोग के बारे में
@@ -61,19 +101,237 @@ Use your current or expected home. The same location is assumed across the ten-y
 Show my life & next ten years|मेरा जीवन और अगले दस साल देखें
 ◈ Your details stay in your browser.|◈ आपकी जानकारी इसी ब्राउज़र में रहती है।
 Birth time dial|जन्म समय का डायल
-Explore the full birth day. Move the dial or tap a block to compare times.|जन्म के पूरे दिन पर नज़र डालें। समय की तुलना करने के लिए डायल घुमाएँ या किसी खंड पर टैप करें।
+Keep dial visible|डायल हमेशा दिखाएँ
+Pinned birth time dial|स्थिर जन्म समय डायल
+Unpin dial|डायल हटाएँ
+Birth time|जन्म समय
+Favorite output widget|पसंदीदा परिणाम
+Show widget|परिणाम देखें
+Life timeline|जीवन समयरेखा
+Life signals|जीवन के संकेत
+This widget is not available yet.|यह परिणाम अभी उपलब्ध नहीं है।
+Blind Replay|निष्पक्ष पुनरावलोकन
+Freeze a past forecast before recording events. See hits, misses and false alarms, including the months that were not flagged.|घटनाएँ दर्ज करने से पहले पुराना पूर्वानुमान स्थिर करें। सही मेल, छूटी घटनाएँ और गलत संकेत देखें, उन महीनों सहित जिनमें संकेत नहीं थे।
+1 · Freeze|1 · स्थिर करें
+2 · Record|2 · दर्ज करें
+3 · Reveal|3 · परिणाम देखें
+Current calculated chart:|वर्तमान गणितीय कुंडली:
+Unknown birth time: confirm a candidate before reviewing predictions.|जन्म समय अज्ञात है: जाँच से पहले संभावित समय चुनें।
+Event to review|जाँचने वाली घटना
+From month|प्रारंभ माह
+Through month|अंतिम माह
+Review up to 120 completed months, within the event’s age range. The fixed rule flags Strong or Super Strong only. Mid and no signal are not flagged. This tests unranked event-calibration signals, not the calendar’s top-ranked display.|घटना की आयु सीमा में अधिकतम 120 पूरे महीनों की जाँच करें। स्थिर नियम केवल प्रबल या अत्यंत प्रबल संकेत चिह्नित करता है। मध्यम और बिना संकेत वाले माह चिह्नित नहीं हैं। यह कैलेंडर की शीर्ष सूची नहीं बल्कि बिना रैंक वाले घटना-मिलान संकेतों की जाँच है।
+To my knowledge, these event dates were not used to select this birth time or adjust the rules, and I have not checked this category’s forecast for this interval.|मेरी जानकारी में इन तारीखों का उपयोग जन्म समय चुनने या नियम बदलने में नहीं हुआ, और मैंने इस अवधि के लिए इस श्रेणी का अनुमान नहीं देखा।
+Leave unchecked for an exploratory review of known events. A retrospective, self-reported review is not independent scientific validation.|ज्ञात घटनाओं की खोजपरक जाँच के लिए इसे खाली रखें। स्वयं बताई गई पुरानी घटनाओं की जाँच स्वतंत्र वैज्ञानिक सत्यापन नहीं है।
+Freeze predictions|अनुमान स्थिर करें
+Start a new review|नई जाँच शुरू करें
+The current chart changed. This review still uses its frozen chart.|वर्तमान कुंडली बदल गई है। यह जाँच स्थिर की गई कुंडली का उपयोग करती है।
+Record actual months|वास्तविक माह दर्ज करें
+Frozen chart:|स्थिर कुंडली:
+Mark whether the selected event happened in each month. Leave uncertain months unknown. Year-only dates are scored separately and excluded from monthly metrics.|हर महीने में चुनी हुई घटना हुई या नहीं, दर्ज करें। अनिश्चित माह अज्ञात छोड़ें। केवल वर्ष वाली तारीखों का अलग मिलान है; वे मासिक आँकड़ों में शामिल नहीं हैं।
+Mark all remaining unknown months as no event|शेष सभी अज्ञात माह घटना नहीं हुई के रूप में चिह्नित करें
+Only use the bulk action if you can confirm that none of the remaining months had the event.|इस विकल्प का उपयोग केवल तभी करें जब शेष किसी माह में घटना न होने की पुष्टि हो।
+Reveal frozen predictions|स्थिर अनुमान दिखाएँ
+Review results|जाँच परिणाम
+Download private review|निजी जाँच डाउनलोड करें
+Compare with chance|संयोग से तुलना
+The random baseline places the same number of flags uniformly among reviewed months. Expected hits = actual event months × fraction of reviewed months flagged. This is an expected overlap, not a significance test.|संयोग की तुलना में जाँचे गए महीनों में उतने ही संकेत समान संभावना से रखे जाते हैं। अपेक्षित सही मेल = वास्तविक घटना माह × जाँचे गए महीनों में चिह्नित अंश। यह अपेक्षित मेल है, सांख्यिकीय महत्त्व की जाँच नहीं।
+Precision is hits divided by confirmed flagged months; recall is hits divided by confirmed event months. Unknown dates do not count as false alarms. Coverage shows how many months were flagged. Missing observations and a broad review period can affect these metrics.|प्रेसिजन = सही मेल ÷ पुष्ट चिह्नित माह; रिकॉल = सही मेल ÷ पुष्ट घटना माह। अज्ञात तारीखें गलत संकेत नहीं हैं। कवरेज चिह्नित महीनों का अंश है। अधूरी जानकारी और लंबी समीक्षा अवधि इन आँकड़ों को प्रभावित कर सकती हैं।
+Year-only checks (separate)|केवल वर्ष की जाँच (अलग)
+Any strong flagged month in the known year is a broad match, not an exact-month hit.|ज्ञात वर्ष का कोई प्रबल संकेत वाला माह व्यापक मेल है, सटीक माह का मेल नहीं।
+See every monthly result|सभी मासिक परिणाम देखें
+Filter results|परिणाम छाँटें
+All months|सभी माह
+Hit|सही मेल
+Hits|सही मेल
+Miss|छूटी घटना
+Misses|छूटी घटनाएँ
+False alarm|गलत संकेत
+False alarms|गलत संकेत
+Correct quiet month|सही बिना घटना वाला माह
+Correct quiet months|सही बिना घटना वाले माह
+Not reviewed|जाँचा नहीं
+Year-only review|केवल वर्ष की जाँच
+Month|माह
+Frozen signal|स्थिर संकेत
+Observed|वास्तविक
+Outcome|परिणाम
+Rule evidence|नियम का आधार
+The review stays in this tab. Downloading the review includes the chart and observations; only share it if you intend to.|जाँच इसी टैब में रहती है। डाउनलोड में कुंडली और वास्तविक घटनाएँ शामिल हैं; केवल अपनी इच्छा से साझा करें।
+Event happened|घटना हुई
+No event|घटना नहीं हुई
+Unknown|अज्ञात
+Event happened this year, month unknown|इस वर्ष घटना हुई, माह अज्ञात है
+Year-only review requires a complete calendar year.|केवल वर्ष की जाँच के लिए पूरा कैलेंडर वर्ष चाहिए।
+Choose or confirm a birth time before freezing a review.|जाँच स्थिर करने से पहले जन्म समय चुनें या पुष्टि करें।
+No completed months in this event’s eligible age range.|इस घटना की पात्र आयु सीमा में कोई पूरा माह नहीं है।
+Freezing the chart and monthly signals…|कुंडली और मासिक संकेत स्थिर कर रहे हैं…
+Predictions frozen and hidden. Enter what actually happened.|अनुमान स्थिर और छिपे हैं। वास्तविक घटनाएँ दर्ज करें।
+The review could not finish. Try again.|जाँच पूरी नहीं हो सकी। फिर प्रयास करें।
+Review revealed. The chart, predictions and observations are locked.|परिणाम दिख गए। कुंडली, अनुमान और अवलोकन स्थिर हैं।
+Self-reported reserved events|स्वयं बताई गई अलग रखी घटनाएँ
+Exploratory review|खोजपरक जाँच
+Precision|प्रेसिजन
+Recall|रिकॉल
+Flagged month coverage|चिह्नित माह कवरेज
+Reviewed coverage|जाँचे गए माह कवरेज
+Actual hits|वास्तविक सही मेल
+Expected random hits|संयोग से अपेक्षित मेल
+Flags among reviewed months|जाँचे गए महीनों में चिह्नित अंश
+Broad year match|वर्ष का व्यापक मेल
+No strong month in this year|इस वर्ष कोई प्रबल संकेत वाला माह नहीं
+Choose completed months within the event’s eligible age range.|घटना की पात्र आयु सीमा में पूर्ण माह चुनें।
+Choose at most 120 months for one review.|एक जाँच में अधिकतम 120 माह चुनें।
+Choose a review interval.|जाँच अवधि चुनें।
+Event Calibration|घटनाओं से जन्म समय मिलाएँ
+Search the entire birth date, independent of the time in your chart. Enter the month and year, or just the year, of each event.|कुंडली के वर्तमान समय से स्वतंत्र होकर पूरे जन्म दिन की जाँच करें। हर घटना का महीना और वर्ष, या केवल वर्ष भरें।
+Select all life events you remember|याद आने वाली सभी जीवन घटनाएँ चुनें
+Select multiple events, fill their dates, then find matching times once.|कई घटनाएँ चुनें, उनकी तारीखें भरें और फिर एक साथ मेल खोजें।
+Match percentage is the share of fitting events with Strong or Super Strong signals, not a probability. All birth-day ranges are available, including low matches.|मेल प्रतिशत प्रबल या अत्यंत प्रबल संकेत वाली घटनाओं का अनुपात है, संभावना नहीं। कम मेल सहित पूरे दिन के सभी खंड उपलब्ध हैं।
+Each candidate time is the midpoint of its range, not a verified birth minute. All percentages are available.|प्रत्येक समय अपने खंड का मध्य बिंदु है, सत्यापित जन्म मिनट नहीं। सभी प्रतिशत उपलब्ध हैं।
+Birth time is unknown. Use Event Calibration to find candidate times; the chart is only a preview.|जन्म समय अज्ञात है। घटनाओं से संभावित समय खोजें; कुंडली केवल पूर्वावलोकन है।
+Show more time ranges|और समय खंड दिखाएँ
+Event match|घटना मेल
+Expand|खोलें
+Collapse|समेटें
+Enter at least one event month or year.|कम से कम एक घटना का महीना या वर्ष भरें।
+Complete the date for every selected event, or deselect it.|हर चुनी हुई घटना की तारीख भरें या उसे हटा दें।
+Choose one or more life events and enter their month and year.|एक या अधिक जीवन की घटनाएँ चुनें और उनका महीना और साल भरें।
+Add a life event|जीवन की घटना जोड़ें
+Choose an event|घटना चुनें
+Job switch|नौकरी बदलना
+Graduation|डिग्री पूरी होना
+Relationship breakup|रिश्ता टूटना
+Use the month you started your first substantial paid role.|अपनी पहली नियमित वेतन वाली नौकरी शुरू करने का महीना भरें।
+Use the month you started working for a new employer.|नए नियोक्ता के यहाँ काम शुरू करने का महीना भरें।
+Use the month you completed a degree or substantial qualification.|डिग्री या प्रमुख योग्यता पूरी करने का महीना भरें।
+Use the month your promotion became effective.|पदोन्नति लागू होने का महीना भरें।
+Use the month an established relationship ended.|किसी गंभीर रिश्ते के खत्म होने का महीना भरें।
+Use the month you moved your main residence to a new city or country.|नए शहर या देश में अपना मुख्य निवास बदलने का महीना भरें।
+Use the month of your formal marriage or partnership.|औपचारिक विवाह या साझेदारी का महीना भरें।
+Use the month your child was born.|बच्चे के जन्म का महीना भरें।
+Choose a supported event.|सूची से कोई घटना चुनें।
+Child’s birth|संतान का जन्म
+Job promotion|नौकरी में पदोन्नति
+Birth time range|जन्म समय की खोज सीमा
+Within 30 minutes|30 मिनट के भीतर
+Within 2 hours|2 घंटे के भीतर
+Within 6 hours|6 घंटे के भीतर
+Entire birth day|जन्म की पूरी तारीख
+Find matching times|मेल खाने वाले समय खोजें
+Clear events|घटनाएँ हटाएँ
+Past return charts use the birthplace. A match means a chart window overlaps the event month. Several times can fit the same events.|बीती घटनाओं की वर्ष और मास कुंडलियाँ जन्मस्थान पर आधारित हैं। कुंडली की समयावधि घटना के महीने में आती है तो उसे मेल माना जाता है। एक ही घटना कई जन्म समयों से मेल खा सकती है।
+Current birth time|मौजूदा जन्म समय
+I don’t know my birth time|मुझे अपना जन्म समय नहीं पता
+The displayed chart is a preview until you choose a candidate.|समय चुनने तक दिखाई गई कुंडली केवल एक पूर्वावलोकन है।
+Find a time using Event Calibration|घटनाओं से जन्म समय खोजें
+Match percentage is the share of fitting events with Strong or Super Strong signals, not a probability. Suggestions below 70% are hidden.|मेल प्रतिशत प्रबल या अत्यंत प्रबल संकेत वाली घटनाओं का अनुपात है, संभावना नहीं। 70% से कम सुझाव नहीं दिखाए जाते।
+Match|मेल
+Below threshold|सीमा से नीचे
+Use more dated events when possible. One or two events can match many birth times.|संभव हो तो अधिक दिनांक वाली घटनाएँ जोड़ें। एक या दो घटनाएँ कई जन्म समयों से मेल खा सकती हैं।
+Candidate birth time ranges|संभावित जन्म समय खंड
+Showing the five highest-ranked ranges; more ranges also meet the threshold.|पाँच सर्वोच्च समय खंड दिखाए जा रहे हैं; अन्य खंड भी सीमा पार करते हैं।
+Each candidate time is the midpoint of its range, not a verified birth minute.|प्रत्येक सुझाया समय उस खंड का मध्यबिंदु है, सत्यापित जन्म मिनट नहीं।
+No suggested range meets the 70% threshold.|कोई सुझाया समय खंड 70% सीमा तक नहीं पहुँचता।
+Enter the year of this event; no month is required.|इस घटना का साल भरें; महीना आवश्यक नहीं है।
+No other range meets the 70% threshold.|कोई अन्य समय खंड 70% सीमा तक नहीं पहुँचता।
+Past return charts use the birthplace. A match means a chart window overlaps the entered month or year. Several times can fit the same events.|बीती घटनाओं की वर्ष और मास कुंडलियाँ जन्मस्थान पर आधारित हैं। दर्ज किए गए महीने या साल में कुंडली की समयावधि आए तो उसे मेल माना जाता है। कई समय एक ही घटनाओं से मेल खा सकते हैं।
+I only know the year|मुझे केवल साल पता है
+Choose one or more life events and enter their month and year, or just the year.|जीवन की एक या अधिक घटनाएँ चुनें और उनका महीना व साल, या सिर्फ साल भरें।
+Enter a valid year or month and year for each event.|हर घटना का सही साल या महीना और साल भरें।
+Year-only match|सिर्फ साल का मेल
+Year-only event matches|साल के आधार पर घटनाओं का मेल
+Year-only checks (not used in score)|केवल साल की जाँच (अंक में शामिल नहीं)
+Reserved year-only checks|अलग रखे सालों की जाँच
+Only years are known. These are broad matches, not strong birth-time evidence.|केवल साल ज्ञात हैं। ये व्यापक मेल हैं, जन्म समय के प्रबल प्रमाण नहीं।
+Year-only events are checked separately and do not increase the month-based score.|केवल साल वाली घटनाओं की अलग जाँच होती है और उनसे महीने के आधार पर अंक नहीं बढ़ते।
+Reserve for independent check|स्वतंत्र जाँच के लिए अलग रखें
+Independent check: strong matches|स्वतंत्र जाँच: प्रबल मेल
+Reserved event results|अलग रखी घटनाओं के परिणाम
+Reserved events do not affect the suggested times or their ranking. Their results are shown separately and do not verify a birth time.|अलग रखी घटनाएँ सुझाए गए समय या उनकी रैंकिंग को प्रभावित नहीं करतीं। इनके परिणाम अलग दिखते हैं और जन्म समय की पुष्टि नहीं करते।
+Keep at least one event for fitting.|समय खोजने के लिए कम से कम एक घटना रखें।
+Strong matches|प्रबल मेल
+Mid signals|मध्यम संकेत
+Same signal levels|संकेतों के समान स्तर
+Event matches|घटनाओं का मेल
+No matching signal|मेल खाने वाला संकेत नहीं
+Chart evidence|कुंडली का आधार
+Use this time|यह समय अपनाएँ
+Other matching ranges|मेल खाने वाले अन्य समय खंड
+No other matching ranges in this search.|इस खोज में कोई और समय खंड नहीं मिला।
+Enter at least one event month.|कम से कम एक घटना का महीना भरें।
+Enter a valid month and year for each event.|हर घटना का सही महीना और साल भरें।
+Event months must be on or after the birth month.|घटना जन्म के महीने में या उसके बाद होनी चाहिए।
+Choose event months that have already started.|ऐसे महीने चुनें जो शुरू हो चुके हैं।
+Choose a valid search range.|खोज की सही सीमा चुनें।
+Checking birth times…|जन्म समयों की जाँच हो रही है…
+The calibration could not finish. Try again.|मिलान पूरा नहीं हो पाया। फिर कोशिश करें।
+Move the dial or tap a block to update the birth time and chart together.|जन्म समय और कुंडली एक साथ बदलने के लिए डायल घुमाएँ या किसी खंड पर टैप करें।
 Lagna|लग्न
 Rising sign|लग्न राशि
 Moon Rashi|चंद्र राशि
 Moon sign|चंद्र राशि
 Nakshatra|नक्षत्र
 Birth star · naming sound|जन्म नक्षत्र · नाम का अक्षर
-Preview time|देखने का समय
+Birth star|जन्म नक्षत्र
+Pada|चरण
+Nakshatra quarter · naming sound|नक्षत्र का चरण · नाम का अक्षर
+Pada & naming sound|चरण और नाम का अक्षर
 Nakshatra & naming sound|नक्षत्र और नाम का अक्षर
-Use this birth time|यह जन्म समय चुनें
-Applying a different time opens a manual chart. Your saved profile keeps its birth time.|दूसरा समय चुनने पर उस समय की कुंडली खुलेगी। सहेजी हुई प्रोफ़ाइल का जन्म समय अपने आप नहीं बदलेगा।
+Subtract one minute|एक मिनट घटाएँ
+Add one minute|एक मिनट बढ़ाएँ
 View every time window|सभी समय खंड देखें
 Times are shown in the birthplace’s local time using the entered UTC offset.|समय आपके दिए UTC अंतर के आधार पर जन्म स्थान के स्थानीय समय में दिखाए गए हैं।
+Time machine|समय यात्रा
+Kundali time machine|कुंडली समय यात्रा
+KUNDALI · DASHA · GOCHAR|कुंडली · दशा · गोचर
+Travel from birth to ten years ahead. Rotate the chart and explore your changing planetary periods and monthly themes.|जन्म से अगले दस वर्षों तक समय यात्रा करें। कुंडली घुमाएँ और बदलती दशाओं तथा मासिक संकेतों को देखें।
+Birth time is unknown. The natal houses, dashas and monthly themes below are provisional.|जन्म समय अज्ञात है। नीचे जन्म भाव, दशाएँ और मासिक संकेत अस्थायी हैं।
+Selected local time|चुना हुआ स्थानीय समय
+Birth|जन्म
+Today|आज
++10 years|+10 वर्ष
+Life time dial|जीवन समय डायल
+Go to date|तारीख पर जाएँ
+Previous month|पिछला महीना
+Next month|अगला महीना
+month|माह
+Play months|महीने चलाएँ
+Pause|रोकें
+Natal planets|जन्म ग्रह
+Gochar planets|गोचर ग्रह
+Drag to rotate or tilt|घुमाने या झुकाने के लिए खींचें
+Reset view|दृश्य रीसेट करें
+Rotate left|बाएँ घुमाएँ
+Rotate right|दाएँ घुमाएँ
+Explore house|भाव देखें
+Monthly themes|मासिक संकेत
+Before age 18, themes focus on home, learning and personal development.|18 वर्ष से पहले संकेत घर, सीखने और व्यक्तिगत विकास पर केंद्रित हैं।
+Supportive theme|सहायक संकेत
+Challenging theme|चुनौतीपूर्ण संकेत
+No clear theme|कोई स्पष्ट संकेत नहीं
+Annual and monthly evidence|वार्षिक और मासिक प्रमाण
+Gochar context|गोचर का संदर्भ
+Saturn from natal Moon|जन्म चंद्रमा से शनि
+Mahadasha progress|महादशा की प्रगति
+Antardasha progress|अंतर्दशा की प्रगति
+Compare all nine natal and transit planets|सभी नौ जन्म और गोचर ग्रहों की तुलना करें
+Natal position|जन्म स्थिति
+Gochar position|गोचर स्थिति
+Calculation reference checks|गणना की संदर्भ जाँच
+On 24 December 2026, 21 sample geocentric tropical longitudes were checked against NASA/JPL Horizons (DE441, observer quantity 31, airless). The largest circular difference was 6.85 arcseconds (0.00191°). These samples include the Sun, Moon and five visible planets in 1990, 2025 and 2036, plus four minutes at a lunar boundary. This is a limited numerical check before the Lahiri correction, not validation of astrological predictions.|24 दिसंबर 2026 को 21 भूकेन्द्रित सायन देशांतर नमूनों की NASA/JPL Horizons (DE441, प्रेक्षक मात्रा 31, वायुरहित) से जाँच की गई। अधिकतम कोणीय अंतर 6.85 चाप-सेकंड (0.00191°) था। इनमें 1990, 2025 और 2036 के सूर्य, चंद्रमा और पाँच दृश्यमान ग्रह तथा चंद्र सीमा के चार मिनट शामिल हैं। यह लाहिड़ी सुधार से पहले की सीमित संख्यात्मक जाँच है, ज्योतिषीय भविष्यवाणी की पुष्टि नहीं।
+The time machine was checked at 10 April 2025, 09:05 local time (UTC+05:30), corresponding to 03:35 UTC. Its Moon and the chart use the same instant. The nakshatra/pada dial and Vimshottari stellar periods share half-open angular boundaries, and Mahadasha/Antardasha switch at the exact calculated boundary using a 365.2425-day year. Different year conventions and ayanamsa methods can yield different dates.|समय यात्रा की जाँच 10 अप्रैल 2025, स्थानीय समय 09:05 (UTC+05:30), यानी 03:35 UTC पर की गई। चंद्रमा और कुंडली एक ही क्षण का उपयोग करते हैं। नक्षत्र/पाद डायल और विंशोत्तरी दशा की कोणीय सीमाएँ समान हैं। महादशा/अंतर्दशा 365.2425 दिन के वर्ष के अनुसार गणितीय सीमा पर बदलती हैं। भिन्न वर्ष मान और अयनांश से तारीखें बदल सकती हैं।
+Reference:|संदर्भ:
+NASA/JPL Horizons manual|NASA/JPL Horizons पुस्तिका
+A separate nine-instant check used Swiss Ephemeris 2.10.03, Lahiri sidereal mode, Moshier planetary ephemeris and mean node. The mean Lahiri offset was corrected by 14.53 arcseconds at J2000; apparent positions now account for nutation and true obliquity. In the sampled dates from 1900 to 2050, the maximum planet/node difference was 9.43 arcseconds. The 2100 sample Moon differed by 63.4 arcseconds. Across all nine instants, the ascendant difference was at most 1.65 arcseconds at the synthetic coordinates. These checks do not guarantee accuracy throughout the supported date range.|नौ अन्य क्षणों की जाँच Swiss Ephemeris 2.10.03 के लाहिड़ी निरयन, Moshier तथा मध्यम राहु-केतु से की गई। J2000 पर मध्यम लाहिड़ी अंतर 14.53 चाप-सेकंड सुधारा गया; स्पष्ट स्थितियों में अब अक्षीय दोलन और वास्तविक क्रांतिवृत्त झुकाव शामिल हैं। 1900 से 2050 के नमूनों में ग्रह/राहु-केतु का अधिकतम अंतर 9.43 चाप-सेकंड रहा। 2100 के चंद्रमा नमूने में 63.4 चाप-सेकंड अंतर था। नौ क्षणों में चुने निर्देशांक पर लग्न का अधिकतम अंतर 1.65 चाप-सेकंड था। ये जाँच पूरी तारीख सीमा की सटीकता की गारंटी नहीं देतीं।
+Swiss Ephemeris programming reference|Swiss Ephemeris प्रोग्रामिंग संदर्भ
+. The second engine is used only for test reference values; the app remains browser-local.|। दूसरा इंजन केवल परीक्षण के संदर्भ मानों के लिए है; ऐप ब्राउज़र में ही चलता है।
+How the time machine works|समय यात्रा की गणना
+Rotatable 3D chart of natal houses, transit planets and two dasha progress rings. Use arrow keys to rotate.|जन्म भावों, गोचर ग्रहों और दशा प्रगति के दो वलयों की घुमाने योग्य त्रिआयामी कुंडली। तीर कुंजियों से घुमाएँ।
+All angles use the existing approximate Lahiri sidereal chart, mean nodes and whole-sign natal houses. The outer ring shows geocentric transit longitude at the selected instant, not true physical distance. Dasha arcs show elapsed portions of the active Vimshottari periods. The calculation uses a 365.2425-day year. Local times use the entered birth UTC offset throughout.|सभी कोण मौजूदा अनुमानित लाहिड़ी निरयन कुंडली, मध्यम राहु-केतु और पूर्ण राशि जन्म भावों का उपयोग करते हैं। बाहरी वलय चुने समय का भूकेन्द्रित गोचर देशांतर दिखाता है, वास्तविक दूरी नहीं। दशा चाप सक्रिय विंशोत्तरी अवधि का बीता भाग दिखाते हैं। गणना में 365.2425 दिन का वर्ष है। सभी स्थानीय समय जन्म के UTC अंतर पर आधारित हैं।
+Monthly themes use the existing Tajika annual and solar-month return agreement, weighted by overlap with the selected calendar month. Return charts use the birthplace for consistency. The Dasha and Gochar context shows the active periods and actual chart placements separately; it does not create a new predictive score. The interpretations are not verified predictions.|मासिक संकेत मौजूदा ताजिक वर्ष और सौर मास कुंडली के मेल पर आधारित हैं, चुने कैलेंडर माह में अवधि के अनुपात से। सभी वर्ष और मास कुंडलियाँ जन्मस्थान पर आधारित हैं। दशा और गोचर सक्रिय काल और ग्रह स्थितियाँ अलग दिखाते हैं; कोई नया भविष्यवाणी स्कोर नहीं बनाते। इन व्याख्याओं की पुष्टि नहीं हुई है।
+Birth date is beyond the supported time-machine range.|जन्म तिथि समय यात्रा की समर्थित सीमा के बाहर है।
+Choose a date in the time-machine range.|समय यात्रा की सीमा में तारीख चुनें।
 Appearance cues|रूप-रंग के संकेत
 Explore the appearance illustration|रूप-रंग का चित्र देखें
 Face|चेहरा
@@ -85,10 +343,20 @@ Moles & marks|तिल और निशान
 Ruler of house 2|दूसरे भाव का स्वामी
 Planets in house 2|दूसरे भाव के ग्रह
 Full aspects to house 2|दूसरे भाव पर पूर्ण दृष्टि
-Other placements highlighted by the source|स्रोत में बताए गए अन्य ग्रह योग
-Traditional tooth and smile symbolism|दाँत और मुस्कान के पारंपरिक संकेत
+Matching traditional dental passages|मेल खाने वाले पारंपरिक दंत श्लोक
 Traditional combinations|पारंपरिक ग्रह योग
 Uneven-teeth rule|असमान दाँतों का योग
+Matching traditional hair passages|मेल खाने वाले पारंपरिक केश श्लोक
+Hair and dental illustrations are traditional interpretive cues, not measurements or verified physical predictions. Eyebrows use a neutral outline.|बालों और दाँतों के चित्र पारंपरिक व्याख्यात्मक संकेत हैं, माप या सत्यापित शारीरिक अनुमान नहीं। भौंहों का चित्र सामान्य है।
+No specific tooth shape cue matches the selected rules.|चुने हुए नियमों में दाँतों के आकार का कोई विशेष संकेत नहीं मिला।
+. Verse 16.1 also allows the strongest planet; this app uses only the Navamsha-ruler route.|। श्लोक 16.1 सबसे बलवान ग्रह का भी उल्लेख करता है; इस ऐप में केवल नवांश लग्न के स्वामी की पद्धति है।
+. The hair and teeth views check|। बालों और दाँतों के लिए जाँच का आधार है
+using|के अनुसार
+the malefic definitions in 2.5|2.5 में पाप ग्रहों की परिभाषा
+full aspects in 2.13|2.13 में पूर्ण दृष्टियाँ
+Partial aspects and node aspects are not used.|आंशिक दृष्टियाँ और राहु-केतु की दृष्टियाँ शामिल नहीं हैं।
+The larger-teeth rule is sourced to|बड़े दाँतों के संकेत का स्रोत है
+Jataka Tattva 3.324|जातक तत्त्व 3.324
 Appearance sources|रूप-रंग के स्रोत
 The rising-sign cues draw on|लग्न के संकेत यहाँ से लिए गए हैं
 Phaladipika, chapter 9|फलदीपिका, अध्याय 9
@@ -112,6 +380,30 @@ Social energy|सामाजिक रुझान
 Thought process|सोचने का तरीका
 Decision style|फ़ैसले लेने का तरीका
 Working rhythm|काम करने की लय
+Personality scores|व्यक्तित्व के अंक
+These interpretive scores use weighted placements from your birth chart.|ये ज्योतिषीय अंक जन्म कुंडली में ग्रहों की स्थितियों को अलग-अलग महत्व देकर निकाले गए हैं।
+Trust|भरोसा
+Guarded with words|सोच-समझकर बोलने वाले
+Consistently candid|खुलकर अपनी बात कहने वाले
+Friend circle|दोस्तों का दायरा
+Small circle|कुछ करीबी दोस्त
+Wide, dependable circle|भरोसेमंद दोस्तों का बड़ा दायरा
+Hygiene habits|साफ़-सफ़ाई की आदतें
+Low-maintenance|साधारण देखभाल
+Meticulous grooming|साज-सँवार पर पूरा ध्यान
+Relationship commitment|रिश्ते के प्रति प्रतिबद्धता
+Slow to commit|प्रतिबद्ध होने में समय लेने वाले
+Steadfast commitment|प्रतिबद्धता निभाने में दृढ़
+The scale starts at 50 and applies the adjustments below. It reflects a symbolic reading of commitment style. Actual fidelity depends on choices and behavior.|यह पैमाना 50 से शुरू होता है और नीचे दिए गए अंक जोड़ता या घटाता है। यह रिश्ते की प्रतिबद्धता का एक प्रतीकात्मक आकलन है। असल वफ़ादारी व्यक्ति के फैसलों और व्यवहार पर निर्भर करती है।
+The app reads the seventh-house ruler in houses 1, 4, 7 or 10 as making partnership more central. Houses 6, 8 or 12 suggest more effort to sustain a commitment.|सातवें भाव का स्वामी भाव 1, 4, 7 या 10 में हो तो इस आकलन में साझेदारी को ज़्यादा अहमियत मिलती है। भाव 6, 8 या 12 में हो तो प्रतिबद्धता निभाने में ज़्यादा प्रयास का संकेत माना जाता है।
+Jupiter and partnership|गुरु और साझेदारी
+Jupiter in or fully aspecting the seventh house adds weight to shared values and mutual support.|गुरु सातवें भाव में हो या उस पर पूर्ण दृष्टि डाले, तो साझे मूल्यों और आपसी सहयोग को ज़्यादा महत्व मिलता है।
+Saturn and partnership|शनि और साझेदारी
+Saturn in or fully aspecting the seventh house adds weight to patience and long-term responsibility.|शनि सातवें भाव में हो या उस पर पूर्ण दृष्टि डाले, तो धैर्य और लंबे समय की ज़िम्मेदारी को ज़्यादा महत्व मिलता है।
+Venus and Rahu conjunction|शुक्र और राहु की युति
+Venus and Rahu sharing a sign adds weight to novelty and intensity, which lowers this commitment-style score.|शुक्र और राहु एक राशि में हों तो नए अनुभवों और तीव्र भावनाओं को ज़्यादा महत्व मिलता है, जिससे इस पैमाने के अंक घटते हैं।
+Mercury and Jupiter connection|बुध और गुरु का योग
+Mercury and Rahu conjunction|बुध और राहु की युति
 See all 16 chart archetypes|व्यक्तित्व के सभी 16 प्रकार देखें
 The type combines four chart tendencies.|यह प्रकार कुंडली की चार प्रवृत्तियों से बनता है।
 A moment, mapped.|एक पल की कुंडली।
@@ -125,6 +417,19 @@ Sign|राशि
 Degree|अंश
 House|भाव
 Family count check|परिवार की संख्या से मिलान
+Count only the brothers and sisters of the person whose chart this is. Leave unknown counts blank.|जिसकी कुंडली है, केवल उसके भाई-बहन गिनें। जो संख्या मालूम न हो, उसे खाली छोड़ें।
+Raw|मूल गणना
+Adjusted|समायोजित गणना
+Total|कुल
+Raw sibling estimate|भाई-बहनों का मूल अनुमान
+Dignity-adjusted sibling estimate|राशि बल के आधार पर भाई-बहनों का अनुमान
+Excluded from the sibling count|भाई-बहनों की गणना से हटाए गए बिंदु
+Siblings, 3rd from Mars|भाई-बहन, मंगल से तीसरा भाव
+Debilitated|नीच राशि
+Enemy sign|शत्रु राशि
+Birth-time suggestions compare your sibling counts with the raw estimate.|जन्म समय सुझाने के लिए आपके बताए भाई-बहनों की संख्या का मिलान मूल अनुमान से किया जाता है।
+The raw sibling count and the child estimate use|भाई-बहनों की मूल गणना और संतान का अनुमान यहाँ से लिया गया है
+Ashtakavarga, chapter VIII, verses 6–7|अष्टकवर्ग, अध्याय 8, श्लोक 6–7
 Enter your actual counts to compare them with the chart. Include the person whose chart you’re reviewing in the brother or sister count. Leave unknown counts blank.|परिवार के सदस्यों की वास्तविक संख्या भरकर कुंडली से मिलाएँ। जिसकी कुंडली देख रहे हैं, उसे भी भाई या बहन की गिनती में शामिल करें। जो संख्या पता न हो, उसे खाली छोड़ें।
 Brothers and sisters|भाई-बहन
 Include this person as|जिसकी कुंडली है, उसे ऐसे गिनें
@@ -173,18 +478,40 @@ Calculating past years…|बीते सालों की गणना ह�
 Past and future calendar|अतीत और भविष्य का कैलेंडर
 Past → Next ten years|अतीत → अगले दस साल
 Tap an event to read its details. Travel signals marked strong have support from both the annual and solar-month charts.|विवरण पढ़ने के लिए किसी घटना पर टैप करें। यात्रा के प्रबल संकेत वर्ष और सौर मास, दोनों की कुंडलियों में मिलते हैं।
+Swipe for more months. Press and hold an icon to preview it. Tap for the full reading.|और महीने देखने के लिए स्वाइप करें। झलक देखने के लिए किसी चिह्न को दबाकर रखें। पूरा विवरण पढ़ने के लिए टैप करें।
+Entire year|पूरा साल
 Calendar filters|कैलेंडर फ़िल्टर
+Event filters|घटनाओं के फ़िल्टर
+Life events|जीवन की घटनाएँ
+Other events|अन्य घटनाएँ
+Job and marriage strength|नौकरी और विवाह के संकेतों की ताकत
+Travel signals|यात्रा के संकेत
+Milestone signals|बड़ी घटनाओं के संकेत
+Related calendar signals|इस अवधि के अन्य संकेत
+Astrology periods|ज्योतिषीय अवधियाँ
+No calendar entries match these filters.|इन फ़िल्टर से कैलेंडर में कोई परिणाम नहीं मिला।
 Signal type|संकेत का प्रकार
 All events|सभी घटनाएँ
 Job|नौकरी
 Marriage|विवाह
 Signal strength|संकेत की ताकत
 All strengths|सभी स्तर
+Strong and above|प्रबल और उससे ऊपर
+Event tone|घटना का स्वरूप
+All tones|सभी प्रकार
+Green · Opportunity|हरा · अवसर
+Amber · Practical caution|पीला · व्यावहारिक सावधानी
+Red · Major setback candidate|लाल · बड़े झटके की संभावना
+Neutral · Travel or move|तटस्थ · यात्रा या स्थान परिवर्तन
+Annual and monthly evidence|वार्षिक और मासिक आधार
+Color describes the type of event. Strength reflects agreement between the chart signals.|रंग घटना का प्रकार बताता है। संकेत की प्रबलता कुंडलियों के संकेतों के मेल पर आधारित है।
 Super Strong|बहुत प्रबल
 Strong|प्रबल
 Mid|मध्यम
+Weak|कमज़ोर
 Show astrology periods|ज्योतिषीय अवधियाँ दिखाएँ
 Shani transits|शनि के गोचर
+Saturn transits|शनि के गोचर
 Mahadasha|महादशा
 Antardasha|अंतर्दशा
 Calendar timeline|कैलेंडर की समयरेखा
@@ -257,9 +584,7 @@ Prasna Tantra|प्रश्न तंत्र
 V Dimensions is a beta for exploring traditional Vedic astrology alongside interactive charts. Its interpretations are unvalidated and can disagree with what you observe.|V Dimensions इंटरैक्टिव कुंडलियों के साथ पारंपरिक वैदिक ज्योतिष को समझने का एक बीटा प्रयोग है। इसके फलों की पुष्टि नहीं हुई है और वे आपके अनुभव से अलग हो सकते हैं।
 Appearance, teeth and health|रूप-रंग, दाँत और स्वास्थ्य
 The portraits illustrate traditional cues and selected chart placements. Face and body labels describe the illustration. Tooth alignment and mole locations require direct observation. A kundali cannot establish dental disease, health, or lifespan. Dentists assess decay through an examination and may use X-rays.|चित्र पारंपरिक संकेत और कुंडली की चुनी हुई ग्रह स्थितियाँ दिखाते हैं। चेहरे और शरीर के लेबल चित्र का वर्णन करते हैं। दाँतों की बनावट और तिल की जगह सीधे देखकर ही पता चलती है। दाँतों की बीमारी, स्वास्थ्य या आयु कुंडली से तय नहीं हो सकती। दंत चिकित्सक जाँच करते हैं और ज़रूरत पड़ने पर एक्स-रे लेते हैं।
-Dental references include|दाँतों से जुड़े संदर्भ
-AstroShastra’s dental overview|AstroShastra पर दाँतों के संकेत
-its chart combinations|उसके ग्रह योग
+Hair and dental references include|बालों और दाँतों से जुड़े संदर्भ
 Brihat Jataka 23.15|बृहज्जातक 23.15
 NIDCR’s clinical guide to tooth decay|दाँतों की सड़न पर NIDCR की चिकित्सा जानकारी
 Personality and birth time|व्यक्तित्व और जन्म समय

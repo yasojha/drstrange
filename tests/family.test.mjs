@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildFamilyReading, checkFamilyCounts, includeFamilySubject } from '../src/family.js';
+import '../src/vendor/astronomy.js';
+import { calculate } from '../src/engine.js';
+import { buildFamilyReading, checkFamilyCounts } from '../src/family.js';
 
 // This hand-checkable fixture forces the contributor distances to equal the target houses.
 const chart = {
@@ -15,19 +17,9 @@ test('family counts use the referenced sign, contributor split and child dignity
   assert.deepEqual(reading.siblings.female, [1,3]);
   assert.deepEqual(reading.siblings.estimate, { male: 1, female: 3 });
   assert.deepEqual(reading.siblings.alternatives, [{ male: 2, female: 2 }, { male: 3, female: 1 }]);
-  assert.deepEqual(reading.paternal.points, ['Sun','Mars','Mercury','Jupiter','Saturn']);
-  assert.deepEqual(reading.paternal.estimate, { male: 3, female: 2 });
+  assert.deepEqual(reading.adjustedSiblings.points, reading.siblings.points);
   assert.deepEqual(reading.children.excluded, ['Saturn']);
   assert.equal(reading.children.total, 4);
-});
-
-test('comparison uses only the father’s brothers and sisters', () => {
-  const reading = buildFamilyReading(chart);
-  assert.equal(checkFamilyCounts(reading, { paternalUncles: 3, paternalAunts: 2 }).paternal.kind, 'match');
-  assert.equal(checkFamilyCounts(reading, { paternalUncles: 4, paternalAunts: 1 }).paternal.kind, 'alternate');
-  assert.equal(checkFamilyCounts(reading, { paternalUncles: 4, paternalAunts: 4 }).paternal.kind, 'miss');
-  assert.equal(checkFamilyCounts(reading, { paternalUncles: 3 }).paternal.kind, 'match');
-  assert.equal(checkFamilyCounts(reading, {}).paternal, undefined);
 });
 
 test('one brother and three sisters can match an alternate when the main estimate shows zero brothers', () => {
@@ -44,19 +36,20 @@ test('one brother and three sisters can match an alternate when the main estimat
   assert.equal(checkFamilyCounts(reading, { brothers: 3 }).siblings.kind, 'miss');
 });
 
-test('the subject is counted once in every sibling split, with paternal counts untouched', () => {
-  const reading = buildFamilyReading(chart);
-  const sister = includeFamilySubject(reading, 'sister');
-  const brother = includeFamilySubject(reading, 'brother');
-  assert.deepEqual(sister.siblings.estimate, { male: 1, female: 4 });
-  assert.deepEqual(sister.siblings.alternatives, [{ male: 2, female: 3 }, { male: 3, female: 2 }]);
-  assert.deepEqual(brother.siblings.estimate, { male: 2, female: 3 });
-  assert.equal(sister.siblings.total, reading.siblings.total + 1);
-  assert.equal(sister.paternal, reading.paternal);
-  assert.equal(checkFamilyCounts(sister, { brothers: 1, sisters: 4 }).siblings.kind, 'match');
-  assert.equal(checkFamilyCounts(reading, { brothers: 1, sisters: 4 }).siblings.kind, 'miss');
+test('a synthetic sibling reading excludes debilitated Moon and Saturn', () => {
+  const natal = calculate({
+    date:'2000-01-03', time:'12:00', lat:28.6139, lon:77.209, offset:5.5
+  }, globalThis.Astronomy);
+  const {siblings, adjustedSiblings} = buildFamilyReading(natal);
+  assert.deepEqual(siblings.points, ['Sun','Moon','Mercury','Venus','Saturn']);
+  assert.deepEqual(adjustedSiblings.points, ['Sun','Mercury','Venus']);
+  assert.deepEqual(adjustedSiblings.excluded, [{name:'Moon', sign:'Scorpio', reason:'Debilitated'},{name:'Saturn', sign:'Aries', reason:'Debilitated'}]);
+  assert.equal(siblings.total, 5);
+  assert.equal(adjustedSiblings.total, 3);
+  const comparison = checkFamilyCounts({siblings, adjustedSiblings}, {brothers:2,sisters:1});
+  assert.equal(comparison.siblings.kind, 'miss');
+  assert.equal(comparison.adjustedSiblings.kind, 'alternate');
 });
-
 
 test('actual children do not affect the family-count comparison', () => {
   const reading = buildFamilyReading(chart);

@@ -1,0 +1,163 @@
+{
+  "source": "Swiss Ephemeris 2.10.03 (pyswisseph 2.10.3.2, test-only, not distributed)",
+  "documentation": "https://www.astro.com/swisseph/swephprg.2.10.pdf",
+  "retrieved": "2026-12-24",
+  "configuration": {
+    "siderealMode": "SE_SIDM_LAHIRI",
+    "planetFlags": "FLG_MOSEPH | FLG_SIDEREAL",
+    "meanNode": "MEAN_NODE",
+    "ascendant": "houses_ex UT, W whole-sign, FLG_SIDEREAL",
+    "coordinates": {
+      "latitude": 28.6139,
+      "longitude": 77.209
+    },
+    "calendar": "Gregorian",
+    "ayanamsa": "get_ayanamsa_ut (mean), get_ayanamsa_ex_ut FLG_MOSEPH (with nutation)"
+  },
+  "samples": [
+    {
+      "instant": "1900-01-01T00:00:00Z",
+      "meanAyanamsa": 22.46053059238814,
+      "apparentAyanamsa": 22.465373223511918,
+      "ascendant": 233.01223346766884,
+      "planets": {
+        "Sun": 257.68798840480986,
+        "Moon": 249.95099932862456,
+        "Mars": 261.4023685499321,
+        "Mercury": 236.53240077484142,
+        "Jupiter": 218.67053514326443,
+        "Venus": 283.90907795582456,
+        "Saturn": 245.25143762898546,
+        "Rahu": 236.69593392619007
+      }
+    },
+    {
+      "instant": "1990-01-01T06:30:00Z",
+      "meanAyanamsa": 23.717416985330544,
+      "apparentAyanamsa": 23.720706073333684,
+      "ascendant": 343.9226400242266,
+      "planets": {
+        "Sun": 256.85991809141905,
+        "Moon": 306.46529489725197,
+        "Mars": 226.11811708609352,
+        "Mercury": 272.01441615230345,
+        "Jupiter": 71.45885219293449,
+        "Venus": 282.52988081322104,
+        "Saturn": 261.90971450296865,
+        "Rahu": 294.72641383820445
+      }
+    },
+    {
+      "instant": "2000-01-01T12:00:00Z",
+      "meanAyanamsa": 23.857092353708822,
+      "apparentAyanamsa": 23.853222486029065,
+      "ascendant": 76.33809052204623,
+      "planets": {
+        "Sun": 256.51569718931427,
+        "Moon": 199.47055295238047,
+        "Mars": 304.11009083249115,
+        "Mercury": 248.0360525214584,
+        "Jupiter": 1.3998078233926976,
+        "Venus": 217.7125758401396,
+        "Saturn": 16.542416469972864,
+        "Rahu": 101.18742357058703
+      }
+    },
+    {
+      "instant": "2025-04-10T03:35:00Z",
+      "meanAyanamsa": 24.210135451850363,
+      "apparentAyanamsa": 24.210289928466867,
+      "ascendant": 49.77691610018479,
+      "planets": {
+        "Sun": 356.311892581213,
+        "Moon": 144.9990678862675,
+        "Mars": 92.6178571406083,
+        "Mercury": 332.9341265555629,
+        "Jupiter": 53.26287080200813,
+        "Venus": 330.5832026373004,
+        "Saturn": 331.35983038665336,
+        "Rahu": 332.0368631466547
+      }
+    },
+    {
+      "instant": "2025-04-10T06:54:00Z",
+      "meanAyanamsa": 24.210140737643712,
+      "apparentAyanamsa": 24.21029006731194,
+      "ascendant": 94.79969760469581,
+      "planets": {
+        "Sun": 356.44753835393607,
+        "Moon": 146.66098260007175,
+        "Mars": 92.66994802514755,
+        "Mercury": 332.9671913817338,
+        "Jupiter": 53.286575497854805,
+        "Venus": 330.56741562343785,
+        "Saturn": 331.3758413867492,
+        "Rahu": 332.0295399485369
+      }
+    },
+    {
+      "instant": "2025-04-10T06:55:00Z",
+      "meanAyanamsa": 24.210140764205505,
+      "apparentAyanamsa": 24.2102900678305,
+      "ascendant": 95.01317923610537,
+      "planets": {
+        "Sun": 356.44821996240546,
+        "Moon": 146.66932784705995,
+        "Mars": 92.6702100209809,
+        "Mercury": 332.96736152687777,
+        "Jupiter": 53.28669469707613,
+        "Venus": 330.567338263469,
+        "Saturn": 331.3759218188256,
+        "Rahu": 332.02950314854513
+      }
+    },
+    {
+      "instant": "2036-12-23T12:00:00Z",
+      "meanAyanamsa": 24.373667366036557,
+      "apparentAyanamsa": 24.370002216004053,
+      "ascendant": 68.81509136638672,
+      "planets": {
+        "Sun": 247.87048382763138,
+        "Moon": 312.61276158915297,
+        "Mars": 217.5312194056007,
+        "Mercury": 250.29725868084566,
+        "Jupiter": 55.32642254014246,
+        "Venus": 226.71653193631167,
+        "Saturn": 128.41747094843427,
+        "Rahu": 105.47755928550707
+      }
+    },
+    {
+      "instant": "2050-01-01T00:00:00Z",
+      "meanAyanamsa": 24.555613102881296,
+      "apparentAyanamsa": 24.55982742922459,
+      "ascendant": 231.50288997892403,
+      "planets": {
+        "Sun": 256.1886208710567,
+        "Moon": 354.11669911579355,
+        "Mars": 203.15491297768727,
+        "Mercury": 245.49960003596163,
+        "Jupiter": 97.1316761562345,
+        "Venus": 256.68830165606136,
+        "Saturn": 273.01447742134604,
+        "Rahu": 213.42125652927126
+      }
+    },
+    {
+      "instant": "2100-01-01T00:00:00Z",
+      "meanAyanamsa": 25.2542682728116,
+      "apparentAyanamsa": 25.25518198796683,
+      "ascendant": 230.7123409468972,
+      "planets": {
+        "Sun": 255.3492468331591,
+        "Moon": 132.16065317781883,
+        "Mars": 4.270254465559182,
+        "Mercury": 262.7509903868629,
+        "Jupiter": 175.9511790464615,
+        "Venus": 294.81559398180616,
+        "Saturn": 180.37643982401784,
+        "Rahu": 325.68246422870726
+      }
+    }
+  ]
+}

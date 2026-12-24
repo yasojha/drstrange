@@ -10,6 +10,9 @@ export function solarReturn(target,near,A){
  for(let i=0;i<40&&hi-lo>100;i++){const mid=(lo+hi)/2;if(delta(solarLongitude(new Date(mid),A),target)<0)lo=mid;else hi=mid;}
  return new Date(Math.round((lo+hi)/2));
 }
+export function solarMonthReturn(target,annualStart,month,A){
+ return month===0?annualStart:solarReturn(wrap(target+30*month),new Date(+annualStart+month*365.25636/12*DAY),A);
+}
 export function addMonths(date,count){const y=date.getUTCFullYear(),m=date.getUTCMonth()+count;const end=new Date(Date.UTC(y,m+1,0)).getUTCDate();return new Date(Date.UTC(y,m,Math.min(date.getUTCDate(),end)));}
 export function munthaLongitude(natalAsc,completedYears){return wrap(natalAsc+30*completedYears);}
 const orbs={Sun:15,Moon:12,Mars:8,Mercury:7,Jupiter:9,Venus:7,Saturn:9};
@@ -65,7 +68,7 @@ export function chartSignals(chart,muntha=null){
  if(muntha!==null){const h=houseOf(muntha,chart.ascendant);add(h,[1,2,3,5,9,10,11].includes(h)?'good':'watch',2,`Annual Muntha in house ${h}`);}
  return rows;
 }
-function segmentSignals(annual,monthly){
+export function segmentSignals(annual,monthly){
  const a=chartSignals(annual.chart,annual.muntha),m=chartSignals(monthly);
  return m.map((row,i)=>({...row,positive:row.positive>0&&a[i].positive>0?row.positive+a[i].positive:0,negative:row.negative>0&&a[i].negative>0?row.negative+a[i].negative:0,evidence:[...a[i].evidence.map(e=>({...e,chart:'annual'})),...row.evidence.map(e=>({...e,chart:'monthly'}))]}));
 }
@@ -83,7 +86,7 @@ export function buildForecast(input,A,{start=new Date(),location={lat:input.lat,
  for(let y=0;y<years.length-1;y++){
  const item=years[y],end=years[y+1].start;if(end<=from||item.start>=to)continue;
  const annual={...item,end,chart:chartAt(item.start,location.lat,location.lon,A),muntha:munthaLongitude(natal.ascendant,item.age)};annuals.push(annual);
- const boundaries=[item.start];for(let m=1;m<12;m++)boundaries.push(solarReturn(wrap(target+30*m),new Date(item.start.getTime()+m*365.25636/12*DAY),A));boundaries.push(end);
+ const boundaries=[item.start];for(let m=1;m<12;m++)boundaries.push(solarMonthReturn(target,item.start,m,A));boundaries.push(end);
  for(let m=0;m<12;m++)if(boundaries[m+1]>from&&boundaries[m]<to){
  const monthly=chartAt(boundaries[m],location.lat,location.lon,A);
  segments.push({start:boundaries[m],end:boundaries[m+1],annualYear:item.year,solarMonth:m+1,chart:monthly,signals:segmentSignals(annual,monthly)});

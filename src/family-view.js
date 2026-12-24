@@ -1,92 +1,77 @@
-import { buildFamilyReading, checkFamilyCounts, includeFamilySubject } from './family.js';
+import { buildFamilyReading, checkFamilyCounts } from './family.js';
 import { setupFamilyTimeSearch } from './family-time-view.js';
 
 const panel = document.querySelector('#family-check');
 const form = panel.querySelector('form');
-const subject = form.querySelector('#family-subject');
-const groups = [...form.querySelectorAll('[data-family-group]')].map(group => ({
-  key: group.dataset.familyGroup,
-  inputs: [...group.querySelectorAll('input')],
-  result: group.querySelector('[role=status]')
-}));
+const inputs = [...form.querySelectorAll('input')];
 const search = setupFamilyTimeSearch(panel, readSearchOptions);
-let baseReading;
-let currentReading;
+let reading;
 let currentProfile;
 
 const countLabel = (count, relation) => `${count} ${count === 1 ? relation : relation + 's'}`;
-const pair = ({ male, female }, first, second) => `${countLabel(male, first)}, ${countLabel(female, second)}`;
+const pair = ({male,female}) => `${countLabel(male, 'brother')}, ${countLabel(female, 'sister')}`;
 
-function formatSplits(group, first, second) {
-  const primary = pair(group.estimate, first, second);
-  const alternatives = group.alternatives.map(option => pair(option, first, second));
+function formatSplits(group) {
+  const primary = pair(group.estimate);
+  const alternatives = group.alternatives.map(pair);
   return alternatives.length ? `${primary}. Alternate splits include ${alternatives.join(' or ')}.` : `${primary}.`;
 }
 
-function readCounts(selectedGroups) {
-  const actual = {};
-  for (const { inputs } of selectedGroups) {
-    for (const input of inputs) {
-      if (!input.disabled && input.validity.valid && input.value !== '') actual[input.name] = input.valueAsNumber;
-    }
-  }
-  return actual;
+function readCounts() {
+  return Object.fromEntries(inputs.filter(input => input.validity.valid && input.value !== '')
+    .map(input => [input.name, input.valueAsNumber]));
 }
 
-function readSearchOptions(usePaternal) {
-  const included = groups.filter(({key}) => key === 'siblings' || (key === 'paternal' && usePaternal));
-  if (included.some(({inputs}) => inputs.some(input => !input.validity.valid))) {
+function readSearchOptions() {
+  if (inputs.some(input => !input.validity.valid)) {
     return {error:'Use whole numbers from 0 to 99 for the counts you want to compare.'};
   }
-  const actual = readCounts(included);
-  if (Object.keys(actual).length === 0) {
-    return {error:subject.value ? 'Enter at least one family count to search.' : 'Choose how to count this person, then enter a sibling count.'};
-  }
-  return {actual, subject:subject.value};
+  const actual = readCounts();
+  if (Object.keys(actual).length === 0) return {error:'Enter at least one sibling count to search.'};
+  return {actual};
 }
 
 function renderComparison() {
-  if (!currentReading) return;
-  const comparison = checkFamilyCounts(currentReading, readCounts(groups));
-  for (const { key, inputs, result } of groups) {
-    for (const input of inputs) {
-      if (!input.validity.valid) input.setAttribute('aria-invalid', 'true');
-      else input.removeAttribute('aria-invalid');
-    }
-    const outcome = inputs.some(input => !input.validity.valid)
-      ? { kind: 'miss', message: 'Enter a whole number from 0 to 99.' }
+  if (!reading) return;
+  const actual = readCounts();
+  const comparison = checkFamilyCounts(reading, actual);
+  const invalid = inputs.some(input => !input.validity.valid);
+  for (const input of inputs) {
+    if (!input.validity.valid) input.setAttribute('aria-invalid', 'true');
+    else input.removeAttribute('aria-invalid');
+  }
+  form.querySelector('[data-family-actual-total]').textContent = actual.brothers !== undefined && actual.sisters !== undefined
+    ? actual.brothers + actual.sisters : '—';
+  for (const [key,label] of [['siblings','Raw'],['adjustedSiblings','Adjusted']]) {
+    const result = form.querySelector(`[data-family-feedback="${key}"]`);
+    const outcome = invalid
+      ? key === 'siblings' && {kind:'miss',message:'Enter a whole number from 0 to 99.'}
       : comparison[key];
-    const message = outcome?.message ?? '';
+    const message = outcome ? invalid ? outcome.message : `${label} · ${outcome.message}` : '';
     if (result.textContent !== message) result.textContent = message;
     result.dataset.kind = outcome?.kind ?? '';
   }
 }
 
 function renderEstimates() {
-  if (!baseReading) return;
-  currentReading = includeFamilySubject(baseReading, subject.value);
-  const { siblings, paternal, children } = currentReading;
-  const values = {
-    brothers: subject.value ? siblings.estimate.male : '—',
-    sisters: subject.value ? siblings.estimate.female : '—',
-    paternalUncles: paternal.estimate.male,
-    paternalAunts: paternal.estimate.female
-  };
-  for (const [key, value] of Object.entries(values)) {
-    panel.querySelector(`[data-family-estimate="${key}"]`).textContent = value;
+  if (!reading) return;
+  const {siblings, adjustedSiblings, children} = reading;
+  for (const [prefix, group] of [['', siblings], ['adjusted-', adjustedSiblings]]) {
+    for (const [key,value] of Object.entries({brothers:group.estimate.male,sisters:group.estimate.female,total:group.total})) {
+      panel.querySelector(`[data-family-estimate="${prefix}${key}"]`).textContent = value;
+    }
   }
-  for (const input of groups[0].inputs) input.disabled = !subject.value;
-  panel.querySelector('#family-sibling-splits').textContent = subject.value
-    ? formatSplits(siblings, 'brother', 'sister')
-    : 'Choose how to count the person whose chart you’re reviewing.';
-  panel.querySelector('#family-paternal-splits').textContent = formatSplits(paternal, 'uncle', 'aunt');
-  const points = ({ sign, points }) => `${sign} · ${points.join(', ') || 'no contributors'}`;
-  panel.querySelector('#family-evidence').textContent = [
-    `Siblings, 3rd from Mars: ${points(siblings)}. The displayed estimate adds the person whose chart you’re reviewing.`,
-    `Father’s siblings (${paternal.total} combined), 9th from Sun: ${points(paternal)}.`,
-    `Children, 5th from Jupiter: ${points(children)}. Excluded for sign dignity: ${children.excluded.join(', ') || 'none'}.`,
-    'The main split counts Sun, Mars and Jupiter points on the male side. Alternate splits can reassign points from Mercury, Saturn and Lagna.'
-  ].join(' ');
+  panel.querySelector('#family-sibling-splits').textContent = formatSplits(siblings);
+  panel.querySelector('#family-adjusted-splits').textContent = formatSplits(adjustedSiblings);
+  const points = ({sign,points}) => `${sign} · ${points.join(', ') || 'no contributors'}`;
+  panel.querySelector('#family-evidence').textContent = `Siblings, 3rd from Mars · ${points(siblings)}`;
+  const excluded = adjustedSiblings.excluded.map(({name,sign,reason}) => `${name} in ${sign} · ${reason}`);
+  panel.querySelector('#family-adjusted-evidence').replaceChildren(...(excluded.length ? excluded : ['None']).map(text => {
+    const item = document.createElement('li');
+    item.textContent = text;
+    return item;
+  }));
+  panel.querySelector('#family-child-evidence').textContent = `Children, 5th from Jupiter: ${points(children)}. Excluded for sign dignity: ${children.excluded.join(', ') || 'none'}.`;
   renderComparison();
 }
 
@@ -98,21 +83,17 @@ export function resetFamilyCounts() {
 }
 
 export function renderFamilyCheck(chart, input, apply, preserveCounts = false) {
-  baseReading = buildFamilyReading(chart);
-  const profile = JSON.stringify([input.name.trim(), input.gender, input.date, Number(input.lat), Number(input.lon)]);
-  if (!preserveCounts && profile !== currentProfile) {
-    form.reset();
-    subject.value = {male:'brother', female:'sister'}[input.gender] || '';
-  }
+  reading = buildFamilyReading(chart);
+  const profile = JSON.stringify([input.name.trim(), input.date, Number(input.lat), Number(input.lon)]);
+  if (!preserveCounts && profile !== currentProfile) form.reset();
   currentProfile = profile;
   panel.hidden = false;
   renderEstimates();
   search.setChart(input, apply);
 }
 
-form.addEventListener('input', event => {
-  if (event.target === subject) renderEstimates();
-  else renderComparison();
+form.addEventListener('input', () => {
+  renderComparison();
   search.schedule();
 });
 form.addEventListener('submit', event => event.preventDefault());

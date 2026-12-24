@@ -84,7 +84,7 @@ North Indian kundali|उत्तर भारतीय कुंडली
 North Indian birth chart. Houses fixed, sign numbers change with ascendant.|उत्तर भारतीय जन्म कुंडली। भावों की जगह तय रहती है और राशि की संख्या लग्न के साथ बदलती है।
 No planets here. An empty house does not mean this area of life is absent.|इस भाव में कोई ग्रह नहीं है। भाव खाली हो तो भी जीवन का इससे जुड़ा क्षेत्र मौजूद रहता है।
 no planets|कोई ग्रह नहीं
-Enter your current coordinates.|अपने मौजूदा स्थान के निर्देशांक भरें।
+Enter valid current coordinates.|अपने मौजूदा स्थान के सही निर्देशांक भरें।
 Choose a forecast start after birth and before 2090.|भविष्यफल की शुरुआत जन्म के बाद और 2090 से पहले चुनें।
 Example chart|उदाहरण कुंडली
 The birth details changed. Recalculate the chart before using a suggestion.|जन्म जानकारी बदल गई है। सुझाव अपनाने से पहले कुंडली फिर से बनाएँ।
@@ -92,7 +92,6 @@ Complete the birth and forecast details before using a suggestion.|सुझा�
 The chart engine could not load. Please refresh the page.|कुंडली की गणना लोड नहीं हुई। पेज रीफ़्रेश करें।
 Enter the birthplace coordinates and UTC offset.|जन्म स्थान के निर्देशांक और UTC अंतर भरें।
 Check the latitude and longitude.|अक्षांश और देशांतर जाँचें।
-Enter a birth time to calculate the chart.|कुंडली बनाने के लिए जन्म समय भरें।
 Rising phase|पहला चरण
 Peak phase|मध्य चरण
 Setting phase|अंतिम चरण
@@ -102,8 +101,6 @@ Shani Sade Sati|शनि साढ़ेसाती
 Shani Dhaiya|शनि ढैया
 Illustration|चित्र
 Uneven alignment|दाँतों की असमान कतार
-Broad front teeth with spacing|आगे के चौड़े दाँतों में अंतर
-Prominent front teeth|आगे के उभरे दाँत
 Tooth outline|दाँतों की आकृति
 None|कोई नहीं
 None in this view|इस चित्र में कोई नहीं
@@ -134,6 +131,7 @@ The search could not finish. Try again.|खोज पूरी नहीं ह�
 Current chart|मौजूदा कुंडली
 Use whole numbers from 0 to 99 for the counts you want to compare.|जिन संख्याओं का मिलान करना है, उनके लिए 0 से 99 तक की पूर्ण संख्या भरें।
 Enter at least one family count to search.|खोजने के लिए परिवार की कम से कम एक संख्या भरें।
+Enter at least one sibling count to search.|खोजने के लिए भाई या बहन की कम से कम एक संख्या भरें।
 Choose how to count this person, then enter a sibling count.|व्यक्ति को भाई या बहन के रूप में गिनें, फिर भाई-बहनों की संख्या भरें।
 Enter a whole number from 0 to 99.|0 से 99 तक की पूर्ण संख्या भरें।
 Choose how to count the person whose chart you’re reviewing.|जिसकी कुंडली है, उसे भाई या बहन के तौर पर गिनना चुनें।
@@ -252,6 +250,18 @@ Location permission was denied. Select a city or enter coordinates instead.|स�
 Could not get your location. Select a city or enter coordinates instead.|आपका स्थान नहीं मिल सका। शहर चुनें या निर्देशांक भरें।
 Choose a valid forecast start and residence.|भविष्यफल की सही शुरुआत और निवास स्थान चुनें।
 Home or property milestone|घर या संपत्ति की बड़ी घटना
+Relocation|नए शहर या देश में बसना
+Establishing a new main residence|नए स्थान पर मुख्य निवास बनाना
+The chart rules connect home with movement away from a familiar place.|कुंडली के नियम घर को परिचित स्थान से दूर जाने के संकेतों से जोड़ते हैं।
+Count moving your main residence to a different city or country. Use the move-in date.|इसमें अपना मुख्य निवास किसी दूसरे शहर या देश में ले जाना शामिल है। नए घर में रहने की शुरुआत की तारीख देखें।
+Promotion|पदोन्नति
+A formal step up in responsibility|ज़िम्मेदारी में औपचारिक बढ़ोतरी
+The chart rules connect career authority with the duties of an existing role.|कुंडली के नियम कार्यक्षेत्र में अधिकार को मौजूदा भूमिका की ज़िम्मेदारियों से जोड़ते हैं।
+Count a formal promotion, leadership appointment, or substantial expansion of authority with your existing employer. Use the effective date.|मौजूदा नियोक्ता के साथ औपचारिक पदोन्नति, नेतृत्व की नियुक्ति या अधिकार में बड़ी बढ़ोतरी गिनें। बदलाव लागू होने की तारीख देखें।
+Major contract|बड़ा व्यावसायिक करार
+A substantial deal or business partnership|बड़ा सौदा या कारोबारी साझेदारी
+The chart rules connect formal agreements with professional activity or gains.|कुंडली के नियम औपचारिक समझौतों को कामकाज या लाभ के संकेतों से जोड़ते हैं।
+Count a substantial client contract, tender award, or formal business partnership. Use the signing or award date.|ग्राहक का बड़ा करार, टेंडर मिलना या औपचारिक कारोबारी साझेदारी गिनें। हस्ताक्षर या टेंडर मिलने की तारीख देखें।
 A committed home or property change|घर या संपत्ति में बड़ा बदलाव
 A window for buying property, taking possession, or moving into a new long-term home.|संपत्ति खरीदने, कब्ज़ा मिलने या लंबे समय के लिए नए घर में जाने का योग।
 Count a completed property purchase, possession, or moving into a new main home. Browsing listings, renovation plans and temporary stays do not count.|संपत्ति की पूरी हुई खरीद, कब्ज़ा मिलना या नए मुख्य घर में जाना गिनें। विकल्प देखना, मरम्मत की योजना बनाना और अस्थायी निवास इसमें शामिल नहीं हैं।
@@ -271,7 +281,18 @@ Happiness gain|सुख में बढ़ोतरी
 More room for joy and contentment|ख़ुशी और संतोष बढ़ने का समय
 The charts highlight enjoyment, comfort and time with people you care about.|कुंडलियों में आनंद, आराम और अपनों के साथ समय बिताने के संकेत हैं।
 For a past window, look for a meaningful celebration or a noticeable improvement in your day-to-day sense of contentment.|बीते समय में कोई यादगार जश्न या रोज़मर्रा के संतोष में साफ़ बढ़ोतरी देखें।
-Health and wellbeing check-in|सेहत और दिनचर्या पर ध्यान
+Rest and routine pressure|आराम और दिनचर्या पर दबाव
+Less room for rest in the daily routine|दिनचर्या में आराम के लिए कम समय
+The charts highlight pressure on time for rest and daily routines.|कुंडलियाँ आराम के समय और दिनचर्या पर दबाव का संकेत देती हैं।
+Look for a sustained schedule change that reduced time for rest or disrupted a regular routine. A single late night does not count.|ऐसा लंबे समय तक चला बदलाव देखें जिससे आराम का समय घटा या नियमित दिनचर्या बदली। एक देर रात इसमें शामिल नहीं है।
+Workload pressure|काम का दबाव
+Work responsibilities may strain capacity|काम की ज़िम्मेदारियों का दबाव बढ़ सकता है
+The return charts highlight friction around workload or delivery responsibilities.|वार्षिक और मासिक कुंडलियाँ काम के बोझ या ज़िम्मेदारियाँ पूरी करने में अड़चन का संकेत देती हैं।
+Count a sustained increase in workload or a reprioritization with a clear consequence. A routine busy day does not count.|काम का बोझ लंबे समय तक बढ़ा हो या प्राथमिकताओं में बदलाव का स्पष्ट असर हुआ हो। एक सामान्य व्यस्त दिन इसमें शामिल नहीं है।
+Agreement delay|समझौते में देरी
+A formal agreement may take longer to settle|औपचारिक समझौते को तय होने में अधिक समय लग सकता है
+The return charts highlight friction around negotiations or shared commitments.|वार्षिक और मासिक कुंडलियाँ बातचीत या साझा प्रतिबद्धताओं में अड़चन का संकेत देती हैं।
+Count a material delay or renegotiation of an agreement you expected to close. Ordinary back-and-forth does not count.|जिस समझौते के तय होने की उम्मीद थी, उसमें बड़ी देरी या नई शर्तों पर बातचीत शामिल करें। सामान्य बातचीत इसमें शामिल नहीं है।
 A wellbeing check-in|सेहत पर ध्यान देने का समय
 An astrological reflection window for rest, workload and routines. Health decisions should follow symptoms and medical advice.|आराम, काम के बोझ और दिनचर्या पर सोचने की ज्योतिषीय अवधि। सेहत के फ़ैसले लक्षणों और चिकित्सा सलाह के आधार पर लें।
 Use this card to reflect on whether demanding routines left less time for rest. The signal cannot assess disease, injury or medical risk.|देखें कि व्यस्त दिनचर्या के कारण आराम का समय कम हुआ था या नहीं। इस संकेत से बीमारी, चोट या चिकित्सा जोखिम का आकलन नहीं हो सकता।
@@ -287,6 +308,10 @@ Annual|वार्षिक
 Solar month|सौर मास
 Mild|हल्का
 Foreign travel|विदेश यात्रा
+Long-distance travel|लंबी दूरी की यात्रा
+Both returns show the 12th-house away-from-home theme along with the 9th-house long-journey theme. International travel is one possible reading; the chart cannot identify a border crossing.|वार्षिक और मासिक कुंडलियों में बारहवें भाव से घर से दूर रहने और नौवें भाव से लंबी यात्रा के संकेत मिलते हैं। विदेश यात्रा एक संभावना है।
+The 9th-house long-journey theme can fit a trip within your country or abroad. The destination is undetermined.|नौवें भाव से लंबी यात्रा का संकेत मिलता है। यह देश के भीतर या विदेश में हो सकती है।
+The 3rd-house short-journey theme can fit local, regional or other domestic trips.|तीसरे भाव से छोटी यात्रा का संकेत मिलता है, जैसे स्थानीय, क्षेत्रीय या देश के भीतर की यात्रा।
 Domestic travel|देश के भीतर यात्रा
 Rahu in house 9 (supporting indicator)|नौवें भाव में राहु (सहायक संकेत)
 The return charts activate the long journey and away-from-home themes.|वर्षफल की कुंडलियों में लंबी दूरी की यात्रा और घर से दूर जाने के संकेत हैं।
@@ -555,6 +580,16 @@ A full chest and larger frame|भरी छाती और बड़ी शा�
 A fuller frame|भरी हुई शारीरिक बनावट
 Deep-set eyes|गहरी धँसी आँखें
 A long, lean frame|लंबा और दुबला शरीर
+The illustration follows the direct Lagna cue first, otherwise the rising Navamsha ruler. Other matching passages are listed below.|चित्र पहले सीधे लग्न के संकेत को, अन्यथा नवांश लग्न के स्वामी को दिखाता है। मेल खाने वाले अन्य श्लोक नीचे हैं।
+The hair outline is a neutral illustration. No texture is inferred.|बालों की आकृति सामान्य चित्र है। बनावट का अनुमान नहीं लगाया गया है।
+Reduced hair coverage is a separate traditional cue.|कम बाल होना एक अलग पारंपरिक संकेत है।
+Placements are chart facts. The tooth outline illustrates only the listed traditional shape cues, if any.|ग्रह स्थितियाँ कुंडली के तथ्य हैं। दाँतों का चित्र केवल सूचीबद्ध पारंपरिक आकार संकेत दिखाता है, यदि कोई हो।
+Uneven tooth alignment is a traditional cue.|दाँतों की असमान कतार एक पारंपरिक संकेत है।
+Larger teeth are a traditional cue when Rahu is second from the seventh-house ruler.|सप्तम भाव के स्वामी से दूसरी राशि में राहु होना बड़े दाँतों का पारंपरिक संकेत है।
+Larger teeth|बड़े दाँत
+Neutral tooth outline|दाँतों की सामान्य आकृति
+Symbolic body map only; no tooth shape is inferred.|केवल सांकेतिक अंग-विभाजन; दाँतों के आकार का अनुमान नहीं।
+Illustration · Uneven alignment, larger teeth|चित्र · असमान कतार और बड़े दाँत
 Curly hair|घुँघराले बाल
 Fine hair|बारीक बाल
 Sparse coverage|कम घने बाल
@@ -572,10 +607,7 @@ side of the face|चेहरे का किनारा
 lower limb|पैर का हिस्सा
 Swati represents the teeth in the traditional Nakshatra body map.|नक्षत्रों के पारंपरिक अंग-विभाजन में स्वाती दाँतों से जुड़ा है।
 Shatabhisha represents the smile in the traditional Nakshatra body map.|नक्षत्रों के पारंपरिक अंग-विभाजन में शतभिषा मुस्कान से जुड़ा है।
-Broad front teeth with spacing · traditional description for Pisces rising.|आगे के चौड़े दाँतों में अंतर · मीन लग्न का पारंपरिक वर्णन।
-AstroShastra associates prominent teeth with Rahu in the second sign from the seventh-house ruler.|AstroShastra के अनुसार सप्तम भाव के स्वामी से दूसरी राशि में राहु को उभरे हुए दाँतों से जोड़ा गया है।
 The planetary description of Saturn includes larger teeth.|शनि के शारीरिक वर्णन में बड़े दाँत शामिल हैं।
-traditional description for Pisces rising.|मीन लग्न का पारंपरिक वर्णन।
 Fire|अग्नि
 Earth|पृथ्वी
 Air|वायु
@@ -707,24 +739,24 @@ Your career and earnings took a major step up.|करियर और कमा�
 A role change substantially increased both your responsibility and earned income.|भूमिका बदलने से आपकी ज़िम्मेदारी और काम से होने वाली आय, दोनों बढ़ीं।
 Both changes happened together in this window and lasted. A routine annual raise, praise or a slightly larger assignment does not count.|दोनों बदलाव इसी अवधि में साथ हुए और टिके रहे। सालाना वेतन वृद्धि, तारीफ़ या थोड़ा बड़ा काम इसमें शामिल नहीं है।
 Major career setback|करियर में बड़ा झटका
-A serious work setback interrupted your income.|काम में बड़े झटके से कमाई रुकी।
-A lost role, failed business engagement or comparable disruption materially reduced earned income.|नौकरी छूटने, व्यावसायिक काम बिगड़ने या ऐसी ही बड़ी रुकावट से कमाई घटी।
+A possible interruption to work and earned income|काम और कमाई में संभावित रुकावट
+The work and money indicators point to a possible disruption with material consequences for income.|काम और धन के संकेत ऐसी रुकावट की संभावना दिखाते हैं जिसका कमाई पर बड़ा असर हो सकता है।
 There was an actual interruption to work and income. Deadline pressure, a delayed promotion or a voluntary break with income intact does not count.|काम और कमाई दोनों में रुकावट आई। काम की समय सीमा का दबाव, पदोन्नति में देरी या आय जारी रहते हुए लिया गया ब्रेक इसमें शामिल नहीं है।
 Independent success|अपने काम में सफलता
 Something you built became a substantial source of income.|आपके बनाए किसी काम से अच्छी कमाई शुरू हुई।
 An independent venture moved beyond a trial and began making a meaningful contribution to your livelihood.|अपने काम की आज़माइश आगे बढ़ी और उससे रोज़ी-रोटी में अच्छा योगदान मिलने लगा।
 It produced sustained earned income and changed your financial position. Starting a hobby, posting online or earning a small one-off payment does not count.|उस काम से लगातार कमाई हुई और आर्थिक स्थिति बदली। नया शौक़ शुरू करना, ऑनलाइन पोस्ट करना या एक छोटा एकमुश्त भुगतान इसमें शामिल नहीं है।
 Major financial setback|बड़ा आर्थिक झटका
-A financial setback forced a major change in your spending.|आर्थिक झटके की वजह से खर्च में बड़ा बदलाव करना पड़ा।
-A substantial loss or obligation required a prolonged reduction in spending or a significant use of savings.|बड़े नुकसान या देनदारी से लंबे समय तक खर्च घटाना पड़ा या बचत का बड़ा हिस्सा इस्तेमाल करना पड़ा।
+A possible material financial setback|बड़े आर्थिक झटके की संभावना
+The money and obligation indicators point to possible pressure on spending or savings.|धन और दायित्वों के संकेत खर्च या बचत पर संभावित दबाव दिखाते हैं।
 The financial consequence materially changed your standard of living. Routine bills, tuition, a planned purchase or a brief tight month does not count.|आर्थिक असर से रहन-सहन में बड़ा बदलाव आया। रोज़ के बिल, फ़ीस, तय खरीद या एक तंग महीना इसमें शामिल नहीं है।
 Major home disruption|घर में बड़ा बदलाव
-You unexpectedly lost a settled living arrangement.|अचानक रहने की एक स्थिर व्यवस्था छूट गई।
-A serious household disruption forced you to leave or fundamentally reorganise where you lived.|घर में बड़ी रुकावट की वजह से अपना ठिकाना छोड़ना या रहने की व्यवस्था पूरी तरह बदलनी पड़ी।
+A possible disruption to the main home|मुख्य निवास में संभावित बाधा
+The home and commitment indicators point to a possible unplanned change in the main living arrangement.|घर और प्रतिबद्धताओं के संकेत मुख्य निवास में अनियोजित बदलाव की संभावना दिखाते हैं।
 It was an unplanned, consequential change to the main home. School or college moves, holidays, ordinary tenancy changes and routine family duties do not count.|मुख्य निवास में अनियोजित और असरदार बदलाव हुआ। स्कूल या कॉलेज के लिए जाना, छुट्टियाँ, किराये का सामान्य बदलाव और रोज़ की पारिवारिक ज़िम्मेदारियाँ इसमें शामिल नहीं हैं।
 Major relationship breakdown|अहम रिश्ते में टूटन
-An important relationship broke down and changed your home life.|एक अहम रिश्ता टूटा और घरेलू जीवन बदल गया।
-A sustained separation or estrangement changed day-to-day living arrangements or close family contact.|लंबे अलगाव से रोज़ की रहने की व्यवस्था या परिवार से करीबी संपर्क बदल गया।
+A possible strain on a relationship and the home|रिश्ते और घरेलू जीवन पर संभावित दबाव
+The relationship and home indicators highlight a possible strain with lasting consequences for daily life.|रिश्तों और घर के संकेत ऐसे दबाव की संभावना दिखाते हैं जिसका रोज़मर्रा के जीवन पर लंबे समय तक असर हो सकता है।
 Both the relationship breakdown and a lasting change to daily home life occurred. Arguments, cancelled plans and a brief period of tension do not count.|रिश्ते में टूटन और घरेलू जीवन में स्थायी बदलाव, दोनों हुए। बहस, रद्द योजनाएँ और थोड़े समय का तनाव इसमें शामिल नहीं है।
 Past-event review needs a valid date after birth, no later than 2100.|बीती घटनाओं के मिलान के लिए जन्म के बाद और 2100 तक की सही तिथि चाहिए।
 `;

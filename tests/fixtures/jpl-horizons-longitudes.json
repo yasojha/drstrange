@@ -1,0 +1,184 @@
+{
+  "source": "NASA/JPL Horizons API, DE441",
+  "retrieved": "2026-12-24",
+  "documentation": "https://ssd.jpl.nasa.gov/horizons/manual.html",
+  "configuration": {
+    "ephemeris": "OBSERVER",
+    "center": "500@399",
+    "quantity": 31,
+    "apparent": "AIRLESS",
+    "time": "UT (UTC for dates after 1962)",
+    "units": "degrees",
+    "frame": "apparent ecliptic of date"
+  },
+  "samples": [
+    {
+      "instant": "1990-01-01T06:30:00Z",
+      "body": "Sun",
+      "target": 10,
+      "tropicalLongitude": 280.5806198,
+      "latitude": 1.47e-05,
+      "query": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%2710%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27500%40399%27&START_TIME=%271990-01-01+06%3A30%27&STOP_TIME=%271990-01-01+06%3A31%27&STEP_SIZE=%271+m%27&QUANTITIES=%2731%27&APPARENT=%27AIRLESS%27&CSV_FORMAT=%27YES%27"
+    },
+    {
+      "instant": "1990-01-01T06:30:00Z",
+      "body": "Moon",
+      "target": 301,
+      "tropicalLongitude": 330.1860024,
+      "latitude": 1.200018,
+      "query": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27301%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27500%40399%27&START_TIME=%271990-01-01+06%3A30%27&STOP_TIME=%271990-01-01+06%3A31%27&STEP_SIZE=%271+m%27&QUANTITIES=%2731%27&APPARENT=%27AIRLESS%27&CSV_FORMAT=%27YES%27"
+    },
+    {
+      "instant": "1990-01-01T06:30:00Z",
+      "body": "Mars",
+      "target": 499,
+      "tropicalLongitude": 249.8388113,
+      "latitude": -0.0304142,
+      "query": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27499%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27500%40399%27&START_TIME=%271990-01-01+06%3A30%27&STOP_TIME=%271990-01-01+06%3A31%27&STEP_SIZE=%271+m%27&QUANTITIES=%2731%27&APPARENT=%27AIRLESS%27&CSV_FORMAT=%27YES%27"
+    },
+    {
+      "instant": "1990-01-01T06:30:00Z",
+      "body": "Mercury",
+      "target": 199,
+      "tropicalLongitude": 295.7351277,
+      "latitude": 0.5587611,
+      "query": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27199%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27500%40399%27&START_TIME=%271990-01-01+06%3A30%27&STOP_TIME=%271990-01-01+06%3A31%27&STEP_SIZE=%271+m%27&QUANTITIES=%2731%27&APPARENT=%27AIRLESS%27&CSV_FORMAT=%27YES%27"
+    },
+    {
+      "instant": "1990-01-01T06:30:00Z",
+      "body": "Jupiter",
+      "target": 599,
+      "tropicalLongitude": 95.1796118,
+      "latitude": -0.1175552,
+      "query": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27599%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27500%40399%27&START_TIME=%271990-01-01+06%3A30%27&STOP_TIME=%271990-01-01+06%3A31%27&STEP_SIZE=%271+m%27&QUANTITIES=%2731%27&APPARENT=%27AIRLESS%27&CSV_FORMAT=%27YES%27"
+    },
+    {
+      "instant": "1990-01-01T06:30:00Z",
+      "body": "Venus",
+      "target": 299,
+      "tropicalLongitude": 306.2506994,
+      "latitude": 1.8449184,
+      "query": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27299%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27500%40399%27&START_TIME=%271990-01-01+06%3A30%27&STOP_TIME=%271990-01-01+06%3A31%27&STEP_SIZE=%271+m%27&QUANTITIES=%2731%27&APPARENT=%27AIRLESS%27&CSV_FORMAT=%27YES%27"
+    },
+    {
+      "instant": "1990-01-01T06:30:00Z",
+      "body": "Saturn",
+      "target": 699,
+      "tropicalLongitude": 285.6303874,
+      "latitude": 0.2936029,
+      "query": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27699%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27500%40399%27&START_TIME=%271990-01-01+06%3A30%27&STOP_TIME=%271990-01-01+06%3A31%27&STEP_SIZE=%271+m%27&QUANTITIES=%2731%27&APPARENT=%27AIRLESS%27&CSV_FORMAT=%27YES%27"
+    },
+    {
+      "instant": "2025-04-10T03:35:00Z",
+      "body": "Sun",
+      "target": 10,
+      "tropicalLongitude": 20.5221645,
+      "latitude": -3.72e-05,
+      "query": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%2710%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27500%40399%27&START_TIME=%272025-04-10+03%3A35%27&STOP_TIME=%272025-04-10+03%3A36%27&STEP_SIZE=%271+m%27&QUANTITIES=%2731%27&APPARENT=%27AIRLESS%27&CSV_FORMAT=%27YES%27"
+    },
+    {
+      "instant": "2025-04-10T03:35:00Z",
+      "body": "Moon",
+      "target": 301,
+      "tropicalLongitude": 169.2090415,
+      "latitude": 0.7489615,
+      "query": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27301%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27500%40399%27&START_TIME=%272025-04-10+03%3A35%27&STOP_TIME=%272025-04-10+03%3A36%27&STEP_SIZE=%271+m%27&QUANTITIES=%2731%27&APPARENT=%27AIRLESS%27&CSV_FORMAT=%27YES%27"
+    },
+    {
+      "instant": "2025-04-10T03:35:00Z",
+      "body": "Mars",
+      "target": 499,
+      "tropicalLongitude": 116.8281519,
+      "latitude": 2.4417007,
+      "query": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27499%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27500%40399%27&START_TIME=%272025-04-10+03%3A35%27&STOP_TIME=%272025-04-10+03%3A36%27&STEP_SIZE=%271+m%27&QUANTITIES=%2731%27&APPARENT=%27AIRLESS%27&CSV_FORMAT=%27YES%27"
+    },
+    {
+      "instant": "2025-04-10T03:35:00Z",
+      "body": "Mercury",
+      "target": 199,
+      "tropicalLongitude": 357.1444035,
+      "latitude": -0.6937496,
+      "query": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27199%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27500%40399%27&START_TIME=%272025-04-10+03%3A35%27&STOP_TIME=%272025-04-10+03%3A36%27&STEP_SIZE=%271+m%27&QUANTITIES=%2731%27&APPARENT=%27AIRLESS%27&CSV_FORMAT=%27YES%27"
+    },
+    {
+      "instant": "2025-04-10T03:35:00Z",
+      "body": "Jupiter",
+      "target": 599,
+      "tropicalLongitude": 77.4730924,
+      "latitude": -0.284493,
+      "query": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27599%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27500%40399%27&START_TIME=%272025-04-10+03%3A35%27&STOP_TIME=%272025-04-10+03%3A36%27&STEP_SIZE=%271+m%27&QUANTITIES=%2731%27&APPARENT=%27AIRLESS%27&CSV_FORMAT=%27YES%27"
+    },
+    {
+      "instant": "2025-04-10T03:35:00Z",
+      "body": "Venus",
+      "target": 299,
+      "tropicalLongitude": 354.7934947,
+      "latitude": 5.3049003,
+      "query": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27299%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27500%40399%27&START_TIME=%272025-04-10+03%3A35%27&STOP_TIME=%272025-04-10+03%3A36%27&STEP_SIZE=%271+m%27&QUANTITIES=%2731%27&APPARENT=%27AIRLESS%27&CSV_FORMAT=%27YES%27"
+    },
+    {
+      "instant": "2025-04-10T03:35:00Z",
+      "body": "Saturn",
+      "target": 699,
+      "tropicalLongitude": 355.5700573,
+      "latitude": -1.951695,
+      "query": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27699%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27500%40399%27&START_TIME=%272025-04-10+03%3A35%27&STOP_TIME=%272025-04-10+03%3A36%27&STEP_SIZE=%271+m%27&QUANTITIES=%2731%27&APPARENT=%27AIRLESS%27&CSV_FORMAT=%27YES%27"
+    },
+    {
+      "instant": "2036-12-23T12:00:00Z",
+      "body": "Moon",
+      "target": 301,
+      "tropicalLongitude": 336.9825795,
+      "latitude": -2.4946895,
+      "query": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27301%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27500%40399%27&START_TIME=%272036-12-23+12%3A00%27&STOP_TIME=%272036-12-23+12%3A01%27&STEP_SIZE=%271+m%27&QUANTITIES=%2731%27&APPARENT=%27AIRLESS%27&CSV_FORMAT=%27YES%27"
+    },
+    {
+      "instant": "2036-12-23T12:00:00Z",
+      "body": "Sun",
+      "target": 10,
+      "tropicalLongitude": 272.2404661,
+      "latitude": -2.78e-05,
+      "query": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%2710%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27500%40399%27&START_TIME=%272036-12-23+12%3A00%27&STOP_TIME=%272036-12-23+12%3A01%27&STEP_SIZE=%271+m%27&QUANTITIES=%2731%27&APPARENT=%27AIRLESS%27&CSV_FORMAT=%27YES%27"
+    },
+    {
+      "instant": "2036-12-23T12:00:00Z",
+      "body": "Saturn",
+      "target": 699,
+      "tropicalLongitude": 152.7875443,
+      "latitude": 1.4534479,
+      "query": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27699%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27500%40399%27&START_TIME=%272036-12-23+12%3A00%27&STOP_TIME=%272036-12-23+12%3A01%27&STEP_SIZE=%271+m%27&QUANTITIES=%2731%27&APPARENT=%27AIRLESS%27&CSV_FORMAT=%27YES%27"
+    },
+    {
+      "instant": "2025-04-10T06:53:00Z",
+      "body": "Moon",
+      "target": 301,
+      "tropicalLongitude": 170.8626215,
+      "latitude": 0.5981943,
+      "query": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27301%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27500%40399%27&START_TIME=%272025-04-10+06%3A53%27&STOP_TIME=%272025-04-10+06%3A56%27&STEP_SIZE=%271+m%27&QUANTITIES=%2731%27&APPARENT=%27AIRLESS%27&CSV_FORMAT=%27YES%27"
+    },
+    {
+      "instant": "2025-04-10T06:54:00Z",
+      "body": "Moon",
+      "target": 301,
+      "tropicalLongitude": 170.8709669,
+      "latitude": 0.5974321,
+      "query": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27301%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27500%40399%27&START_TIME=%272025-04-10+06%3A53%27&STOP_TIME=%272025-04-10+06%3A56%27&STEP_SIZE=%271+m%27&QUANTITIES=%2731%27&APPARENT=%27AIRLESS%27&CSV_FORMAT=%27YES%27"
+    },
+    {
+      "instant": "2025-04-10T06:55:00Z",
+      "body": "Moon",
+      "target": 301,
+      "tropicalLongitude": 170.8793122,
+      "latitude": 0.5966699,
+      "query": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27301%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27500%40399%27&START_TIME=%272025-04-10+06%3A53%27&STOP_TIME=%272025-04-10+06%3A56%27&STEP_SIZE=%271+m%27&QUANTITIES=%2731%27&APPARENT=%27AIRLESS%27&CSV_FORMAT=%27YES%27"
+    },
+    {
+      "instant": "2025-04-10T06:56:00Z",
+      "body": "Moon",
+      "target": 301,
+      "tropicalLongitude": 170.8876574,
+      "latitude": 0.5959077,
+      "query": "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND=%27301%27&OBJ_DATA=%27NO%27&MAKE_EPHEM=%27YES%27&EPHEM_TYPE=%27OBSERVER%27&CENTER=%27500%40399%27&START_TIME=%272025-04-10+06%3A53%27&STOP_TIME=%272025-04-10+06%3A56%27&STEP_SIZE=%271+m%27&QUANTITIES=%2731%27&APPARENT=%27AIRLESS%27&CSV_FORMAT=%27YES%27"
+    }
+  ]
+}

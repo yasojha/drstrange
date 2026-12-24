@@ -104,3 +104,15 @@ The dashboard summarizes the top marriage, income and business windows, and the 
 ## Known timing limitation
 
 The annual/monthly domain scorer is an editorial heuristic. It can entirely discard a real marriage when the annual relationship and home rows have no positive signal, and a real childbirth when fifth-house and home signals conflict. The partial KP module cannot rescue these cases because it lacks KP cuspal promise, KP ayanamsa and Placidus houses. Do not tune thresholds against one known biography and present the resulting dates as predictive validation. The marriage dashboard pill is explicitly labeled a timing hypothesis. Independent chart reference checks and out-of-sample retrospective benchmarks are required before describing event timing as reliable.
+
+### Independent event calibration check
+
+In Event Calibration, mark one or more dated events as reserved. The search and ranking only use the remaining fitting events; reserved events are evaluated at the current time and each returned candidate after selection. This reports strong, mid, weak and missing matches separately. It is a retrospective check of the rule set, not independent evidence that the selected birth time or astrological predictions are correct. Avoid using reserved results to repeatedly retune the rule set or select a new time without new held-out events.
+
+### Unknown birth time discovery
+
+Select “I don’t know my birth time” in the birth dial to search the entire local day with Event Calibration. Candidate ranges are grouped by the same Lagna and event signal levels; their midpoint is a representative time, not a known minute. Match percentage counts only Strong or Super Strong fitting events divided by all fitting events; reserved events are excluded. All matching time ranges, including low matches, are shown. The percentage is a descriptive fit to the current astrology rules, not a probability or evidence of true birth time. More dated events and independent checks help avoid overfitting.
+
+### Year-only event dates
+
+Use “I only know the year” per event rather than entering an invented month. If at least one fitting event has an exact month, year-only events are evaluated separately at the returned candidate times and do not change the score or ranking. If all fitting events are year-only, search using those broader windows, display the percentage as a year-only match rather than a strong birth-time claim, with no minimum filter. Reserved year-only checks are also separate from reserved exact-month results.

@@ -11,17 +11,17 @@ export const majorEventRules=[
  {id:'first-job',label:'First substantial job',minAge:18,once:true,kind:'good',requires:[['career','good'],['workload','good']],title:'You began your first substantial paid role.',detail:'A sustained paid job began and changed your responsibilities and independent income.',check:'This was your first substantial paid position. An internship, small side project or later job change does not count.'},
  {id:'first-child',label:'First child',minAge:18,once:true,kind:'good',requires:[['learning','good'],['home','good']],title:'Your first child joined the family.',detail:'The birth or arrival of a first child changed your home life.',check:'Your first child was born or joined the family in this window. A relative’s child or a plan to have children does not count.'},
  {id:'career-leap',label:'Major career rise',minAge:18,kind:'good',requires:[['career','good'],['money','good']],title:'Your career and earnings took a major step up.',detail:'A role change substantially increased both your responsibility and earned income.',check:'Both changes happened together in this window and lasted. A routine annual raise, praise or a slightly larger assignment does not count.'},
- {id:'career-reversal',label:'Major career setback',minAge:18,kind:'watch',requires:[['career','watch'],['money','watch']],title:'A serious work setback interrupted your income.',detail:'A lost role, failed business engagement or comparable disruption materially reduced earned income.',check:'There was an actual interruption to work and income. Deadline pressure, a delayed promotion or a voluntary break with income intact does not count.'},
+ {id:'career-reversal',label:'Major career setback',minAge:18,kind:'watch',requires:[['career','watch'],['money','watch']],title:'A possible interruption to work and earned income',detail:'The work and money indicators point to a possible disruption with material consequences for income.',check:'There was an actual interruption to work and income. Deadline pressure, a delayed promotion or a voluntary break with income intact does not count.'},
  {id:'venture-breakthrough',label:'Independent success',minAge:18,kind:'good',requires:[['initiative','good'],['money','good']],title:'Something you built became a substantial source of income.',detail:'An independent venture moved beyond a trial and began making a meaningful contribution to your livelihood.',check:'It produced sustained earned income and changed your financial position. Starting a hobby, posting online or earning a small one-off payment does not count.'},
- {id:'financial-shock',label:'Major financial setback',minAge:18,kind:'watch',requires:[['money','watch'],['commitments','watch']],title:'A financial setback forced a major change in your spending.',detail:'A substantial loss or obligation required a prolonged reduction in spending or a significant use of savings.',check:'The financial consequence materially changed your standard of living. Routine bills, tuition, a planned purchase or a brief tight month does not count.'},
- {id:'home-displacement',label:'Major home disruption',minAge:12,kind:'watch',requires:[['home','watch'],['commitments','watch']],title:'You unexpectedly lost a settled living arrangement.',detail:'A serious household disruption forced you to leave or fundamentally reorganise where you lived.',check:'It was an unplanned, consequential change to the main home. School or college moves, holidays, ordinary tenancy changes and routine family duties do not count.'},
- {id:'relationship-rupture',label:'Major relationship breakdown',minAge:18,kind:'watch',requires:[['relationships','watch'],['home','watch']],title:'An important relationship broke down and changed your home life.',detail:'A sustained separation or estrangement changed day-to-day living arrangements or close family contact.',check:'Both the relationship breakdown and a lasting change to daily home life occurred. Arguments, cancelled plans and a brief period of tension do not count.'}
+ {id:'financial-shock',label:'Major financial setback',minAge:18,kind:'watch',requires:[['money','watch'],['commitments','watch']],title:'A possible material financial setback',detail:'The money and obligation indicators point to possible pressure on spending or savings.',check:'The financial consequence materially changed your standard of living. Routine bills, tuition, a planned purchase or a brief tight month does not count.'},
+ {id:'home-displacement',label:'Major home disruption',minAge:12,kind:'watch',requires:[['home','watch'],['commitments','watch']],title:'A possible disruption to the main home',detail:'The home and commitment indicators point to a possible unplanned change in the main living arrangement.',check:'It was an unplanned, consequential change to the main home. School or college moves, holidays, ordinary tenancy changes and routine family duties do not count.'},
+ {id:'relationship-rupture',label:'Major relationship breakdown',minAge:18,kind:'watch',requires:[['relationships','watch'],['home','watch']],title:'A possible strain on a relationship and the home',detail:'The relationship and home indicators highlight a possible strain with lasting consequences for daily life.',check:'Both the relationship breakdown and a lasting change to daily home life occurred. Arguments, cancelled plans and a brief period of tension do not count.'}
 ];
 function supportingEvidence(rows,rule){
  return rule.requires.flatMap(([domain,kind])=>rows.find(r=>r.id===domain).evidence.filter(e=>e.kind===kind));
 }
-export function majorEventMatches(annualSignals,monthlySignals,age){
- return majorEventRules.flatMap(rule=>{
+export function majorEventMatches(annualSignals,monthlySignals,age,rules=majorEventRules){
+ return rules.flatMap(rule=>{
  if(age<rule.minAge)return [];
  let score=0;
  for(const rows of [annualSignals,monthlySignals]){
@@ -43,8 +43,8 @@ export function majorEventMatches(annualSignals,monthlySignals,age){
 // Broader exploratory candidates are ranked below strict two-chart matches.
 // Both life areas must have net support across the two return charts; neither
 // chart may strongly oppose the claim. This never uses known biographical data.
-export function exploratoryMatches(annualSignals,monthlySignals,age){
- return majorEventRules.flatMap(rule=>{
+export function exploratoryMatches(annualSignals,monthlySignals,age,rules=majorEventRules){
+ return rules.flatMap(rule=>{
   if(age<rule.minAge)return [];
   let score=0;
   for(const [domain,kind] of rule.requires){
@@ -105,7 +105,7 @@ export function buildLifeHistory(input,A,{asOf=new Date(),onProgress=()=>{}}={})
  const tier=strict.some(s=>s.rule.id===rule.id)?'stronger':'exploratory';
  if(tier==='exploratory'&&kp.support===0)continue;
  const candidate={id:`history-v4-${year}-${month+1}-${rule.id}`,ruleId:rule.id,domain:rule.id,label:rule.label,kind:rule.kind,title:rule.title,detail:rule.detail,check:rule.check,score:(tier==='stronger'?score+10:score)+kp.support,rawScore:score,tier,kp,age,annualYear:year,start:boundaries[month],end:boundaries[month+1],evidence:{requirements:rule.requires,annual:annualEvidence,monthly:monthlyEvidence,annualReturn:start,monthlyReturn:boundaries[month],muntha,annualAscendant:annual.ascendant,monthlyAscendant:monthly.ascendant}};
- if(!yearBest.has(rule.id)||yearBest.get(rule.id).score<score)yearBest.set(rule.id,candidate);
+ if(!yearBest.has(rule.id)||yearBest.get(rule.id).score<candidate.score)yearBest.set(rule.id,candidate);
  }
  }
  candidates.push(...yearBest.values());start=end;onProgress({completed:year-firstYear+1,total:Math.max(1,lastYear-firstYear+1)});

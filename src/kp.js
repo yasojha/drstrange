@@ -1,24 +1,33 @@
 // KP stellar-period cross-check only. This does not calculate KP ayanamsa,
 // Placidus cusps, cuspal promises, node agency, or ruling planets.
-import {wrap} from './engine.js';
+import {wrap,moonPadaIndex} from './engine.js';
 const ORDER=['Ketu','Venus','Sun','Moon','Mars','Rahu','Jupiter','Saturn','Mercury'];
 const YEARS={Ketu:7,Venus:20,Sun:6,Moon:10,Mars:7,Rahu:18,Jupiter:16,Saturn:19,Mercury:17};
-const YEAR_MS=365.2425*86400000,STAR=360/27;
+// A declared convention, not a claim that all Jyotisha software uses this year length.
+export const VIMSHOTTARI_YEAR_DAYS=365.2425;
+const YEAR_MS=VIMSHOTTARI_YEAR_DAYS*86400000,STAR=360/27;
+function lunarStar(longitude){
+ const angle=wrap(longitude),starIndex=Math.floor(moonPadaIndex(angle)/4);
+ const start=starIndex*STAR;
+ return {angle,starIndex,start};
+}
 export function stellarLords(longitude){
- const angle=wrap(longitude),index=Math.floor((angle+1e-10)/STAR)%27,starLord=ORDER[index%9];
- let remaining=(angle-index*STAR)/STAR*120,subLord=starLord;
+ const {angle,starIndex,start}=lunarStar(longitude);
+ const starLord=ORDER[starIndex%9];
+ let cumulative=0,subLord=ORDER[(starIndex%9+8)%9];
  for(let i=0;i<9;i++){
-  const lord=ORDER[(ORDER.indexOf(starLord)+i)%9];
-  if(remaining<YEARS[lord]+1e-10){subLord=lord;break;}
-  remaining-=YEARS[lord];
+  const lord=ORDER[(starIndex+i)%9];
+  cumulative+=YEARS[lord];
+  if(angle<start+STAR*cumulative/120){subLord=lord;break;}
  }
- return {starLord,subLord,starIndex:index};
+ return {starLord,subLord,starIndex};
 }
 export function* vimshottariMahadashas(moonLongitude,birth){
- const moon=wrap(moonLongitude);
- const starIndex=Math.floor((moon+1e-10)/STAR)%27;
+ if(!Number.isFinite(+birth))throw Error('Invalid birth instant.');
+ const {angle,starIndex,start:starStart}=lunarStar(moonLongitude);
  const first=starIndex%ORDER.length;
- const elapsed=Math.max(0,(moon-starIndex*STAR)/STAR)*YEARS[ORDER[first]];
+ const fraction=Math.max(0,Math.min(1,(angle-starStart)/STAR));
+ const elapsed=fraction*YEARS[ORDER[first]];
  let start=Math.round(+birth-elapsed*YEAR_MS);
  for(let i=0;i<20;i++){
   const maha=ORDER[(first+i)%ORDER.length];
@@ -42,10 +51,12 @@ export function* vimshottariAntardashas({maha,start,end}){
 }
 
 export function planetaryPeriod(moonLongitude,birth,at){
+ if(!Number.isFinite(+at))throw Error('Invalid selected instant.');
  for(const major of vimshottariMahadashas(moonLongitude,birth)){
+  if(at<major.start)break;
   if(at>=major.end)continue;
   for(const minor of vimshottariAntardashas(major)){
-   if(at<minor.subEnd)return {...major,...minor};
+   if(at>=minor.subStart&&at<minor.subEnd)return {...major,...minor};
   }
  }
  throw Error('Date is outside supported planetary periods.');
@@ -55,10 +66,13 @@ const EVENT_HOUSES={
  'first-child':[2,5,11],'career-leap':[2,6,10,11],
  'career-reversal':[1,5,8,12],'venture-breakthrough':[2,3,10,11],
  'financial-shock':[8,12],'home-displacement':[4,8,12],
- 'relationship-rupture':[1,6,10,12],
+ 'relationship-rupture':[1,6,10,12],'relationship-breakup':[1,6,10,12],
+ 'job-switch':[3,6,10,12],
  'home-property':[4,11],recognition:[10,11],education:[5,9,11],
  'vehicle-gain':[4,11],'happiness-gain':[4,5,11],'health-strain':[1,6,12],
- 'financial-pressure':[2,8,12],'plan-setback':[3,8,10,12]
+ 'financial-pressure':[2,8,12],'plan-setback':[3,8,10,12],
+ 'workload-pressure':[6,10,12],'agreement-delay':[7,8,12],
+ relocation:[3,4,9,12],promotion:[6,10,11],'major-contract':[7,10,11]
 };
 export function kpTimingCheck(natal,ruleId,when){
  const moon=natal.planets.find(p=>p.name==='Moon');

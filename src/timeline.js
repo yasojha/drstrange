@@ -27,18 +27,22 @@ function monthPosition(instant){
  return year*12+month+(+date-start)/(end-start);
 }
 
+export function visiblePeriodRange(period,year,firstMonth,lastMonth){
+ const start=new Date(Math.max(+period.start,Date.UTC(year,firstMonth,1)));
+ const end=new Date(Math.min(+period.end,Date.UTC(year,lastMonth+1,1)));
+ return start<end?{start,end}:null;
+}
+
 export function periodSegment(period,year,firstMonth,lastMonth){
- const rowStart=Date.UTC(year,firstMonth,1);
- const rowEnd=Date.UTC(year,lastMonth+1,1);
- const start=Math.max(+period.start,rowStart);
- const end=Math.min(+period.end,rowEnd);
- if(start>=end)return null;
+ const clipped=visiblePeriodRange(period,year,firstMonth,lastMonth);
+ if(!clipped)return null;
+ const {start,end}=clipped;
  const from=year*12;
  return {
   left:(monthPosition(start)-from)/12*100,
   right:(monthPosition(end)-from)/12*100,
-  continuesBefore:+period.start<rowStart,
-  continuesAfter:+period.end>rowEnd
+  continuesBefore:+period.start<+start,
+  continuesAfter:+period.end>+end
  };
 }
 
@@ -55,6 +59,36 @@ export function calendarPeriodTracks(periods, visibleLanes, year, firstMonth, la
 export function spansMonths(event){
  const start=new Date(event.start),last=new Date(+event.end-1);
  return start.getUTCFullYear()!==last.getUTCFullYear()||start.getUTCMonth()!==last.getUTCMonth();
+}
+
+export function groupRelocationWindows(entries){
+ const relocations=entries.filter(({event})=>event.type==='relocation');
+ const grouped=new Map();
+ const absorbed=new Set();
+ const travelHouses={'domestic-travel':[3],'long-distance-travel':[9],'foreign-travel':[9,12]};
+ for(const entry of entries){
+  const {event}=entry;
+  const houses=travelHouses[event.type];
+  if(event.type!=='home-property'&&!houses)continue;
+  let best=null,bestOverlap=0;
+  for(const {event:move} of relocations){
+   if(move.era!==event.era)continue;
+   if(houses&&!move.linkHouses.some(house=>houses.includes(house)))continue;
+   const overlap=Math.min(+move.end,+event.end)-Math.max(+move.start,+event.start);
+   if(overlap>bestOverlap){best=move;bestOverlap=overlap;}
+  }
+  if(!best)continue;
+  grouped.set(best.id,[...(grouped.get(best.id)||[]),entry]);
+  absorbed.add(event.id);
+ }
+ return entries.filter(({event})=>!absorbed.has(event.id)).map(entry=>{
+  const related=grouped.get(entry.event.id);
+  if(!related)return entry;
+  const events=[entry,...related].map(({event})=>event);
+  const start=new Date(Math.min(...events.map(event=>+event.start)));
+  const end=new Date(Math.max(...events.map(event=>+event.end)));
+  return {...entry,event:{...entry.event,start,end},primaryEvent:entry.event,related};
+ });
 }
 
 export function scheduleEventStrips(events){

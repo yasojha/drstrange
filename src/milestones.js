@@ -1,6 +1,7 @@
 import { houseOf } from './engine.js';
 import { tajikaAspects } from './forecast.js';
 import { kpTimingCheck } from './kp.js';
+import { isHighSignal, signalLevel } from './calendar-signals.js';
 
 // Modern calendar themes based on traditional Tājika house topics.
 // Require return-chart agreement and an event-specific secondary signal.
@@ -41,11 +42,11 @@ const rules = [
     check: 'For a past window, look for a meaningful celebration or a noticeable improvement in your day-to-day sense of contentment.'
   },
   {
-    id: 'health-strain', label: 'Health and wellbeing check-in', minAge: 0, kind: 'watch',
+    id: 'health-strain', label: 'Rest and routine pressure', minAge: 0, kind: 'watch',
     primary: [1, 6], secondary: [12], significators: ['Mars', 'Saturn'],
-    title: 'A wellbeing check-in',
-    detail: 'An astrological reflection window for rest, workload and routines. Health decisions should follow symptoms and medical advice.',
-    check: 'Use this card to reflect on whether demanding routines left less time for rest. The signal cannot assess disease, injury or medical risk.'
+    title: 'Less room for rest in the daily routine',
+    detail: 'The charts highlight pressure on time for rest and daily routines.',
+    check: 'Look for a sustained schedule change that reduced time for rest or disrupted a regular routine. A single late night does not count.'
   },
   {
     id: 'financial-pressure', label: 'Financial pressure', minAge: 18, kind: 'watch',
@@ -60,20 +61,59 @@ const rules = [
     title: 'A setback to an important plan',
     detail: 'The charts highlight friction around taking action or finishing a commitment.',
     check: 'For a past window, count a major cancellation, a missed deadline with consequences, or a significant delay. Routine rescheduling does not count.'
+  },
+  {
+    id: 'workload-pressure', label: 'Workload pressure', minAge: 18, kind: 'watch',
+    primary: [6, 10], secondary: [8, 12], significators: ['Mars', 'Saturn'],
+    title: 'Work responsibilities may strain capacity',
+    detail: 'The return charts highlight friction around workload or delivery responsibilities.',
+    check: 'Count a sustained increase in workload or a reprioritization with a clear consequence. A routine busy day does not count.'
+  },
+  {
+    id: 'agreement-delay', label: 'Agreement delay', minAge: 18, kind: 'watch',
+    primary: [7], secondary: [8, 12], significators: ['Mars', 'Saturn'],
+    title: 'A formal agreement may take longer to settle',
+    detail: 'The return charts highlight friction around negotiations or shared commitments.',
+    check: 'Count a material delay or renegotiation of an agreement you expected to close. Ordinary back-and-forth does not count.'
+  },
+  {
+    id: 'relocation', label: 'Relocation', minAge: 12,
+    primary: [4], secondary: [3, 9, 12], significators: ['Moon', 'Mercury', 'Jupiter'],
+    links: [[4, 3], [4, 9], [4, 12]],
+    title: 'Establishing a new main residence',
+    detail: 'The chart rules connect home with movement away from a familiar place.',
+    check: 'Count moving your main residence to a different city or country. Use the move-in date.'
+  },
+  {
+    id: 'promotion', label: 'Promotion', minAge: 18,
+    primary: [10], secondary: [6, 11], significators: ['Sun', 'Jupiter', 'Saturn'],
+    links: [[10, 6]],
+    title: 'A formal step up in responsibility',
+    detail: 'The chart rules connect career authority with the duties of an existing role.',
+    check: 'Count a formal promotion, leadership appointment, or substantial expansion of authority with your existing employer. Use the effective date.'
+  },
+  {
+    id: 'major-contract', label: 'Major contract', minAge: 18,
+    primary: [7], secondary: [10, 11], significators: ['Mercury', 'Jupiter', 'Venus'],
+    links: [[7, 10], [7, 11]],
+    title: 'A substantial deal or business partnership',
+    detail: 'The chart rules connect formal agreements with professional activity or gains.',
+    check: 'Count a substantial client contract, tender award, or formal business partnership. Use the signing or award date.'
   }
 ];
 
 const rulers = ['Mars','Venus','Mercury','Moon','Sun','Mercury','Venus','Mars','Jupiter','Saturn','Saturn','Jupiter'];
 
-export function milestoneEvidence(chart, muntha) {
+export function milestoneEvidence(chart, muntha, topic) {
   const planets = chart.planets.filter(planet => planet.name !== 'Rahu' && planet.name !== 'Ketu');
   const aspects = tajikaAspects(chart);
   const munthaHouse = muntha === undefined ? null : houseOf(muntha, chart.ascendant);
-  return Object.fromEntries(rules.map(rule => {
+  const rulerOf = house => rulers[(chart.ascSign + house - 1) % 12];
+  return Object.fromEntries(rules.filter(rule=>!topic||rule.id===topic).map(rule => {
     const core = [], corroboration = [];
     if (rule.kind === 'watch') {
       for (const house of rule.primary) {
-        const ruler = rulers[(chart.ascSign + house - 1) % 12];
+        const ruler = rulerOf(house);
         for (const planet of planets) {
           if (planet.house === house && rule.significators.includes(planet.name)) {
             core.push(`${planet.name} in house ${house}`);
@@ -105,7 +145,7 @@ export function milestoneEvidence(chart, muntha) {
       }
     }
     for (const house of rule.primary) {
-      const ruler = rulers[(chart.ascSign + house - 1) % 12];
+      const ruler = rulerOf(house);
       for (const planet of planets) {
         if (planet.house === house && rule.significators.includes(planet.name)) {
           core.push(`${planet.name} in house ${house}`);
@@ -129,28 +169,47 @@ export function milestoneEvidence(chart, muntha) {
       }
     }
     if (rule.secondary.includes(munthaHouse)) corroboration.push(`Muntha in house ${munthaHouse}`);
-    return [rule.id, { core: [...new Set(core)], corroboration }];
+    const links = rule.links?.flatMap(([first, second]) => {
+      const firstRuler = rulerOf(first), secondRuler = rulerOf(second);
+      const evidence = planets.flatMap(planet => {
+        if (planet.name === firstRuler && planet.house === second) return [`${firstRuler}, ruler of house ${first}, in house ${second}`];
+        if (planet.name === secondRuler && planet.house === first) return [`${secondRuler}, ruler of house ${second}, in house ${first}`];
+        return [];
+      });
+      if (aspects.some(({a,b,kind}) => kind === 'friendly' && [a,b].includes(firstRuler) && [a,b].includes(secondRuler) && firstRuler !== secondRuler)) {
+        evidence.push(`Friendly aspect between the rulers of houses ${first} and ${second}`);
+      }
+      return evidence.length ? [{ house: second, evidence }] : [];
+    });
+    return [rule.id, { core: [...new Set(core)], corroboration, links }];
   }));
 }
 
-export function milestoneCandidates({ natal, annual, monthly, age, start, end, solarYear, solarMonth, era }) {
+export function milestoneCandidates({ natal, annual, monthly, age, start, end, solarYear, solarMonth, era }, topic) {
   return rules.flatMap(rule => {
-    if (age < rule.minAge) return [];
+    if ((topic && rule.id !== topic) || age < rule.minAge) return [];
     const a = annual[rule.id], m = monthly[rule.id];
-    if (!a.core.length || !m.core.length) return [];
+    const annualLinks = a.links ?? [], monthlyLinks = m.links ?? [];
+    if (!(a.core.length || annualLinks.length) || !(m.core.length || monthlyLinks.length)) return [];
+    if (rule.links && !annualLinks.length && !monthlyLinks.length) return [];
     const kp = kpTimingCheck(natal, rule.id, new Date((+start + +end) / 2));
     const secondaryCount = a.corroboration.length + m.corroboration.length;
-    if (!secondaryCount && (rule.kind === 'watch' || kp.support < 2)) return [];
-    const strong = kp.support === 2 || Boolean(kp.support && secondaryCount);
+    if (!rule.links && !secondaryCount && kp.support < 2) return [];
+    const corroboratedInBoth = a.corroboration.length > 0 && m.corroboration.length > 0;
+    const strong = corroboratedInBoth || kp.support === 2 || Boolean(kp.support && secondaryCount);
+    const linkHouses = annualLinks.filter(link => monthlyLinks.some(month => month.house === link.house)).map(link => link.house);
+    const level = rule.links ? signalLevel(linkHouses.length > 0, kp) : undefined;
+    const evidenceFor = ({core,corroboration}, links) => [...new Set([...links.flatMap(link => link.evidence), ...core, ...corroboration])];
     const evidence = [
-      ...a.core.concat(a.corroboration).map(item => `Annual: ${item}`),
-      ...m.core.concat(m.corroboration).map(item => `Solar month: ${item}`)
+      ...evidenceFor(a, annualLinks).map(item => `Annual: ${item}`),
+      ...evidenceFor(m, monthlyLinks).map(item => `Solar month: ${item}`)
     ];
     return [{
       id: `milestone-${rule.id}-${solarYear}-${solarMonth}`,
-      type: rule.id, label: rule.label, title: rule.title, detail: rule.detail, check: rule.check,
+      type: rule.id, calendarCategory:'other', label: rule.label, title: rule.title, detail: rule.detail, check: rule.check,
       start, end, age, era, solarYear, kp, evidence, kind: rule.kind ?? 'good',
-      strength: strong ? 'Strong' : 'Mild',
+      ...(level ? { signalLevel: level, linkHouses } : {}),
+      strength: level ?? (strong ? 'Strong' : 'Mild'),
       score: Math.min(a.core.length, 3) + 2 * Math.min(m.core.length, 3) +
         Math.min(secondaryCount, 2) + kp.support
     }];
@@ -159,18 +218,21 @@ export function milestoneCandidates({ natal, annual, monthly, age, start, end, s
 
 export function selectMilestones(candidates) {
   const groups = {};
-  for (const {id} of rules) {
+  for (const {id,links} of rules) {
     const windows = [];
     for (const era of ['past', 'future']) {
       const ranked = candidates.filter(event => event.type === id && event.era === era)
-        .sort((a, b) => Number(b.strength === 'Strong') - Number(a.strength === 'Strong') ||
+        .sort((a, b) => Number(b.strength === 'Super Strong') - Number(a.strength === 'Super Strong') ||
+          Number(isHighSignal(b.strength)) - Number(isHighSignal(a.strength)) ||
           b.score - a.score || +a.start - +b.start);
       const years = new Set();
+      const weakerYears = new Set();
       for (const event of ranked) {
-        if (years.has(event.solarYear)) continue;
+        const weaker = links && !isHighSignal(event.strength);
+        const usedYears = weaker ? weakerYears : years;
+        if (usedYears.size === (weaker ? 2 : 3) || usedYears.has(event.solarYear)) continue;
         windows.push(event);
-        years.add(event.solarYear);
-        if (years.size === 3) break;
+        usedYears.add(event.solarYear);
       }
     }
     groups[id] = windows.sort((a, b) => +a.start - +b.start);

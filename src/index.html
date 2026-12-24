@@ -1,26 +1,28 @@
 <!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0a1020"><meta name="description" content="Discover your North Indian kundali and explore thoughtful, plain-language Vedic astrology readings."><title>V Dimensions · Kundali and life timeline</title><link rel="stylesheet" href="styles.css"></head><body>
-<header><a class="brand" href="#">✳ <span>V Dimensions</span></a><div class="header-actions"><nav aria-label="Main navigation"><a href="#chart-section">Your kundali</a><a href="#life-section">Your timeline</a><a class="prasna-tab" href="prasna.html">Prasna Kundali</a></nav><div class="language-switch" role="group" aria-label="Language">
+<header><a class="brand" href="#">✳ <span>V Dimensions</span></a><div class="header-actions"><nav aria-label="Main navigation"><a href="#chart-section">Your kundali</a><a href="#time-machine">Time machine</a><a href="#blind-replay">Blind Replay</a><a href="#astrocartography">Astrocartography</a><a href="#life-section">Your timeline</a><a class="prasna-tab" href="prasna.html">Prasna Kundali</a></nav><div class="language-switch" role="group" aria-label="Language">
     <button type="button" data-language="en" lang="en" aria-label="English" aria-pressed="true">EN</button>
     <span aria-hidden="true">|</span>
     <button type="button" data-language="hi" lang="hi" aria-label="हिन्दी" aria-pressed="false">HI</button>
   </div></div></header>
 <main><section class="intro"><div><p class="eyebrow"><span class="tiny-star">✦</span> TAJIKA VARSHAPHALA · TEN-YEAR OUTLOOK</p><h1>Your kundali.<br><em>Your next 10 years.</em></h1><p class="intro-copy">Explore your birth chart, check past milestones,<br>and see the strongest windows ahead.</p><a class="intro-link" href="#birth-form">Start with your birth details <span>↓</span></a></div><div class="orbit-art" aria-hidden="true"><div class="orbit o1"></div><div class="orbit o2"></div><div class="orbit o3"></div><span class="orbit-center">☼</span><span class="orb one">✦</span><span class="orb two">☽</span><span class="orb three">✧</span></div></section>
-<section class="workspace" id="chart-section"><aside class="birth-card"><h2>Birth details</h2><form id="birth-form"><div class="profile-controls"><label>Profiles<select id="profile-select"><option value="">Enter details manually</option></select></label><button type="button" id="edit-birth-details" class="text-button" hidden>Edit details</button><label>Profile name<input id="profile-name" maxlength="60" placeholder="e.g. My chart" autocomplete="off"></label><button type="button" id="save-my-details" class="text-button">Save current details ↗</button><button type="button" id="delete-profile" class="text-button">Delete selected profile</button><p class="small">Profiles you save are kept in this browser.</p></div><p id="location-status" class="small" role="status" aria-live="polite">City presets use approximate city centre coordinates.</p><fieldset id="birth-details" class="birth-details"><legend>Birth details</legend><label>Your name <span>optional</span><input name="name" placeholder="What should we call you?" maxlength="60" autocomplete="given-name"></label><label>Gender <span>optional</span><select name="gender"><option value="">Not specified</option><option value="male">Male</option><option value="female">Female</option></select></label><div class="form-row"><label>Date of birth<input type="date" name="date" min="1900-01-01" max="2100-12-31" required value="1990-01-01"></label><label>Time of birth<input type="time" name="time" required value="12:00"></label></div><label>Country<input value="India (city presets)" data-i18n-value readonly aria-label="Country for city presets"></label><label>State / union territory<select id="birth-state"><option value="">All available states</option></select></label><label>City / place of birth<select name="city" id="city"></select></label><p class="small">Choose a state to narrow the city list. For an unlisted city or another country, choose “Other place”.</p><button type="button" id="use-current-location" class="text-button">Use current location ⌖</button><details id="location-details"><summary>Coordinates & time zone</summary><div class="form-row"><label>Latitude<input type="number" step="any" name="lat" required min="-65" max="65" value="28.6139"></label><label>Longitude<input type="number" step="any" name="lon" required min="-180" max="180" value="77.2090"></label></div><label>UTC offset at birth<input type="number" name="offset" step="0.25" min="-12" max="14" required value="5.5"></label><p class="small">East/north are positive. Use the offset on your birth date, including daylight saving or historical time changes. Indian presets use today’s +5:30 offset.</p></details></fieldset><div class="forecast-inputs"><label>Ten-year outlook starts<input type="date" name="forecastStart" id="forecast-start" required min="1900-01-01" max="2099-12-31"></label><label>Location for return charts<select name="returnLocation" id="return-location"><option value="birth">Same as birthplace</option><option value="custom">I live somewhere else</option></select></label><div id="return-coordinates" hidden><div class="form-row"><label>Current latitude<input type="number" step="any" name="returnLat" min="-65" max="65"></label><label>Current longitude<input type="number" step="any" name="returnLon" min="-180" max="180"></label></div></div><p class="small">Use your current or expected home. The same location is assumed across the ten-year horizon.</p></div><button class="primary" type="submit">Show my life & next ten years <span>↗</span></button><p id="form-error" class="error" role="alert"></p></form><p class="privacy">◈ Your details stay in your browser.</p></aside>
+<section class="workspace" id="chart-section"><aside class="birth-card"><h2>Birth details</h2><form id="birth-form"><div class="profile-controls"><label>Profiles<select id="profile-select"><option value="">Enter details manually</option></select></label><button type="button" id="edit-birth-details" class="text-button" hidden>Edit details</button><label>Profile name<input id="profile-name" maxlength="60" placeholder="e.g. My chart" autocomplete="off"></label><button type="button" id="save-my-details" class="text-button">Save current details ↗</button><button type="button" id="delete-profile" class="text-button">Delete selected profile</button><p class="small">Profiles you save are kept in this browser.</p></div><p id="location-status" class="small" role="status" aria-live="polite">City presets use approximate city centre coordinates.</p><fieldset id="birth-details" class="birth-details"><legend>Birth details</legend><label>Your name <span>optional</span><input name="name" placeholder="What should we call you?" maxlength="60" autocomplete="given-name"></label><label>Gender <span>optional</span><select name="gender"><option value="">Not specified</option><option value="male">Male</option><option value="female">Female</option></select></label><div class="form-row"><label>Date of birth<input type="date" name="date" min="1900-01-01" max="2100-12-31" required value="1990-01-01"></label><label>Time of birth<input type="time" name="time" required value="12:00"></label></div><label class="birth-unknown-time"><input type="checkbox" id="form-unknown-time"><span>I don’t know my birth time</span></label><p id="form-unknown-hint" class="small" hidden>Birth time is unknown. Use Event Calibration to find candidate times; the chart is only a preview.</p><label>Country<input value="India (city presets)" data-i18n-value readonly aria-label="Country for city presets"></label><label>State / union territory<select id="birth-state"><option value="">All available states</option></select></label><label>City / place of birth<select name="city" id="city"></select></label><p class="small">Choose a state to narrow the city list. For an unlisted city or another country, choose “Other place”.</p><button type="button" id="use-current-location" class="text-button">Use current location ⌖</button><details id="location-details"><summary>Coordinates & time zone</summary><div class="form-row"><label>Latitude<input type="number" step="any" name="lat" required min="-65" max="65" value="28.6139"></label><label>Longitude<input type="number" step="any" name="lon" required min="-180" max="180" value="77.2090"></label></div><label>UTC offset at birth<input type="number" name="offset" step="0.25" min="-12" max="14" required value="5.5"></label><p class="small">East/north are positive. Use the offset on your birth date, including daylight saving or historical time changes. Indian presets use today’s +5:30 offset.</p></details></fieldset><div class="forecast-inputs"><label>Ten-year outlook starts<input type="date" name="forecastStart" id="forecast-start" required min="1900-01-01" max="2099-12-31"></label><label>Location for return charts<select name="returnLocation" id="return-location"><option value="birth">Same as birthplace</option><option value="custom">I live somewhere else</option></select></label><div id="return-coordinates" hidden><div class="form-row"><label>Current latitude<input type="number" step="any" name="returnLat" min="-65" max="65"></label><label>Current longitude<input type="number" step="any" name="returnLon" min="-180" max="180"></label></div></div><p class="small">Use your current or expected home. The same location is assumed across the ten-year horizon.</p></div><button class="primary" type="submit">Show my life & next ten years <span>↗</span></button><p id="form-error" class="error" role="alert"></p></form><p class="privacy">◈ Your details stay in your browser.</p></aside>
 <div class="chart-column">
 <section id="birth-time-dial" class="birth-time-panel" aria-labelledby="birth-time-title">
  <div class="birth-time-heading">
   <div>
    <h2 id="birth-time-title">Birth time dial</h2>
-   <p class="muted">Explore the full birth day. Move the dial or tap a block to compare times.</p>
+   <p class="muted">Move the dial or tap a block to update the birth time and chart together.</p>
   </div>
   <p class="birth-time-date mono" id="birth-time-date"></p>
  </div>
+ <label class="birth-unknown-time widget-persistent"><input type="checkbox" id="birth-unknown-time"><span>I don’t know my birth time</span></label>
+ <p id="birth-unknown-hint" class="small widget-persistent" hidden>The displayed chart is a preview until you choose a candidate. <a href="#event-calibration">Find a time using Event Calibration</a>.</p>
+ <button type="button" id="pin-birth-dial" class="pin-dial-button" aria-pressed="false">Keep dial visible</button>
  <p class="error" id="birth-time-error" role="status" hidden></p>
  <div id="birth-time-content" hidden>
   <div class="birth-time-rail">
    <div class="birth-time-ticks mono" id="birth-time-ticks" aria-hidden="true"></div>
    <div class="birth-time-lanes">
-    <span class="birth-time-entered-marker" aria-hidden="true"></span>
     <span class="birth-time-marker" aria-hidden="true"></span>
     <div class="birth-time-lane lagna-lane">
      <p id="lagna-lane-label">Lagna <span>Rising sign</span></p>
@@ -31,32 +33,99 @@
      <div class="birth-time-track" data-track="rashi" role="group" aria-labelledby="rashi-lane-label"></div>
     </div>
     <div class="birth-time-lane nakshatra-lane">
-     <p id="nakshatra-lane-label">Nakshatra <span>Birth star · naming sound</span></p>
+     <p id="nakshatra-lane-label">Nakshatra <span>Birth star</span></p>
      <div class="birth-time-track" data-track="nakshatra" role="group" aria-labelledby="nakshatra-lane-label"></div>
+    </div>
+    <div class="birth-time-lane pada-lane">
+     <p id="pada-lane-label">Pada <span>Nakshatra quarter · naming sound</span></p>
+     <div class="birth-time-track" data-track="pada" role="group" aria-labelledby="pada-lane-label"></div>
     </div>
    </div>
   </div>
-  <label class="birth-time-slider-label" for="birth-time-slider">Preview time <strong class="mono" id="birth-time-preview">12:00</strong></label>
-  <input type="range" id="birth-time-slider" min="0" max="1439" step="1" value="720">
+  <label class="birth-time-slider-label" for="birth-time-slider">Time of birth <strong class="mono" id="birth-time-preview">12:00</strong></label>
+  <div class="birth-time-stepper">
+   <button type="button" id="birth-time-minus" aria-label="Subtract one minute">−</button>
+   <input type="range" id="birth-time-slider" min="0" max="1439" step="1" value="720">
+   <button type="button" id="birth-time-plus" aria-label="Add one minute">+</button>
+  </div>
   <dl class="birth-time-values">
    <div class="lagna-lane"><dt>Lagna</dt><dd data-value="lagna"></dd><dd class="mono" data-range="lagna"></dd></div>
    <div class="rashi-lane"><dt>Moon Rashi</dt><dd data-value="rashi"></dd><dd class="mono" data-range="rashi"></dd></div>
-   <div class="nakshatra-lane"><dt>Nakshatra &amp; naming sound</dt><dd data-value="nakshatra"></dd><dd class="mono" data-range="nakshatra"></dd></div>
+   <div class="nakshatra-lane"><dt>Nakshatra</dt><dd data-value="nakshatra"></dd><dd class="mono" data-range="nakshatra"></dd></div>
+   <div class="pada-lane"><dt>Pada &amp; naming sound</dt><dd data-value="pada"></dd><dd class="mono" data-range="pada"></dd></div>
   </dl>
-  <div class="birth-time-actions">
-   <p class="muted" id="birth-time-recorded"></p>
-   <button type="button" class="primary" id="apply-birth-time">Use this birth time <span aria-hidden="true">↗</span></button>
-  </div>
-  <p class="small" id="birth-time-profile-note" hidden>Applying a different time opens a manual chart. Your saved profile keeps its birth time.</p>
+  <p class="error" id="birth-time-preview-error" role="status"></p>
   <details class="birth-time-windows" id="birth-time-windows">
    <summary>View every time window</summary>
    <div class="birth-time-window-lists">
     <div><h3>Lagna</h3><ol data-windows="lagna"></ol></div>
     <div><h3>Moon Rashi</h3><ol data-windows="rashi"></ol></div>
-    <div><h3>Nakshatra &amp; naming sound</h3><ol data-windows="nakshatra"></ol></div>
+    <div><h3>Nakshatra</h3><ol data-windows="nakshatra"></ol></div>
+    <div><h3>Pada &amp; naming sound</h3><ol data-windows="pada"></ol></div>
    </div>
   </details>
   <p class="small birth-time-note">Times are shown in the birthplace’s local time using the entered UTC offset.</p>
+ </div>
+</section>
+<section id="event-calibration" class="event-calibration birth-time-panel" aria-labelledby="event-calibration-title">
+ <div class="birth-time-heading"><div>
+  <h2 id="event-calibration-title">Event Calibration</h2>
+  <p class="muted">Search the entire birth date, independent of the time in your chart. Enter the month and year, or just the year, of each event.</p>
+ </div></div>
+ <form>
+  <fieldset class="calibration-event-picker">
+   <legend>Select all life events you remember</legend>
+   <div id="calibration-event-types"></div>
+  </fieldset>
+  <p class="small">Select multiple events, fill their dates, then find matching times once.</p>
+  <div id="calibration-event-dates"></div>
+  <div class="event-calibration-actions">
+   <button type="submit" class="primary">Find matching times</button>
+   <button type="reset" class="text-button">Clear events</button>
+  </div>
+ </form>
+ <p class="small">Past return charts use the birthplace. A match means a chart window overlaps the entered month or year. Several times can fit the same events.</p>
+ <p class="small">Match percentage is the share of fitting events with Strong or Super Strong signals, not a probability. All birth-day ranges are available, including low matches.</p>
+ <p class="small" id="calibration-status" role="status"></p>
+ <div id="calibration-results" hidden></div>
+</section>
+<section id="blind-replay" class="blind-replay birth-time-panel" aria-labelledby="replay-title" hidden>
+ <div class="reading-heading"><div><h2 id="replay-title">Blind Replay</h2><p class="muted">Freeze a past forecast before recording events. See hits, misses and false alarms, including the months that were not flagged.</p></div></div>
+ <div class="replay-steps" aria-hidden="true"><span>1 · Freeze</span><span>2 · Record</span><span>3 · Reveal</span></div>
+ <p class="small">Current calculated chart: <strong id="replay-current-chart" class="mono"></strong></p>
+ <p id="replay-unknown" class="small" hidden>Unknown birth time: confirm a candidate before reviewing predictions.</p>
+ <form id="replay-setup" class="replay-setup">
+  <label>Event to review<select id="replay-type"></select></label>
+  <p id="replay-event-hint" class="small"></p>
+  <div class="form-row"><label>From month<input id="replay-from" type="month" required></label><label>Through month<input id="replay-to" type="month" required></label></div>
+  <p class="small" id="replay-eligible"></p>
+  <p class="small">Review up to 120 completed months, within the event’s age range. The fixed rule flags Strong or Super Strong only. Mid and no signal are not flagged. This tests unranked event-calibration signals, not the calendar’s top-ranked display.</p>
+  <label class="replay-check"><input type="checkbox" id="replay-independent"><span>To my knowledge, these event dates were not used to select this birth time or adjust the rules, and I have not checked this category’s forecast for this interval.</span></label>
+  <p class="small">Leave unchecked for an exploratory review of known events. A retrospective, self-reported review is not independent scientific validation.</p>
+  <button class="primary" type="submit" id="replay-freeze">Freeze predictions</button>
+ </form>
+ <p id="replay-status" class="small" role="status"></p>
+ <button id="replay-reset" type="button" class="text-button" hidden>Start a new review</button>
+ <p id="replay-chart-changed" class="replay-notice" hidden>The current chart changed. This review still uses its frozen chart.</p>
+ <div id="replay-observations" hidden>
+  <h3>Record actual months</h3>
+  <p class="small">Frozen chart: <strong id="replay-locked-chart" class="mono"></strong></p><p id="replay-locked-period" class="small"></p>
+  <p>Mark whether the selected event happened in each month. Leave uncertain months unknown. Year-only dates are scored separately and excluded from monthly metrics.</p>
+  <div class="replay-review-tools"><p id="replay-reviewed-count" role="status"></p><button type="button" class="text-button" id="replay-mark-quiet">Mark all remaining unknown months as no event</button></div>
+  <p class="small">Only use the bulk action if you can confirm that none of the remaining months had the event.</p>
+  <div id="replay-months"></div>
+  <button type="button" class="primary" id="replay-reveal" disabled>Reveal frozen predictions</button>
+ </div>
+ <div id="replay-results" hidden>
+  <div class="replay-report-heading"><div><h3>Review results</h3><p id="replay-review-kind" class="small"></p></div><button id="replay-download" type="button" class="text-button">Download private review</button></div>
+  <p id="replay-sample" class="small"></p>
+  <div id="replay-metrics" class="replay-metrics"></div>
+  <h4>Compare with chance</h4><div id="replay-baseline" class="replay-metrics"></div>
+  <p class="small">The random baseline places the same number of flags uniformly among reviewed months. Expected hits = actual event months × fraction of reviewed months flagged. This is an expected overlap, not a significance test.</p>
+  <p class="small">Precision is hits divided by confirmed flagged months; recall is hits divided by confirmed event months. Unknown dates do not count as false alarms. Coverage shows how many months were flagged. Missing observations and a broad review period can affect these metrics.</p>
+  <div id="replay-broad-results" hidden><h4>Year-only checks (separate)</h4><p class="small">Any strong flagged month in the known year is a broad match, not an exact-month hit.</p><div id="replay-years"></div></div>
+  <details class="replay-table"><summary>See every monthly result</summary><label>Filter results<select id="replay-filter"><option value="all">All months</option><option value="hit">Hit</option><option value="miss">Miss</option><option value="falseAlarm">False alarm</option><option value="correctQuiet">Correct quiet month</option><option value="unknown">Not reviewed</option><option value="yearOnlyMonths">Year-only review</option></select></label><div class="table-scroll"><table><thead><tr><th>Month</th><th>Frozen signal</th><th>Observed</th><th>Outcome</th><th>Rule evidence</th></tr></thead><tbody id="replay-result-table"></tbody></table></div></details>
+  <p class="small">The review stays in this tab. Downloading the review includes the chart and observations; only share it if you intend to.</p>
  </div>
 </section>
 <section id="appearance" class="profile-panel" aria-labelledby="appearance-title" hidden>
@@ -69,7 +138,7 @@
    <span class="figure-target" aria-hidden="true"></span>
    <div class="figure-body" aria-hidden="true">
     <span class="figure-torso"></span><span class="figure-neck"></span>
-    <span class="figure-face"><span class="figure-hair"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="figure-eyes"></span><span class="figure-nose"></span><span class="figure-mouth"></span></span>
+    <span class="figure-face"><span class="figure-hair"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="figure-brows"></span><span class="figure-eyes"></span><span class="figure-nose"></span><span class="figure-mouth"></span></span>
    </div>
    <div id="dental-figure" class="dental-figure" hidden>
     <div class="dental-mouth" aria-hidden="true">
@@ -100,27 +169,25 @@
    <p id="appearance-shape"></p>
    <p id="appearance-description"></p>
    <p id="appearance-source" class="profile-placement"></p>
+   <div id="appearance-hair-evidence" class="cue-evidence" hidden><p class="dental-heading">Matching traditional hair passages</p><ul id="hair-evidence-list"></ul></div>
    <div id="appearance-dental" hidden>
     <dl class="dental-positions">
      <div><dt>Ruler of house 2</dt><dd id="dental-ruler"></dd></div>
      <div><dt>Planets in house 2</dt><dd id="dental-occupants"></dd></div>
      <div><dt>Full aspects to house 2</dt><dd id="dental-aspects"></dd></div>
     </dl>
-    <div id="dental-formations" hidden>
-     <p class="dental-heading">Other placements highlighted by the source</p>
-     <ul id="dental-formations-list"></ul>
-    </div>
     <div id="dental-motifs" hidden>
-     <p class="dental-heading">Traditional tooth and smile symbolism</p>
+     <p class="dental-heading">Matching traditional dental passages</p>
      <ul id="dental-motifs-list"></ul>
     </div>
-    <p class="dental-links"><a href="https://www.astroshastra.com/Medical%20Astrology/dental.php">AstroShastra</a> · <a href="https://astroshastra.com/Medical%20Astrology/troubles.php">Traditional combinations</a> · <a href="https://www.wisdomlib.org/hinduism/book/brihat-jataka-by-varahamihira-sanskrit-english/d/doc1501876.html">Uneven-teeth rule</a></p>
+    <p id="dental-no-shape" class="small" hidden>No specific tooth shape cue matches the selected rules.</p>
    </div>
   </div>
  </div>
  <details class="profile-method">
   <summary>Appearance sources</summary>
-  <p>The rising-sign cues draw on <a href="https://vedicpupil.in/library/books/phaladipika/chapter-9">Phaladipika, chapter 9</a>. Planetary cues use the ruler of the rising Navamsha, described in Phaladipika <a href="https://www.wisdomlib.org/hinduism/book/phaladeepika-by-mantreswara-text-and-translation/d/doc1621574.html">chapter 2</a> and <a href="https://www.wisdomlib.org/hinduism/book/phaladeepika-by-mantreswara-text-and-translation/ocr/1621570/200">chapter 16</a>. Body-mark regions follow <a href="https://www.wisdomlib.org/hinduism/book/phaladeepika-by-mantreswara-text-and-translation/ocr/1621570/58">Phaladipika 2.32</a>. The Moon’s Nakshatra cues draw on <a href="https://www.wisdomlib.org/hinduism/book/brihat-samhita/d/doc229365.html">Brihat Samhita, chapter 101</a>. Teeth and smile symbols come from the <a href="https://www.wisdomlib.org/hinduism/book/brihat-samhita/d/doc229369.html">Nakshatra body map in chapter 105</a>. The Teeth view uses <a href="https://indike.org/pramana/in.astro.hora.yavana.brhatparasara.26">Parashari full aspects</a> at whole-sign resolution.</p>
+  <p>Hair and dental illustrations are traditional interpretive cues, not measurements or verified physical predictions. Eyebrows use a neutral outline.</p>
+  <p>The rising-sign cues draw on <a href="https://vedicpupil.in/library/books/phaladipika/chapter-9">Phaladipika, chapter 9</a>. Planetary cues use the ruler of the rising Navamsha, described in Phaladipika <a href="https://www.wisdomlib.org/hinduism/book/phaladeepika-by-mantreswara-text-and-translation/d/doc1621574.html">chapter 2</a> and <a href="https://www.wisdomlib.org/hinduism/book/phaladeepika-by-mantreswara-text-and-translation/ocr/1621570/200">chapter 16</a>. Verse 16.1 also allows the strongest planet; this app uses only the Navamsha-ruler route. Body-mark regions follow <a href="https://www.wisdomlib.org/hinduism/book/phaladeepika-by-mantreswara-text-and-translation/ocr/1621570/58">Phaladipika 2.32</a>. The Moon’s Nakshatra cues draw on <a href="https://www.wisdomlib.org/hinduism/book/brihat-samhita/d/doc229365.html">Brihat Samhita, chapter 101</a>. Teeth and smile symbols come from the <a href="https://www.wisdomlib.org/hinduism/book/brihat-samhita/d/doc229369.html">Nakshatra body map in chapter 105</a>. The hair and teeth views check <a href="https://www.wisdomlib.org/hinduism/book/brihat-jataka-by-varahamihira-sanskrit-english/d/doc1501876.html">Brihat Jataka 23.15</a> using <a href="https://www.wisdomlib.org/hinduism/book/brihat-jataka-by-varahamihira-sanskrit-english/d/doc1501588.html">the malefic definitions in 2.5</a> and <a href="https://www.siva.sh/brihat-jataka/2/13">full aspects in 2.13</a> at whole-sign resolution. Partial aspects and node aspects are not used. The larger-teeth rule is sourced to <a href="https://www.ebharatisampat.in/pdfs/1735816195.pdf#page=105">Jataka Tattva 3.324</a>.</p>
  </details>
 </section>
 <section id="mind-map" class="profile-panel mind-panel" aria-labelledby="mind-title" hidden>
@@ -143,6 +210,11 @@
   <div id="mind-axis" class="mind-axis"><span></span><span></span></div>
   <p id="mind-influences" class="profile-placement"></p>
  </div>
+ <section class="personality-scales" aria-labelledby="personality-scores-title">
+  <h3 id="personality-scores-title">Personality scores</h3>
+  <p class="reading-note">These interpretive scores use weighted placements from your birth chart.</p>
+  <div id="personality-scores"></div>
+ </section>
  <div class="profile-detail nakshatra-detail">
   <p id="mind-nakshatra" class="profile-detail-label"></p>
   <p id="mind-nakshatra-cue"></p>
@@ -154,48 +226,67 @@
   <p>The type combines four chart tendencies.</p>
  </details>
 </section>
-<div class="chart-card"><div class="card-heading"><div><h2 id="chart-title" tabindex="-1">A moment, mapped.</h2></div><span class="pill">NORTH INDIAN</span></div><p id="chart-subtitle" class="muted">Example chart · 1 January 1990, 12:00 · New Delhi</p><div class="chart-wrap" id="chart"></div><div class="chart-stats" id="chart-stats"></div><div class="chart-footer"><span>Tap a house to explore it</span><button id="download" class="text-button">Download chart ↓</button></div><div id="house-detail" class="house-detail" aria-live="polite"></div><details class="placements"><summary>Explore planetary placements</summary><div class="table-scroll"><table><thead><tr><th>Planet</th><th>Sign</th><th>Degree</th><th>House</th></tr></thead><tbody id="planet-table"></tbody></table></div></details></div>
+<div class="chart-card" id="kundali-output"><div class="card-heading"><div><h2 id="chart-title" tabindex="-1">A moment, mapped.</h2></div><span class="pill">NORTH INDIAN</span></div><p id="chart-subtitle" class="muted">Example chart · 1 January 1990, 12:00 · New Delhi</p><div class="chart-wrap" id="chart"></div><div class="chart-stats" id="chart-stats"></div><div class="chart-footer"><span>Tap a house to explore it</span><button id="download" class="text-button">Download chart ↓</button></div><div id="house-detail" class="house-detail" aria-live="polite"></div><details class="placements"><summary>Explore planetary placements</summary><div class="table-scroll"><table><thead><tr><th>Planet</th><th>Sign</th><th>Degree</th><th>House</th></tr></thead><tbody id="planet-table"></tbody></table></div></details></div>
 </div></section>
+<section id="time-machine" class="time-machine" aria-labelledby="machine-title" hidden>
+ <div class="reading-heading"><div><p class="eyebrow">KUNDALI · DASHA · GOCHAR</p><h2 id="machine-title">Kundali time machine</h2><p class="muted">Travel from birth to ten years ahead. Rotate the chart and explore your changing planetary periods and monthly themes.</p></div></div>
+ <p id="machine-unknown" class="machine-notice" hidden>Birth time is unknown. The natal houses, dashas and monthly themes below are provisional.</p>
+ <p id="machine-error" class="error" role="status" hidden></p>
+ <div id="machine-controls" class="machine-controls">
+  <div class="machine-time-header"><div><span class="small">Selected local time</span><strong id="machine-selected" class="mono"></strong></div><div class="machine-jumps"><button type="button" id="machine-birth">Birth</button><button type="button" id="machine-now">Today</button><button type="button" id="machine-end">+10 years</button></div></div>
+  <label for="machine-dial" class="small">Life time dial</label>
+  <input id="machine-dial" type="range" min="0" max="1" value="0" step="1">
+  <div class="machine-range"><span id="machine-start-label"></span><span id="machine-end-label"></span></div>
+  <div class="machine-time-tools"><div class="machine-step"><button type="button" id="machine-prev" aria-label="Previous month">− 1 <span>month</span></button><button type="button" id="machine-play" aria-pressed="false">Play months</button><button type="button" id="machine-next" aria-label="Next month">+ 1 <span>month</span></button></div><div class="machine-date-controls"><label>Date<input id="machine-date" type="date"></label><label>Time<input id="machine-clock" type="time" step="60"></label><button type="button" id="machine-go">Go to date</button></div></div>
+  <div class="machine-mobile-summary"><strong id="machine-quick-month"></strong><div><span class="machine-quick-good" id="machine-quick-good"></span><span class="machine-quick-watch" id="machine-quick-watch"></span></div></div>
+ </div>
+ <div id="machine-output">
+  <div class="machine-layout">
+   <div class="machine-visual">
+    <div class="machine-legend"><span><i class="machine-key natal"></i>Natal planets</span><span><i class="machine-key gochar"></i>Gochar planets</span><span><i class="machine-key major"></i>Mahadasha</span><span><i class="machine-key minor"></i>Antardasha</span></div>
+    <svg id="machine-scene" viewBox="0 0 720 490" role="img" tabindex="0" aria-label="Rotatable 3D chart of natal houses, transit planets and two dasha progress rings. Use arrow keys to rotate."></svg>
+    <div class="machine-rotate"><button type="button" id="machine-turn-left" aria-label="Rotate left">↶</button><p class="small">Drag to rotate or tilt</p><button type="button" id="machine-reset-view">Reset view</button><button type="button" id="machine-turn-right" aria-label="Rotate right">↷</button></div>
+    <div class="machine-house"><label>Explore house<select id="machine-house"></select></label><p id="machine-house-theme"></p><div class="machine-house-columns"><div><span>Natal planets</span><strong id="machine-natal-house-planets"></strong></div><div><span>Gochar planets</span><strong id="machine-transit-house-planets"></strong></div></div></div>
+   </div>
+   <div class="machine-reading">
+    <div class="machine-month-heading"><span class="small">Monthly themes</span><h3 id="machine-month"></h3></div>
+    <p id="machine-age-note" class="small" hidden>Before age 18, themes focus on home, learning and personal development.</p>
+    <div class="machine-theme support"><span>Supportive theme</span><strong id="machine-support-title"></strong><details><summary>Annual and monthly evidence</summary><ul id="machine-support-evidence"></ul></details></div>
+    <div class="machine-theme pressure"><span>Challenging theme</span><strong id="machine-pressure-title"></strong><details><summary>Annual and monthly evidence</summary><ul id="machine-pressure-evidence"></ul></details></div>
+    <div class="machine-periods">
+     <div class="machine-period major"><span>Mahadasha</span><strong id="machine-major-name"></strong><progress id="machine-major-progress" max="100" value="0" aria-label="Mahadasha progress"></progress><p id="machine-major-dates" class="small"></p><p id="machine-major-house"></p></div>
+     <div class="machine-period minor"><span>Antardasha</span><strong id="machine-minor-name"></strong><progress id="machine-minor-progress" max="100" value="0" aria-label="Antardasha progress"></progress><p id="machine-minor-dates" class="small"></p><p id="machine-minor-house"></p></div>
+    </div>
+    <div class="machine-gochar"><span>Gochar context</span><strong id="machine-saturn"></strong><p id="machine-saturn-phase" class="small"></p><strong id="machine-jupiter"></strong><p id="machine-jupiter-theme" class="small"></p></div>
+   </div>
+  </div>
+  <details class="machine-table"><summary>Compare all nine natal and transit planets</summary><div class="table-scroll"><table><thead><tr><th>Planet</th><th>Natal position</th><th>Gochar position</th></tr></thead><tbody id="machine-positions"></tbody></table></div></details>
+  <details class="profile-method"><summary>How the time machine works</summary><p>All angles use the existing approximate Lahiri sidereal chart, mean nodes and whole-sign natal houses. The outer ring shows geocentric transit longitude at the selected instant, not true physical distance. Dasha arcs show elapsed portions of the active Vimshottari periods. The calculation uses a 365.2425-day year. Local times use the entered birth UTC offset throughout.</p><p>Monthly themes use the existing Tajika annual and solar-month return agreement, weighted by overlap with the selected calendar month. Return charts use the birthplace for consistency. The Dasha and Gochar context shows the active periods and actual chart placements separately; it does not create a new predictive score. The interpretations are not verified predictions.</p><p><a href="./about.html#calculation-checks">Calculation reference checks</a></p></details>
+ </div>
+</section>
 <section id="family-check" class="family-check" aria-labelledby="family-title" hidden>
 <h2 id="family-title">Family count check</h2>
-<p>Enter your actual counts to compare them with the chart. Include the person whose chart you’re reviewing in the brother or sister count. Leave unknown counts blank.</p>
+<p>Count only the brothers and sisters of the person whose chart this is. Leave unknown counts blank.</p>
 <form class="family-counts">
- <fieldset data-family-group="siblings">
+ <fieldset>
   <legend>Brothers and sisters</legend>
-  <label class="family-subject">Include this person as
-   <select id="family-subject">
-    <option value="">Choose brother or sister</option>
-    <option value="brother">A brother</option>
-    <option value="sister">A sister</option>
-   </select>
-  </label>
   <table>
-   <thead><tr><th scope="col">Relation</th><th scope="col">Estimate</th><th scope="col">Actual</th></tr></thead>
+   <thead><tr><th scope="col">Relation</th><th scope="col">Raw</th><th scope="col">Adjusted</th><th scope="col">Actual</th></tr></thead>
    <tbody>
-    <tr><th scope="row">Brothers</th><td data-family-estimate="brothers"></td><td><input name="brothers" type="number" min="0" max="99" step="1" inputmode="numeric" aria-label="Actual brothers"></td></tr>
-    <tr><th scope="row">Sisters</th><td data-family-estimate="sisters"></td><td><input name="sisters" type="number" min="0" max="99" step="1" inputmode="numeric" aria-label="Actual sisters"></td></tr>
+    <tr><th scope="row">Brothers</th><td data-family-estimate="brothers"></td><td data-family-estimate="adjusted-brothers"></td><td><input name="brothers" type="number" min="0" max="99" step="1" inputmode="numeric" aria-label="Actual brothers"></td></tr>
+    <tr><th scope="row">Sisters</th><td data-family-estimate="sisters"></td><td data-family-estimate="adjusted-sisters"></td><td><input name="sisters" type="number" min="0" max="99" step="1" inputmode="numeric" aria-label="Actual sisters"></td></tr>
+    <tr><th scope="row">Total</th><td data-family-estimate="total"></td><td data-family-estimate="adjusted-total"></td><td data-family-actual-total>—</td></tr>
    </tbody>
   </table>
-  <p class="family-feedback" role="status"></p>
- </fieldset>
- <fieldset data-family-group="paternal">
-  <legend>Father’s side</legend>
-  <table>
-   <thead><tr><th scope="col">Relation</th><th scope="col">Estimate</th><th scope="col">Actual</th></tr></thead>
-   <tbody>
-    <tr><th scope="row">Father’s brothers</th><td data-family-estimate="paternalUncles"></td><td><input name="paternalUncles" type="number" min="0" max="99" step="1" inputmode="numeric" aria-label="Father’s brothers"></td></tr>
-    <tr><th scope="row">Father’s sisters</th><td data-family-estimate="paternalAunts"></td><td><input name="paternalAunts" type="number" min="0" max="99" step="1" inputmode="numeric" aria-label="Father’s sisters"></td></tr>
-   </tbody>
-  </table>
-  <p class="family-feedback" role="status"></p>
+  <p class="family-feedback" data-family-feedback="siblings" role="status"></p>
+  <p class="family-feedback" data-family-feedback="adjustedSiblings" role="status"></p>
  </fieldset>
 </form>
 <section class="family-time-search" aria-labelledby="family-time-title">
  <h3 id="family-time-title">Compare nearby birth times</h3>
  <p id="family-time-anchor"></p>
- <p>Enter sibling counts to look for closer matches on the birth date.</p>
+ <p>Birth-time suggestions compare your sibling counts with the raw estimate.</p>
  <div class="family-time-options">
-  <label><input type="checkbox" id="family-use-paternal"> Use father’s side as a clue</label>
   <label><input type="checkbox" id="family-adjacent-days"> Include the day before and after</label>
  </div>
  <button type="button" class="primary" id="family-time-search">Find better-fitting times <span aria-hidden="true">↗</span></button>
@@ -215,39 +306,135 @@
 </dialog>
 <details><summary>Family breakdown and alternate splits</summary>
 <dl class="family-breakdown">
-<dt>Siblings</dt><dd id="family-sibling-splits"></dd>
-<dt>Father’s side</dt><dd id="family-paternal-splits"></dd>
+<dt>Raw sibling estimate</dt><dd id="family-sibling-splits"></dd>
+<dt>Dignity-adjusted sibling estimate</dt><dd id="family-adjusted-splits"></dd>
 </dl>
 </details>
-<details><summary>How the chart counts were calculated</summary><p id="family-evidence"></p>
-<p>Family totals and the child estimate use <a href="https://www.wisdomlib.org/hinduism/book/phaladeepika-by-mantreswara-text-and-translation/d/doc1621596.html">Phaladipika 24.9–10</a>. The sibling split and the estimate for your father’s siblings use the rules documented by C. S. Patel in <a href="https://storage.yandexcloud.net/j108/library/lww9wzia/C.S._Patel_-_Ashtakavarga.pdf">Ashtakavarga, chapters VI–VIII</a>. Counts entered here stay in this tab.</p>
+<details><summary>How the chart counts were calculated</summary>
+<p id="family-evidence"></p><p>Excluded from the sibling count</p><ul id="family-adjusted-evidence"></ul><p id="family-child-evidence"></p>
+<p>The main split counts Sun, Mars and Jupiter points on the male side. Alternate splits can reassign points from Mercury, Saturn and Lagna.</p>
+<p>The raw sibling count and the child estimate use <a href="https://www.wisdomlib.org/hinduism/book/phaladeepika-by-mantreswara-text-and-translation/d/doc1621596.html">Phaladipika 24.9–10</a>. C. S. Patel’s <a href="https://storage.yandexcloud.net/j108/library/lww9wzia/C.S._Patel_-_Ashtakavarga.pdf#page=136">Ashtakavarga, chapter VIII, verses 6–7</a> describes the split and the variant that omits points from planets in enemy signs or debilitation. Counts entered here stay in this tab.</p>
 </details>
 </section>
-<section id="insight-dashboard" class="insight-dashboard" hidden><div class="reading-heading"><div><p class="eyebrow">03 / AT A GLANCE</p><h2>Life signals.</h2></div></div><div id="dashboard-pills" class="dashboard-pills"></div><div class="dashboard-graphs"><article><h3>Income opportunity signal</h3><div id="income-chart" class="signal-chart"></div></article><article><h3>Health-theme signal</h3><div id="health-chart" class="signal-chart"></div></article></div><p class="reading-note">Each point compares the chart’s themes for one solar-return year.</p></section><section id="life-section" class="life-section"><div class="reading-heading"><div><p class="eyebrow">03 / YOUR TIMELINE</p><h2 id="life-count-title">Your past and next ten years.</h2></div><button id="life-export" type="button" class="text-button" disabled>Download your review ↓</button></div><p id="life-note" class="reading-note">Explore travel, milestones, vehicle and happiness gains, and caution windows.</p><div class="unified-headlines"><div class="reading-heading"><div><p class="eyebrow">04 / YOUR NEXT TEN YEARS</p><h2>Big turning points.</h2></div><p id="forecast-range"></p></div><p class="reading-note" id="reading-note">Highest-ranked turning-point candidates.</p><div id="headlines" class="headline-list" aria-live="polite"></div></div><div id="life-progress" role="status" aria-live="polite">Calculating past years…</div><div id="life-content" hidden><p id="life-shortfall" class="small"></p><div class="life-chart-panel"><div class="life-chart-heading"><h3>Past and future calendar</h3><span id="calendar-range">Past → Next ten years</span></div><p class="muted">Tap an event to read its details. Travel signals marked strong have support from both the annual and solar-month charts.</p><div class="calendar-filters" role="group" aria-label="Calendar filters">
- <label for="calendar-signal-category">Signal type</label>
- <select id="calendar-signal-category">
-  <option value="">All events</option>
-  <option value="job">Job</option>
-  <option value="marriage">Marriage</option>
- </select>
- <label for="calendar-signal-level">Signal strength</label>
- <select id="calendar-signal-level">
-  <option value="">All strengths</option>
-  <option value="Super Strong">Super Strong</option>
-  <option value="Strong">Strong</option>
-  <option value="Mid">Mid</option>
- </select>
+<section id="astrocartography" class="map-section" aria-labelledby="map-title">
+ <div class="reading-heading"><div><h2 id="map-title">Astrocartography</h2><p class="reading-note">Explore places to live and compare how your birth chart emphasizes career, relationships, home or personal growth.</p></div></div>
+ <div class="map-controls">
+  <label>What matters most?<select id="map-purpose"></select></label>
+  <label>Planet<select id="map-planet"></select></label>
+  <label>Compare a place<select id="map-place"><option value="birth">Birthplace</option></select></label>
+ </div>
+ <div class="map-layout">
+  <figure>
+   <canvas width="900" height="450" aria-label="World map of planetary angular lines. Use the city or coordinate controls to compare a place."></canvas>
+   <figcaption>
+    <div id="map-legend" aria-label="Planet colors"></div>
+    <p class="small">Shading fades within 250 km of a line. Tap the map to check a point.</p>
+    <p id="map-status" class="small" role="status"></p>
+   </figcaption>
+  </figure>
+  <div class="map-reading">
+   <h3 id="map-location-title">Birthplace</h3>
+   <p id="map-location-coords" class="small mono"></p>
+   <p id="map-location-note" class="small"></p>
+   <ul id="map-results" aria-live="polite"></ul>
+  </div>
+ </div>
+ <div class="map-bottom">
+  <div><h3>Closest cities in the shaded areas</h3><div id="map-suggestions"></div></div>
+  <details><summary>Use coordinates</summary>
+   <form id="map-coordinates">
+    <label>Latitude<input id="map-lat" type="number" step="any" min="-90" max="90" required></label>
+    <label>Longitude<input id="map-lon" type="number" step="any" min="-180" max="180" required></label>
+    <button type="submit" class="text-button">Check location</button>
+   </form>
+  </details>
+ </div>
+ <details class="map-method"><summary>How to read the map</summary>
+  <dl><dt>MC · Midheaven</dt><dd>Career and public life</dd><dt>IC · Imum Coeli</dt><dd>Home and private life</dd><dt>AC · Ascendant</dt><dd>Identity and new beginnings</dd><dt>DC · Descendant</dt><dd>Partnerships and close relationships</dd></dl>
+  <p class="small">Lines show where each planet was culminating, at its lower culmination, rising or setting at the time of birth. The city list ranks proximity to lines for your selected theme. Interpretations are astrological themes, rather than predictions of relocation outcomes.</p>
+ </details>
+ <p class="small map-credit">Map data by <a href="https://www.naturalearthdata.com/">Natural Earth</a></p>
+</section>
+<section id="insight-dashboard" class="insight-dashboard" hidden><div class="reading-heading"><div><p class="eyebrow">03 / AT A GLANCE</p><h2>Life signals.</h2></div></div><div id="dashboard-pills" class="dashboard-pills"></div><div class="dashboard-graphs"><article><h3>Income opportunity signal</h3><div id="income-chart" class="signal-chart"></div></article><article><h3>Health-theme signal</h3><div id="health-chart" class="signal-chart"></div></article></div><p class="reading-note">Each point compares the chart’s themes for one solar-return year.</p></section><section id="life-section" class="life-section"><div class="reading-heading"><div><p class="eyebrow">03 / YOUR TIMELINE</p><h2 id="life-count-title">Your past and next ten years.</h2></div><button id="life-export" type="button" class="text-button" disabled>Download your review ↓</button></div><p id="life-note" class="reading-note">Explore travel, milestones, vehicle and happiness gains, and caution windows.</p><div class="unified-headlines"><div class="reading-heading"><div><p class="eyebrow">04 / YOUR NEXT TEN YEARS</p><h2>Big turning points.</h2></div><p id="forecast-range"></p></div><p class="reading-note" id="reading-note">Highest-ranked turning-point candidates.</p><div id="headlines" class="headline-list" aria-live="polite"></div></div><div id="life-progress" role="status" aria-live="polite">Calculating past years…</div><div id="life-content" hidden><p id="life-shortfall" class="small"></p><div class="life-chart-panel"><div class="life-chart-heading"><h3>Past and future calendar</h3><span id="calendar-range">Past → Next ten years</span></div><p class="muted calendar-desktop-guide">Tap an event for its evidence.</p><p class="muted calendar-mobile-guide">Swipe for more months. Press and hold an icon to preview it. Tap for the full reading.</p><p class="small">Long-distance travel can be within the country or abroad. Foreign travel signals require extra evidence for being away from home.</p><div class="calendar-filters" role="group" aria-label="Calendar filters">
+ <details id="calendar-event-filters" class="calendar-event-filters">
+  <summary><span>Event filters</span><span id="calendar-filter-count"></span></summary>
+  <div class="calendar-filter-menu">
+   <div class="calendar-filter-group" role="group" aria-label="Life events">
+    <p>Life events</p>
+    <button type="button" data-calendar-filter="job">Job</button>
+    <button type="button" data-calendar-filter="marriage">Marriage</button>
+    <button type="button" data-calendar-filter="other">Other events</button>
+    <button type="button" data-calendar-filter="other-low">Other milestones · Mid / Weak</button>
+    <label for="calendar-signal-level">Job and marriage strength</label>
+    <select id="calendar-signal-level">
+     <option value="high" selected>Strong and above</option>
+     <option value="">All strengths</option>
+     <option value="Super Strong">Super Strong</option>
+     <option value="Strong">Strong</option>
+     <option value="Mid">Mid</option>
+    </select>
+    <label for="calendar-flag">Event tone</label>
+    <select id="calendar-flag">
+     <option value="">All tones</option>
+     <option value="green">Green · Opportunity</option>
+     <option value="amber">Amber · Practical caution</option>
+     <option value="red">Red · Major setback candidate</option>
+     <option value="neutral">Neutral · Travel or move</option>
+    </select>
+   </div>
+   <div class="calendar-filter-group" role="group" aria-label="Travel signals">
+    <p>Travel signals</p>
+    <button type="button" data-calendar-filter="foreign-travel-high">Foreign travel · Super Strong / Strong</button>
+    <button type="button" data-calendar-filter="foreign-travel-low">Foreign travel · Mid / Weak</button>
+    <button type="button" data-calendar-filter="long-distance-travel-high">Long-distance travel · Super Strong / Strong</button>
+    <button type="button" data-calendar-filter="long-distance-travel-low">Long-distance travel · Mid / Weak</button>
+    <button type="button" data-calendar-filter="domestic-travel-high">Domestic travel · Super Strong / Strong</button>
+    <button type="button" data-calendar-filter="domestic-travel-low">Domestic travel · Mid / Weak</button>
+   </div>
+   <div class="calendar-filter-group" role="group" aria-label="Milestone signals">
+    <p>Milestone signals</p>
+    <button type="button" data-calendar-filter="relocation-high">Relocation · Super Strong / Strong</button>
+    <button type="button" data-calendar-filter="relocation-low">Relocation · Mid / Weak</button>
+    <button type="button" data-calendar-filter="promotion-high">Promotion · Super Strong / Strong</button>
+    <button type="button" data-calendar-filter="promotion-low">Promotion · Mid / Weak</button>
+    <button type="button" data-calendar-filter="major-contract-high">Major contract · Super Strong / Strong</button>
+    <button type="button" data-calendar-filter="major-contract-low">Major contract · Mid / Weak</button>
+   </div>
+   <div class="calendar-filter-group" role="group" aria-label="Astrology periods">
+    <p>Astrology periods</p>
+    <button type="button" data-calendar-filter="saturn">Saturn transits</button>
+    <button type="button" data-calendar-filter="mahadasha">Mahadasha</button>
+    <button type="button" data-calendar-filter="antardasha">Antardasha</button>
+   </div>
+  </div>
+ </details>
  <p id="calendar-signal-status" role="status"></p>
 </div>
-<fieldset class="calendar-period-options">
- <legend>Show astrology periods</legend>
- <label><input type="checkbox" data-period-lane="saturn"> Shani transits</label>
- <label><input type="checkbox" data-period-lane="mahadasha"> Mahadasha</label>
- <label><input type="checkbox" data-period-lane="antardasha"> Antardasha</label>
-</fieldset>
 <div id="life-timeline" class="life-timeline" role="region" aria-label="Calendar timeline" tabindex="0"></div><div id="life-event-key" class="life-event-key" aria-label="Timeline event key"></div></div><div id="timeline-detail" class="timeline-detail" aria-live="polite"><p id="timeline-prompt" class="timeline-prompt">Select an item on the calendar to read it.</p><div id="life-cards" class="life-cards"></div><div id="future-detail" hidden></div></div><details class="review-summary-disclosure"><summary>Past review progress</summary><div id="life-summary" class="life-summary" aria-live="polite"></div><p id="life-review-progress" class="small"></p><p class="life-guidance">Mark “Matches” only when the major event, its consequences and the date window all fit. Ordinary age-related milestones do not count. Past charts currently assume the birthplace was also the residence.</p></details><p class="small">Your answers stay in this tab and are cleared when you refresh or change the birth details. Download your review to keep it. Answers do not change the predictions.</p><div class="reflection"><button id="audit-download" class="text-button">Download calculation data ↓</button></div></div></section>
 
+
 </main><footer><a class="brand" href="#">✳ <span>V Dimensions</span></a><a class="experiment-link" href="./about.html">About this experiment</a></footer>
+<aside id="dial-dock" class="dial-dock" aria-label="Pinned birth time dial" hidden>
+ <div class="dial-dock-heading">
+  <div class="dial-dock-current"><label for="dock-time-slider">Birth time</label><strong id="dock-time-value" class="mono">12:00</strong><span id="dock-chart-summary"></span></div>
+  <button type="button" id="unpin-birth-dial" class="dock-close" aria-label="Unpin dial" title="Unpin dial">×</button>
+ </div>
+ <div class="birth-time-stepper">
+  <button type="button" id="dock-time-minus" aria-label="Subtract one minute">−</button>
+  <input type="range" id="dock-time-slider" min="0" max="1439" step="1" value="720" disabled>
+  <button type="button" id="dock-time-plus" aria-label="Add one minute">+</button>
+ </div>
+ <div class="dial-dock-jump">
+  <select id="dock-favorite" aria-label="Favorite output widget"></select>
+  <button type="button" id="dock-jump">Show widget</button>
+ </div>
+ <p id="dock-status" class="error" role="status"></p>
+</aside>
+<div id="calendar-quick-preview" role="tooltip" hidden>
+ <strong></strong>
+ <p class="calendar-preview-meta"></p>
+ <p class="calendar-preview-detail"></p>
+</div>
 <dialog id="mobile-detail" class="mobile-detail" aria-labelledby="drawer-title"><div class="drawer-bar"><span class="drawer-grip" aria-hidden="true"></span><strong id="drawer-title">Reading</strong><button id="drawer-close" type="button" aria-label="Close reading">×</button></div><div id="drawer-content"></div></dialog>
 <script type="module" src="./i18n.js"></script>
 <script type="module" src="./app.js"></script></body></html>

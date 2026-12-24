@@ -1,4 +1,4 @@
-import {readProfiles,captureProfile,saveProfile,deleteProfile,readPresetProfiles} from './profiles.js';
+import {readProfiles,captureProfile,saveProfile,deleteProfile} from './profiles.js';
 // Coordinates are city centres, not hospital-level positions.
 export const places = [
  ['Delhi','New Delhi','Delhi',28.6139,77.209],
@@ -63,15 +63,15 @@ export function setupLocations(form, onProfileSelected) {
   deleteButton.disabled=!selector.value.startsWith('saved:');
  }
  selector.addEventListener('change',applySelectedProfile);
- editButton.addEventListener('click',()=>{
+ function editBirthDetails(){
   selector.value='';
   applySelectedProfile();
+ }
+ editButton.addEventListener('click',()=>{
+  editBirthDetails();
   form.elements.name.focus();
  });
  refresh();
- if(import.meta.env.MODE==='owner-private'){
-  readPresetProfiles().then(profiles=>{presets=profiles;refresh();});
- }
  $('#save-my-details').addEventListener('click',()=>{
   if(!form.reportValidity())return;
   const name=profileName.value.trim()||form.elements.name.value.trim()||selector.selectedOptions[0]?.textContent;
@@ -93,6 +93,7 @@ export function setupLocations(form, onProfileSelected) {
   lockDetails(false);
   updateProfileButtons();
   if(!selector.value){
+   $('#form-unknown-time').checked=false;
    status.textContent='You can edit the birth details below.';
    return;
   }
@@ -103,6 +104,8 @@ export function setupLocations(form, onProfileSelected) {
   const place=places.find(p=>p[0]===profile.city);
   state.value=place?.[2]||'';render(place?.[0]||'custom');
   for(const key of ['name','gender','date','time','returnLat','returnLon'])form.elements[key].value=profile[key]??'';
+  $('#form-unknown-time').checked=profile.unknownTime===true;
+  form.elements.time.required=profile.unknownTime!==true;
   form.elements.lat.value=profile.lat??place?.[3]??'';
   form.elements.lon.value=profile.lon??place?.[4]??'';
   form.elements.offset.value=profile.offset??(place?5.5:'');
@@ -137,4 +140,5 @@ export function setupLocations(form, onProfileSelected) {
    status.textContent=`Current position selected (approximately ${Math.round(accuracy)} m accuracy). Use it only if this is your birthplace. Check the UTC offset at birth; GPS does not provide historical time zones.`;
   },error=>{if(request!==locationRequest)return;locationButton.disabled=false;status.textContent=error.code===1?'Location permission was denied. Select a city or enter coordinates instead.':'Could not get your location. Select a city or enter coordinates instead.';},{enableHighAccuracy:true,timeout:15000,maximumAge:0});
  });
+ return editBirthDetails;
 }

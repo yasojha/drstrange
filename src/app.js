@@ -4,12 +4,46 @@ import {setupLocations} from './locations.js';
 import {captureProfile} from './profiles.js';
 import {calculate,SIGNS} from './engine.js';
 import {northIndianChart} from './kundali-chart.ts';
-import {startLifeHistory} from './history-view.js';
+import {startLifeHistory,clearLifeHistory} from './history-view.js';
 import {resetFamilyCounts,renderFamilyCheck} from './family-view.js';
 import {setupBirthTimeDial} from './birth-time-dial.js';
+import {setupWidgets} from './widgets.js';
+import {setupEventCalibration} from './event-calibration-view.js';
 import {renderChartProfile} from './chart-profile-view.js';
+import {renderBlindReplay,setReplayUnknown} from './blind-replay-view.js';
+import {renderTimeMachine,setMachineUnknown} from './time-machine-view.js';
+import {renderAstrocartography} from './astrocartography-view.js';
 const $=s=>document.querySelector(s),form=$('#birth-form');
 let chart,example=true,selected=1;
+const widgets=setupWidgets();
+const initialUnknown=$('#form-unknown-time'),dialUnknown=$('#birth-unknown-time');
+let unknownTime=false;
+function setUnknown(value){
+ const changed=unknownTime!==value;
+ unknownTime=value;
+ initialUnknown.checked=dialUnknown.checked=value;
+ $('#form-unknown-hint').hidden=$('#birth-unknown-hint').hidden=!value;
+ const dial=$('#birth-time-dial'),calibration=$('#event-calibration');
+ if(changed){
+  if(value){
+   dial.before(calibration);
+   widgets.set('birth-time-dial',true);
+   widgets.set('event-calibration',false);
+   if($('#pin-birth-dial').getAttribute('aria-pressed')==='true')$('#unpin-birth-dial').click();
+  }else calibration.before(dial);
+ }
+ form.elements.time.required=!value;
+ form.elements.time.readOnly=value;
+ // A time value may remain for chart previews, but calibration never uses it.
+ $('#chart-subtitle').classList.toggle('unknown-chart',value);
+ setMachineUnknown(value);
+ setReplayUnknown(value);
+}
+initialUnknown.addEventListener('change',()=>setUnknown(initialUnknown.checked));
+dialUnknown.addEventListener('change',()=>setUnknown(dialUnknown.checked));
+form.addEventListener('change',event=>{if(event.target===form.elements.time&&form.elements.time.value)setUnknown(false);});
+
+const birthFields=['name','gender','date','time','lat','lon','offset','city'];
 const now=new Date();$('#forecast-start').value=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
 const topics=['Self & identity','Values & resources','Courage & communication','Home & belonging','Creativity & learning','Work & routines','Partnerships','Change & depth','Beliefs & exploration','Work & contribution','Community & aspirations','Rest & inner life'];
 function drawChart(){
@@ -22,23 +56,47 @@ function drawChart(){
  document.querySelectorAll('[data-house]').forEach(el=>{const select=()=>{selected=Number(el.dataset.house);drawChart();showHouse();$('#chart').querySelector(`[data-house="${selected}"]`).focus({preventScroll:true});};el.addEventListener('click',select);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select();}});});
 }
 function showHouse(){const p=chart.planets.filter(p=>p.house===selected);$('#house-detail').textContent=`House ${selected} · ${topics[selected-1]} · ${SIGNS[(chart.ascSign+selected-1)%12]}. ${p.length?p.map(p=>p.name).join(', '):'No planets here. An empty house does not mean this area of life is absent.'}`;}
-function update(isExample,birthTimeOverride){
- const input={...captureProfile(form),...Object.fromEntries(new FormData(form)),...birthTimeOverride};const next=calculate(input,window.Astronomy);const location=input.returnLocation==='custom'?{lat:input.returnLat,lon:input.returnLon}:{lat:input.lat,lon:input.lon};if(input.returnLocation==='custom'&&(!input.returnLat.trim()||!input.returnLon.trim()))throw Error('Enter your current coordinates.');const forecastStart=new Date(input.forecastStart+'T00:00:00Z');if(!Number.isFinite(+forecastStart)||forecastStart<next.date||forecastStart.getUTCFullYear()>2089)throw Error('Choose a forecast start after birth and before 2090.');chart=next;example=isExample;selected=1;
- if(birthTimeOverride){
-  if($('#birth-details').disabled)$('#edit-birth-details').click();
+function update(isExample,{date,time,preview=false}={}){
+ const input={...captureProfile(form),...Object.fromEntries(new FormData(form))};
+ if(date!==undefined)input.date=date;
+ if(time!==undefined)input.time=time;
+ if(unknownTime&&!input.time)input.time='12:00';
+ const next=calculate(input,window.Astronomy);
+ const custom=input.returnLocation==='custom';
+ const location=custom?{lat:input.returnLat,lon:input.returnLon}:{lat:input.lat,lon:input.lon};
+ const forecastStart=new Date(input.forecastStart+'T00:00:00Z');
+ const forecastError=custom&&['returnLat','returnLon'].some(key=>!input[key].trim()||!form.elements[key].validity.valid)
+  ?'Enter valid current coordinates.'
+  :!Number.isFinite(+forecastStart)||input.forecastStart<input.date||forecastStart.getUTCFullYear()>2089
+   ?'Choose a forecast start after birth and before 2090.':'';
+ if(forecastError&&!preview)throw Error(forecastError);
+ chart=next;
+ example=isExample;
+ if(!preview)selected=1;
+ if(time!==undefined){
+  const changed=form.elements.date.value!==input.date||form.elements.time.value!==input.time;
   form.elements.date.value=input.date;
   form.elements.time.value=input.time;
-  form.dispatchEvent(new Event('birthdetailschange'));
+  if(changed&&$('#birth-details').disabled)editBirthDetails();
  }
+ if(!preview)resetBirthTimeDial();
+ refreshEventCalibration();
  $('#chart-title').textContent=isExample?'A moment, mapped.':input.name.trim()?`${input.name.trim()}’s kundali`:'Your moment, mapped.';
- const date=new Date(input.date+'T12:00:00Z').toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
- $('#chart-subtitle').textContent=`${isExample?'Example chart · ':''}${date}, ${input.time} · ${input.city==='custom'?`${input.lat}°, ${input.lon}°`:sourceText($('#city').selectedOptions[0])}`;
+ const birthDate=new Date(input.date+'T12:00:00Z').toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
+ $('#chart-subtitle').textContent=`${isExample?'Example chart · ':''}${birthDate}, ${input.time} · ${input.city==='custom'?`${input.lat}°, ${input.lon}°`:sourceText($('#city').selectedOptions[0])}`;
  const moon=chart.planets.find(p=>p.name==='Moon');$('#chart-stats').innerHTML=[['RISING SIGN',SIGNS[chart.ascSign]],['MOON SIGN',SIGNS[moon.sign]],['BIRTH STAR',chart.nakshatra]].map(([k,v])=>`<div class="stat"><span>${k}</span><strong>${v}</strong></div>`).join('');
- $('#planet-table').innerHTML=chart.planets.map(p=>`<tr><td>${p.name}</td><td>${SIGNS[p.sign]}</td><td>${p.degree.toFixed(2)}°</td><td>${p.house}</td></tr>`).join('');drawChart();showHouse();renderChartProfile(chart);renderFamilyCheck(chart,input,applyFamilyTime,Boolean(birthTimeOverride));startLifeHistory(input,isExample,location);
+ $('#planet-table').innerHTML=chart.planets.map(p=>`<tr><td>${p.name}</td><td>${SIGNS[p.sign]}</td><td>${p.degree.toFixed(2)}°</td><td>${p.house}</td></tr>`).join('');
+ drawChart();showHouse();renderChartProfile(chart);
+ renderAstrocartography(chart,input);
+ renderTimeMachine(chart,input,window.Astronomy);
+ renderBlindReplay(input);
+ const entered=captureProfile(form);
+ renderFamilyCheck(chart,input,candidate=>applyFamilyTime(candidate,entered),time!==undefined&&!preview);
+ if(forecastError)clearLifeHistory(forecastError);
+ else startLifeHistory(input,isExample,location,preview?220:0);
 }
 function applyFamilyTime(candidate,baseline){
  const current=captureProfile(form);
- const birthFields=['name','gender','date','time','lat','lon','offset','city'];
  if(birthFields.some(field=>current[field]!==baseline[field])){
   throw Error('The birth details changed. Recalculate the chart before using a suggestion.');
  }
@@ -51,7 +109,8 @@ function calculateFromForm(scrollToChart=false){
  try{
   update(false);
   $('#form-error').textContent='';
-  if(scrollToChart&&innerWidth<760)$('#appearance').scrollIntoView({behavior:'smooth',block:'start'});
+  if(scrollToChart&&unknownTime){widgets.set('event-calibration',false);$('#event-calibration').scrollIntoView({behavior:'smooth',block:'start'});}
+  else if(scrollToChart&&innerWidth<760)$('#appearance').scrollIntoView({behavior:'smooth',block:'start'});
  }catch(error){
   $('#form-error').textContent=error.message;
  }
@@ -60,12 +119,30 @@ form.addEventListener('submit',event=>{
  event.preventDefault();
  calculateFromForm(true);
 });
-setupLocations(form,()=>{
+const editBirthDetails=setupLocations(form,()=>{
+ setUnknown(initialUnknown.checked);
  if(form.reportValidity()){
   resetFamilyCounts();
   calculateFromForm();
  }
 });
-setupBirthTimeDial(form,window.Astronomy);
+const exampleBirth=captureProfile(form);
+function useDialTime(time){
+ try{
+  const entered=captureProfile(form);
+  const isExample=example&&birthFields.every(field=>field==='time'||entered[field]===exampleBirth[field]);
+  update(isExample,{time,preview:true});
+  $('#form-error').textContent='';
+ }catch(error){return error.message;}
+}
+const resetBirthTimeDial=setupBirthTimeDial(form,window.Astronomy,useDialTime);
+const refreshEventCalibration=setupEventCalibration(form,time=>{
+ const message=useDialTime(time);
+ if(!message)resetBirthTimeDial();
+ return message;
+},setUnknown);
+form.addEventListener('change',event=>{
+ if(event.target.id==='profile-select')setUnknown(initialUnknown.checked);
+});
 $('#download').addEventListener('click',()=>{const svg=$('#chart svg').cloneNode(true);svg.querySelectorAll('[tabindex]').forEach(n=>n.removeAttribute('tabindex'));const style=document.createElementNS('http://www.w3.org/2000/svg','style');style.textContent='.cell{fill:#faf8ef;stroke:#aaa88c;stroke-width:1.2}.sign-label{font:11px sans-serif;fill:#7f846f}.planet-label{font:600 12px sans-serif;fill:#3b503d}.asc-label{font:9px sans-serif;fill:#ae633f}';svg.prepend(style);const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml'}));const a=document.createElement('a');a.href=url;a.download='vedik-kundali.svg';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
 try{update(true);}catch(e){$('#form-error').textContent='The chart engine could not load. Please refresh the page.';console.error(e);}

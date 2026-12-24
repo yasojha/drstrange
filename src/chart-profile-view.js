@@ -42,6 +42,7 @@ function drawAppearance() {
  const {label,cue,detail,source} = reading.appearance[appearanceFeature];
  figure.dataset.feature = appearanceFeature;
  markMap.hidden = appearanceFeature !== 'marks';
+ $('#appearance-hair-evidence').hidden=appearanceFeature!=='hair'||reading.hairEvidence.length===0;
  const showTeeth = appearanceFeature === 'teeth';
  $('#appearance-dental').hidden = !showTeeth;
  dentalFigure.hidden = !showTeeth;
@@ -54,31 +55,42 @@ function drawAppearance() {
  updatePressed(appearancePanel, 'appearance', appearanceFeature);
 }
 
+function sourceItems(evidence){
+ return evidence.map(({text,source,url,placement,symbolic})=>{
+  const item=document.createElement('li');
+  const attribution=document.createElement('small');
+  const link=document.createElement('a');
+  link.href=url;
+  link.textContent=source;
+  attribution.append(link);
+  item.append(document.createTextNode(text),attribution);
+  if(placement){
+   const detail=document.createElement('small');
+   detail.textContent=placement;
+   item.append(detail);
+  }
+  if(symbolic){
+   const detail=document.createElement('small');
+   detail.textContent='Symbolic body map only; no tooth shape is inferred.';
+   item.append(detail);
+  }
+  return item;
+ });
+}
+
 function drawDental() {
- const {ruler,occupants,aspects,formations,motifs,illustration} = reading.dental;
- dentalFigure.dataset.alignment = illustration;
- $('#dental-figure-caption').textContent = {
-  uneven:'Uneven alignment', spaced:'Broad front teeth with spacing', prominent:'Prominent front teeth', reference:'Tooth outline'
- }[illustration];
+ const {ruler,occupants,aspects,motifs,alignment,size} = reading.dental;
+ dentalFigure.dataset.alignment = alignment;
+ dentalFigure.dataset.size = size;
+ $('#dental-figure-caption').textContent = alignment==='uneven'&&size==='larger'?'Illustration · Uneven alignment, larger teeth':
+  alignment==='uneven'?'Illustration · Uneven alignment':size==='larger'?'Illustration · Larger teeth':'Neutral tooth outline';
  $('#dental-ruler').textContent = ruler;
  $('#dental-occupants').textContent = occupants.join(', ') || 'None';
  $('#dental-aspects').textContent = aspects.join(', ') || 'None in this view';
- const formationItems = formations.map(text=>{
-  const item = document.createElement('li');
-  item.textContent = text;
-  return item;
- });
- $('#dental-formations-list').replaceChildren(...formationItems);
- $('#dental-formations').hidden = formationItems.length===0;
- const motifItems = motifs.map(({text,source})=>{
-  const item = document.createElement('li');
-  const attribution = document.createElement('small');
-  attribution.textContent = source;
-  item.append(document.createTextNode(text),attribution);
-  return item;
- });
- $('#dental-motifs-list').replaceChildren(...motifItems);
- $('#dental-motifs').hidden = motifItems.length===0;
+ $('#dental-motifs-list').replaceChildren(...sourceItems(motifs));
+ $('#dental-motifs').hidden = motifs.length===0;
+ $('#dental-no-shape').hidden=alignment!=='reference'||size!=='reference';
+ $('#hair-evidence-list').replaceChildren(...sourceItems(reading.hairEvidence));
 }
 
 function drawTendency() {
@@ -90,6 +102,26 @@ function drawTendency() {
  for (const [index,label] of axis.options.entries()) $('#mind-axis').children[index].textContent = label;
  $('#mind-influences').textContent = axis.influences.join(' / ');
  updatePressed(mindPanel, 'mind', mindFeature);
+}
+
+function drawPersonalityScores() {
+ const scores = $('#personality-scores');
+ const expanded = new Set([...scores.querySelectorAll('details[open]')].map(detail=>detail.dataset.score));
+ scores.innerHTML = reading.personalityScores.map(({id,label,low,high,value,factors,note})=>`
+  <details class="personality-scale" data-score="${id}" ${expanded.has(id)?'open':''}>
+   <summary>
+    <span class="personality-scale-heading"><strong id="score-${id}">${label}</strong><span>${value} / 100</span></span>
+    <span class="personality-slider" role="meter" aria-labelledby="score-${id}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${value}" style="--score:${value}%"></span>
+    <span class="personality-scale-ends"><span>${low}</span><span>${high}</span></span>
+   </summary>
+   ${note?`<p class="reading-note">${note}</p>`:''}
+   <ul class="personality-factors">
+    ${factors.map(({label,placements,points,reason})=>`<li>
+     <div><strong>${label}</strong><small>${placements.join(' / ')}</small>${reason?`<small>${reason}</small>`:''}</div>
+     <span>${points>0?'+':''}${points}</span>
+    </li>`).join('')}
+   </ul>
+  </details>`).join('');
 }
 
 appearancePanel.addEventListener('click', event=>{
@@ -135,6 +167,7 @@ export function renderChartProfile(chart) {
  }
  drawAppearance();
  drawTendency();
+ drawPersonalityScores();
  appearancePanel.hidden = false;
  mindPanel.hidden = false;
 }

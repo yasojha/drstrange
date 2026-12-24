@@ -7,7 +7,6 @@
     "dev": "vite",
     "typecheck": "tsc --noEmit",
     "build": "npm run typecheck && vite build",
-    "build:owner": "npm run build -- --mode owner-private",
     "preview": "vite preview",
     "test": "node --test tests/*.test.mjs"
   },

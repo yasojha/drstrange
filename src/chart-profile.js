@@ -60,6 +60,12 @@ const planetaryForms = {
 };
 
 const hairLabels = {curly:'Curly hair', fine:'Fine hair', sparse:'Sparse coverage', stiff:'Stiff strands'};
+const hairVerses = {Sun:8,Moon:9,Mars:10,Venus:13,Saturn:14};
+const phaladipika = verse=>'https://www.siva.sh/phaladeepika/'+verse.replace('.', '/');
+const jataka2315 = 'https://www.wisdomlib.org/hinduism/book/brihat-jataka-by-varahamihira-sanskrit-english/d/doc1501876.html';
+const jatakaTattva324 = 'https://www.ebharatisampat.in/pdfs/1735816195.pdf#page=105';
+const map105 = 'https://www.wisdomlib.org/hinduism/book/brihat-samhita/d/doc229369.html';
+
 
 // Phaladipika 2.32 associates each planet with a region and a side.
 const markRegions = {
@@ -79,12 +85,48 @@ const dentalSymbols = {
 
 // Full Parashari graha aspects, shown at whole-sign resolution.
 const extraFullAspects = {Mars:[4,8], Jupiter:[5,9], Saturn:[3,10]};
-const dentalAspect = (planet, to) => {
+const fullAspect = (planet, to) => {
  const distance = signDistance(planet.sign,to);
  return distance===7 || Boolean(extraFullAspects[planet.name]?.includes(distance));
 };
-const waterySign = sign => sign % 4 === 3;
 const signDistance = (from, to) => (to - from + 12) % 12 + 1;
+
+// Brihat Jataka 2.5 names Sun, Mars, Saturn, the waning Moon, and
+// Mercury joined with one of them. We use same-sign association and full
+// whole-sign aspects (2.13); nodes and partial aspects are not inferred.
+function classicalMalefics(planets){
+ const {Sun,Moon,Mars,Saturn,Mercury}=planets;
+ const group=[Sun,Mars,Saturn];
+ if(wrap(Moon.longitude-Sun.longitude)>180)group.push(Moon);
+ if(group.some(p=>p.sign===Mercury.sign))group.push(Mercury);
+ return group;
+}
+function lagnaMaleficAspects(chart,planets){
+ return classicalMalefics(planets).filter(p=>fullAspect(p,chart.ascSign)).map(p=>p.name);
+}
+
+function hairFactors(chart,lagna,ruler,planet){
+ const evidence=[];
+ if(lagna.hair) evidence.push({text:hairLabels[lagna.hair],source:'Gemini Lagna · Phaladipika 9.3',url:phaladipika('9.3')});
+ if(planet.hair) evidence.push({
+  text:hairLabels[planet.hair],source:ruler+' rules the rising Navamsha · Phaladipika 2.'+hairVerses[ruler]+' & 16.1',
+  url:phaladipika('2.'+hairVerses[ruler])
+ });
+ const planets=Object.fromEntries(chart.planets.map(p=>[p.name,p]));
+ const aspects=lagnaMaleficAspects(chart,planets);
+ // 23.15 also associates a malefic-owned rising sign, Taurus or
+ // Sagittarius with baldness if aspected by malefics. Show the textual
+ // condition separately, not a diagnosis or a forecast of hair loss.
+ if(([0,1,4,7,8,9,10].includes(chart.ascSign))&&aspects.length){
+  evidence.push({
+   text:'Reduced hair coverage is a separate traditional cue.',
+   source:SIGNS[chart.ascSign]+' rising receives a full aspect from '+aspects.join(', ')+'. · Brihat Jataka 23.15',
+   url:jataka2315
+  });
+ }
+ const hair=lagna.hair||planet.hair;
+ return {hair,evidence};
+}
 
 function dentalFactors(chart, navamshaRuler) {
  const planets = Object.fromEntries(chart.planets.map(planet=>[planet.name,planet]));
@@ -92,48 +134,40 @@ function dentalFactors(chart, navamshaRuler) {
  const seventhSign = (chart.ascSign + 6) % 12;
  const lord = planets[rulers[secondSign]];
  const seventhLord = planets[rulers[seventhSign]];
- const {Sun, Mars, Saturn, Rahu} = planets;
  const occupants = chart.planets.filter(planet=>planet.house===2).map(planet=>planet.name);
  const aspects = chart.planets.filter(planet=>planet.name!=='Rahu' && planet.name!=='Ketu' &&
-  dentalAspect(planet,secondSign)).map(planet=>planet.name);
-
- // These entries report the selected formations AstroShastra discusses, without health outcomes.
- const formations = [];
- if (Mars.house===1 && waterySign(chart.ascSign)) formations.push(`Mars in ${SIGNS[Mars.sign]} Lagna`);
- if (Sun.sign===Saturn.sign && waterySign(Sun.sign) && [1,6].includes(Sun.house)) {
-  formations.push(`Sun and Saturn share ${SIGNS[Sun.sign]} in house ${Sun.house}`);
- }
- const companions = [Saturn,Rahu].filter(planet=>planet.name!==lord.name && planet.sign===lord.sign);
- if (companions.length) formations.push(`${companions.map(planet=>planet.name).join(' and ')} in the same sign as the second-house ruler`);
+  fullAspect(planet,secondSign)).map(planet=>planet.name);
 
  const motifs = [];
- const lagnaAspects = [Sun,Mars,Saturn].filter(planet=>dentalAspect(planet,chart.ascSign)).map(planet=>planet.name);
+ const lagnaAspects = lagnaMaleficAspects(chart,planets);
  const uneven = [0,1,8].includes(chart.ascSign) && lagnaAspects.length>0;
  if (uneven) {
   motifs.push({
-   text:`Uneven teeth · ${SIGNS[chart.ascSign]} rising receives a full aspect from ${lagnaAspects.join(', ')}.`,
-   source:'AstroShastra · Brihat Jataka 23.15'
+   text:'Uneven tooth alignment is a traditional cue.',
+   source:SIGNS[chart.ascSign]+' rising receives a full aspect from '+lagnaAspects.join(', ')+'. · Brihat Jataka 23.15',
+   url:jataka2315
   });
  }
- const pisces = SIGNS[chart.ascSign]==='Pisces';
- if (pisces) {
-  motifs.push({text:'Broad front teeth with spacing · traditional description for Pisces rising.',source:'AstroShastra · Pisces rising'});
- }
- const rahuProminence = signDistance(seventhLord.sign,Rahu.sign)===2;
- const prominent = rahuProminence || navamshaRuler==='Saturn';
- if (rahuProminence) {
-  motifs.push({text:'AstroShastra associates prominent teeth with Rahu in the second sign from the seventh-house ruler.',source:'AstroShastra · Dental combinations, item 16'});
+ // Jataka Tattva 3.324 says large/thick teeth, not protruding front teeth.
+ const largerFromRahu = signDistance(seventhLord.sign,planets.Rahu.sign)===2;
+ if (largerFromRahu) {
+  motifs.push({text:'Larger teeth are a traditional cue when Rahu is second from the seventh-house ruler.',
+   source:'Jataka Tattva 3.324',url:jatakaTattva324,
+   placement:seventhLord.name+' · '+SIGNS[seventhLord.sign]+' → Rahu · '+SIGNS[planets.Rahu.sign]});
  }
  if (navamshaRuler==='Saturn') {
-  motifs.push({text:'The planetary description of Saturn includes larger teeth.',source:'Saturn rules the rising Navamsha · Phaladipika 2.14 & 16.1'});
+  motifs.push({text:'The planetary description of Saturn includes larger teeth.',
+   source:'Saturn rules the rising Navamsha · Phaladipika 2.14 & 16.1',url:phaladipika('2.14')});
  }
  const symbol = dentalSymbols[chart.nakshatra];
- if (symbol) motifs.push({text:symbol,source:`${chart.nakshatra} · Brihat Samhita 105`});
+ if (symbol) motifs.push({text:symbol,source:chart.nakshatra+' · Brihat Samhita 105',url:map105,symbolic:true});
 
  return {
   sign:SIGNS[secondSign],
-  ruler:`${lord.name} · ${SIGNS[lord.sign]} · House ${lord.house}`,
-  occupants, aspects, formations, motifs, illustration:uneven ? 'uneven' : pisces ? 'spaced' : prominent ? 'prominent' : 'reference'
+  ruler:lord.name+' · '+SIGNS[lord.sign]+' · House '+lord.house,
+  occupants, aspects, motifs,
+  alignment:uneven?'uneven':'reference',
+  size:largerFromRahu||navamshaRuler==='Saturn'?'larger':'reference'
  };
 }
 
@@ -145,6 +179,55 @@ const tendencyAxes = [
  {id:'decision', name:'Decision style', letters:['T','F'], labels:['Analysis-led','Values-led'], cues:['Check consistency, trade-offs and the strength of the reasons.','Consider personal values and how each choice affects people.'], factors:['Mercury','Venus','Mars'], reads: sign=>[0,2].includes(sign%4)},
  {id:'rhythm', name:'Working rhythm', letters:['J','P'], labels:['Structured','Flexible'], cues:['Set priorities and decide what comes next.','Keep options open and adjust as new information arrives.'], factors:['Saturn','Lagna','Mercury'], reads: sign=>sign%3!==2, modeBased:true}
 ];
+
+function personalityScores(chart) {
+ const {Mercury,Jupiter,Rahu,Venus,Saturn} = Object.fromEntries(chart.planets.map(planet=>[planet.name,planet]));
+ const houseSign = house => (chart.ascSign + house - 1) % 12;
+ const placement = planet => `${planet.name} in ${SIGNS[planet.sign]} · House ${planet.house}`;
+ const reaches = (planet, sign) => planet.sign===sign || fullAspect(planet,sign);
+ const factor = (label, planets, points, reason) => ({label,placements:planets.map(placement),points,reason});
+ const influence = (planet, house, weight) => factor(`Influence on house ${house}`,[planet],
+  reaches(planet,houseSign(house)) ? weight : 0);
+ const rulerFactor = (house, supportive, restrictive, weight, reason) => {
+  const lord = chart.planets.find(planet=>planet.name===rulers[houseSign(house)]);
+  const points = supportive.includes(lord.house) ? weight : restrictive.includes(lord.house) ? -weight : 0;
+  return factor(`Ruler of house ${house}`,[lord],points,reason);
+ };
+ const scale = (id,label,low,high,factors,note) => ({
+  id,label,low,high,factors,note,
+  value:Math.max(0,Math.min(100,50+factors.reduce((sum,item)=>sum+item.points,0)))
+ });
+ return [
+  scale('trust','Trust','Guarded with words','Consistently candid',[
+   rulerFactor(2,[2,9,10],[8,12],15),
+   influence(Jupiter,2,15),
+   factor('Mercury and Jupiter connection',[Mercury,Jupiter],reaches(Jupiter,Mercury.sign)||reaches(Mercury,Jupiter.sign) ? 20 : 0),
+   factor('Mercury and Rahu conjunction',[Mercury,Rahu],Mercury.sign===Rahu.sign ? -20 : 0)
+  ]),
+  scale('friends','Friend circle','Small circle','Wide, dependable circle',[
+   rulerFactor(11,[3,7,11],[6,8,12],20),
+   influence(Jupiter,11,15),
+   influence(Venus,11,15),
+   influence(Saturn,11,-15)
+  ]),
+  scale('hygiene','Hygiene habits','Low-maintenance','Meticulous grooming',[
+   rulerFactor(1,[1,6,10],[8,12],15),
+   rulerFactor(6,[1,6,10],[8,12],15),
+   influence(Venus,1,20),
+   influence(Saturn,6,15)
+  ]),
+  scale('commitment','Relationship commitment','Slow to commit','Steadfast commitment',[
+   rulerFactor(7,[1,4,7,10],[6,8,12],20,
+    'The app reads the seventh-house ruler in houses 1, 4, 7 or 10 as making partnership more central. Houses 6, 8 or 12 suggest more effort to sustain a commitment.'),
+   factor('Jupiter and partnership',[Jupiter],reaches(Jupiter,houseSign(7)) ? 15 : 0,
+    'Jupiter in or fully aspecting the seventh house adds weight to shared values and mutual support.'),
+   factor('Saturn and partnership',[Saturn],reaches(Saturn,houseSign(7)) ? 15 : 0,
+    'Saturn in or fully aspecting the seventh house adds weight to patience and long-term responsibility.'),
+   factor('Venus and Rahu conjunction',[Venus,Rahu],Venus.sign===Rahu.sign ? -15 : 0,
+    'Venus and Rahu sharing a sign adds weight to novelty and intensity, which lowers this commitment-style score.')
+  ],'The scale starts at 50 and applies the adjustments below. It reflects a symbolic reading of commitment style. Actual fidelity depends on choices and behavior.')
+ ];
+}
 
 export const personalityTypes = {
  ISTJ:['Steady Organizer','You start with facts, set a clear sequence and follow through. Your best work often comes from improving a dependable process one step at a time.'],
@@ -198,13 +281,13 @@ export function buildChartProfile(chart) {
  const dental = dentalFactors(chart, ruler);
  const shape = {...defaultShape,...planet.shape,...lagna.shape,...star.shape};
  const shapeLabels = describeShape(shape);
- const hair = lagna.hair || planet.hair;
+ const {hair,evidence:hairEvidence} = hairFactors(chart,lagna,ruler,planet);
  const appearance = {
   face:chartCue('Face', lagna.face || shapeLabels.face, lagna.face ? ascSource : ''),
-  hair:chartCue('Hair', hairLabels[hair] || 'No specific hair cue', lagna.hair ? ascSource : hair ? planetSource : ''),
+  hair:{...chartCue('Hair', hairLabels[hair] || 'No specific hair cue', ''),detail:hair?'The illustration follows the direct Lagna cue first, otherwise the rising Navamsha ruler. Other matching passages are listed below.':'The hair outline is a neutral illustration. No texture is inferred.'},
   eyes:chartCue('Eyes', star.eyes || lagna.eyes || planet.eyes, star.eyes ? starSource : lagna.eyes ? ascSource : planetSource),
   build:chartCue('Body structure', star.build || lagna.build || planet.build, star.build ? starSource : lagna.build ? ascSource : planetSource),
-  teeth:chartCue('Teeth', 'Second house · ' + dental.sign, 'AstroShastra · Traditional dental astrology'),
+  teeth:{...chartCue('Teeth', 'Second house · ' + dental.sign, ''),detail:'Placements are chart facts. The tooth outline illustrates only the listed traditional shape cues, if any.'},
   marks:{...chartCue('Moles & marks', markRegion.side + ' ' + markRegion.region, ruler + ' · Phaladipika 2.32'),
    detail:'The illustration marks a broad region. The region follows the ruler of the rising Navamsha.'}
  };
@@ -230,7 +313,7 @@ export function buildChartProfile(chart) {
  const [title, description] = personalityTypes[type];
  return {
   rising, nakshatra:chart.nakshatra, pada:chart.pada, appearance,
-  shape, shapeLabels, hair, markRegion, dental,
-  tendencies, type, title, description, starTheme:star.theme, starSource
+  shape, shapeLabels, hair, hairEvidence, markRegion, dental,
+  tendencies, personalityScores:personalityScores(chart), type, title, description, starTheme:star.theme, starSource
  };
 }

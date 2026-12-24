@@ -5,6 +5,7 @@ const DAY = 86400000;
 
 export const travelTypes = [
   { id: 'foreign-travel', label: 'Foreign travel' },
+  { id: 'long-distance-travel', label: 'Long-distance travel' },
   { id: 'domestic-travel', label: 'Domestic travel' }
 ];
 
@@ -38,27 +39,25 @@ export function travelSignals(annual, monthly) {
   const active = (rows, house) => rows.some(row => row.house === house && row.evidence.length);
   const a9 = active(annual, 9), a12 = active(annual, 12);
   const m9 = active(monthly, 9), m12 = active(monthly, 12);
-  const foreign = (a9 || m9) && (a12 || m12) && (m9 || m12);
-  const domestic = active(monthly, 3);
-  return travelTypes.flatMap(type => {
-    const isForeign = type.id === 'foreign-travel';
-    if (!(isForeign ? foreign : domestic)) return [];
-    const strong = isForeign ? (a9 && m12) || (a12 && m9) : active(annual, 3);
-    const relevant = row => isForeign ? row.house === 9 || row.house === 12 : row.house === 3;
-    const evidence = [
-      ...annual.filter(relevant).flatMap(row => row.evidence.map(item => `Annual: ${item}`)),
-      ...monthly.filter(relevant).flatMap(row => row.evidence.map(item => `Solar month: ${item}`))
-    ];
+  const international = a12 && m12 && (a9 || m9);
+  const nearby = active(monthly, 3);
+  const classifications = {
+    'foreign-travel': [international, a9 && m9, [9, 12],
+      'Both returns show the 12th-house away-from-home theme along with the 9th-house long-journey theme. International travel is one possible reading; the chart cannot identify a border crossing.'],
+    'long-distance-travel': [!international && (m9 || a9 && m12), a9 && m9, [9, 12],
+      'The 9th-house long-journey theme can fit a trip within your country or abroad. The destination is undetermined.'],
+    'domestic-travel': [nearby, active(annual, 3), [3],
+      'The 3rd-house short-journey theme can fit local, regional or other domestic trips.']
+  };
+  return travelTypes.flatMap(({id, label}) => {
+    const [eligible, strong, houses, detail] = classifications[id];
+    if (!eligible) return [];
+    const evidenceFrom = (rows, prefix) => rows.filter(row => houses.includes(row.house))
+      .flatMap(row => row.evidence.map(item => `${prefix}: ${item}`));
+    const evidence = [...evidenceFrom(annual, 'Annual'), ...evidenceFrom(monthly, 'Solar month')];
     return [{
-      type: type.id,
-      label: type.label,
-      strength: strong ? 'Strong' : 'Mild',
-      score: evidence.length,
-      evidence,
-      title: type.label + ' signal',
-      detail: isForeign
-        ? 'The return charts activate the long journey and away-from-home themes.'
-        : 'The return charts activate the short journey theme. This may cover travel within your country.'
+      type: id, label, strength: strong ? 'Strong' : 'Mild', score: evidence.length,
+      evidence, title: label + ' signal', detail
     }];
   });
 }
@@ -79,29 +78,21 @@ function mergeAdjacentWindows(candidates) {
 }
 
 export function selectTravelWindows(candidates) {
-  const buckets = new Map();
-  for (const event of candidates) {
-    const key = event.type === 'foreign-travel' && event.era === 'past'
-      ? `past-foreign-${event.solarYear}`
-      : event.era;
-    if (!buckets.has(key)) buckets.set(key, []);
-    buckets.get(key).push(event);
-  }
-
+  const years = Map.groupBy(candidates, event => `${event.era}-${event.solarYear}`);
   const selected = [];
-  for (const [key, events] of buckets) {
-    const historicalForeign = key.startsWith('past-foreign-');
-    const windows = historicalForeign ? mergeAdjacentWindows(events) : events;
+  for (const events of years.values()) {
+    const windows = [...Map.groupBy(events, event => event.type).values()].flatMap(mergeAdjacentWindows);
     const chosen = [];
     for (const strength of ['Strong', 'Mild']) {
-      const sorted = windows.filter(event => event.strength === strength)
+      const ranked = windows.filter(event => event.strength === strength)
         .sort((a, b) => b.score - a.score || +a.start - +b.start);
       let count = 0;
-      for (const event of sorted) {
-        if (historicalForeign && chosen.length === 3) break;
-        if (chosen.some(existing => Math.abs(+event.start - +existing.start) < 60 * DAY)) continue;
+      for (const event of ranked) {
+        if (count === 2) break;
+        if (chosen.some(other => (other.type === event.type && other.strength === strength) ||
+          Math.abs(+other.start - +event.start) < 60 * DAY)) continue;
         chosen.push(event);
-        if (++count === (historicalForeign ? 3 : 2)) break;
+        count++;
       }
     }
     selected.push(...chosen);

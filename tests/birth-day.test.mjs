@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import '../src/vendor/astronomy.js';
-import {BIRTH_DAY_LENGTH, calculateBirthDay, MINUTE, namingPada} from '../src/birth-day.js';
+import {BIRTH_DAY_LENGTH, calculateBirthDay, MINUTE, namingPada, nakshatraSpans} from '../src/birth-day.js';
 import {birthInstant, calculate, chartAt, SIGNS} from '../src/engine.js';
 
 const astronomy = globalThis.Astronomy;
-const input = {date:'1996-09-19', time:'12:40', lat:28.0229, lon:73.3119, offset:5.5};
+const input = {date:'1990-01-01', time:'12:40', lat:28.6139, lon:77.209, offset:5.5};
 const chartValues = {
  lagna: chart => ({name:SIGNS[chart.ascSign]}),
  rashi: chart => ({name:SIGNS[chart.planets.find(planet => planet.name === 'Moon').sign]}),
@@ -39,7 +39,7 @@ test('local 24-hour lanes share chart boundaries, including changing Moon signs 
   const selected = windows.find(window => window.start <= elapsed && elapsed < window.end);
   for (const [name, value] of Object.entries(chartValues[key](chart))) assert.equal(selected[name], value);
  }
- const change = checkDay({...input, date:'2025-12-03'});
+ const change = checkDay({...input, date:'2025-12-05'});
  assert.equal(change.rashi.length, 2);
  assert.notEqual(change.nakshatra[0].name, change.nakshatra.at(-1).name);
 });
@@ -59,6 +59,18 @@ test('traditional naming syllables follow the nakshatra and pada', () => {
  assert.deepEqual(namingPada(17 * 4), {name:'Jyeshtha', pada:1, syllable:'No', devanagari:'नो'});
  assert.deepEqual(namingPada(18 * 4 + 1), {name:'Mula', pada:2, syllable:'Yo', devanagari:'यो'});
  assert.deepEqual(namingPada(22 * 4), {name:'Dhanishtha', pada:1, syllable:'Gaa', devanagari:'गा'});
+});
+
+test('Nakshatra spans join adjacent padas without changing the quarter boundaries', () => {
+ const day = calculateBirthDay({...input,date:'2025-12-05'}, astronomy);
+ const spans = nakshatraSpans(day.nakshatra);
+ assert.ok(spans.length < day.nakshatra.length);
+ for (const span of spans) {
+  const quarters = day.nakshatra.filter(pada=>pada.start>=span.start && pada.end<=span.end);
+  assert.equal(span.start, quarters[0].start);
+  assert.equal(span.end, quarters.at(-1).end);
+  assert.ok(quarters.every(pada=>pada.name===span.name && pada.pada>=1 && pada.pada<=4));
+ }
 });
 
 test('missing coordinates or incomplete dates clear the dial calculation', () => {

@@ -1,7 +1,8 @@
 // Pure chart data contract: renderers (SVG now, 3D later) consume this module.
 export const SIGNS=['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'];
 export const NAKSHATRAS=['Ashwini','Bharani','Krittika','Rohini','Mrigashira','Ardra','Punarvasu','Pushya','Ashlesha','Magha','Purva Phalguni','Uttara Phalguni','Hasta','Chitra','Swati','Vishakha','Anuradha','Jyeshtha','Mula','Purva Ashadha','Uttara Ashadha','Shravana','Dhanishtha','Shatabhisha','Purva Bhadrapada','Uttara Bhadrapada','Revati'];
-export const wrap=x=>((x%360)+360)%360;
+// Preserve positive angles near exact zodiac boundaries instead of adding 360 first.
+export const wrap=x=>{const r=x%360;return r<0?(r+360)%360:r===0?0:r;};
 export const houseOf=(longitude,asc)=>((Math.floor(wrap(longitude)/30)-Math.floor(wrap(asc)/30)+12)%12)+1;
 export function birthInstant(date,time,offset){
  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!/^\d{2}:\d{2}$/.test(time))throw Error('Enter a complete birth date and time.');
@@ -17,36 +18,56 @@ function julianCenturies(date){
  return (date.getTime()/86400000+2440587.5-2451545)/36525;
 }
 
-function lahiriAdjustment(centuries){
- return 23.8530556+(5028.796195*centuries+1.1054348*centuries*centuries)/3600;
+// Mean Lahiri at J2000 UT, checked against Swiss Ephemeris 2.10.03, with
+// the existing compact precession polynomial. This remains an approximation.
+export function meanLahiriAdjustment(centuries){
+ return 23.85709235+(5028.796195*centuries+1.1054348*centuries*centuries)/3600;
+}
+export function lahiriAt(date,A){
+ const mean=meanLahiriAdjustment(julianCenturies(date));
+ const tilt=A.e_tilt(A.MakeTime(date));
+ // Astronomy Engine Ecliptic returns true equinox of date. Remove nutation
+ // in longitude with the apparent ayanamsa; do not apply it to the mean node.
+ return {mean,apparent:mean+tilt.dpsi/3600,obliquity:tilt.tobl};
 }
 
-export function siderealLongitude(body,date,astronomy,ayanamsa=lahiriAdjustment(julianCenturies(date))){
+export function siderealLongitude(body,date,astronomy,ayanamsa=lahiriAt(date,astronomy).apparent){
  return wrap(astronomy.Ecliptic(astronomy.GeoVector(body,date,true)).elon-ayanamsa);
 }
 
-export function siderealAscendant(date,lat,lon,A,T=julianCenturies(date),ayanamsa=lahiriAdjustment(T)){
- const rad=Math.PI/180,theta=(A.SiderealTime(date)*15+lon)*rad,eps=(23.439291-0.0130042*T)*rad;
+export function siderealAscendant(date,lat,lon,A,_T=julianCenturies(date),ayanamsa,obliquity){
+ const frame=ayanamsa===undefined||obliquity===undefined?lahiriAt(date,A):null;
+ ayanamsa??=frame.apparent;
+ obliquity??=frame.obliquity;
+ const rad=Math.PI/180,theta=(A.SiderealTime(date)*15+lon)*rad,eps=obliquity*rad;
  return wrap(Math.atan2(Math.cos(theta),-Math.sin(theta)*Math.cos(eps)-Math.tan(lat*rad)*Math.sin(eps))/rad-ayanamsa);
 }
 
-export const moonPadaIndex=longitude=>Math.floor(longitude*108/360);
+// Half-open angular intervals, using the same represented boundaries for the dial and Dasha.
+export function moonPadaIndex(longitude){
+ const angle=wrap(longitude),width=360/108;
+ if(!Number.isFinite(angle))throw Error('Invalid lunar longitude.');
+ let index=Math.min(107,Math.floor(angle/width));
+ if(index>0&&angle<index*width)index--;
+ if(index<107&&angle>=(index+1)*width)index++;
+ return index;
+}
 
 export function chartAt(date,latitude,longitude,A){
  const lat=Number(latitude),lon=Number(longitude);
  if(!(date instanceof Date)||!Number.isFinite(date.getTime())||date.getUTCFullYear()<1899||date.getUTCFullYear()>2101)throw Error('Unsupported chart date.');
  if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>65||Math.abs(lon)>180)throw Error('Enter latitude between −65 and 65, and longitude between −180 and 180.');
  const T=julianCenturies(date);
- // Approximate Lahiri precession, intentionally marked unvalidated for production.
- const ayanamsa=lahiriAdjustment(T);
- const asc=siderealAscendant(date,lat,lon,A,T,ayanamsa);
+ // Shared frame: apparent planets and ascendant, mean node on the mean equinox.
+ const {mean:meanAyanamsa,apparent:ayanamsa,obliquity}=lahiriAt(date,A);
+ const asc=siderealAscendant(date,lat,lon,A,T,ayanamsa,obliquity);
  const bodies=['Sun','Moon','Mars','Mercury','Jupiter','Venus','Saturn'];
  const positions=bodies.map(name=>({name,longitude:siderealLongitude(name,date,A,ayanamsa)}));
- const node=wrap(125.04452-1934.136261*T+0.0020708*T*T+T*T*T/450000-ayanamsa);
+ const node=wrap(125.04452-1934.136261*T+0.0020708*T*T+T*T*T/450000-meanAyanamsa);
  positions.push({name:'Rahu',longitude:node},{name:'Ketu',longitude:wrap(node+180)});
  const planets=positions.map(p=>({...p,sign:Math.floor(p.longitude/30),degree:p.longitude%30,house:houseOf(p.longitude,asc)}));
  const moon=planets.find(p=>p.name==='Moon').longitude,padaIndex=moonPadaIndex(moon);
- return {version:1,date:date.toISOString(),ascendant:asc,ascSign:Math.floor(asc/30),ayanamsa,planets,nakshatra:NAKSHATRAS[Math.floor(padaIndex/4)],pada:padaIndex%4+1,method:{zodiac:'sidereal',ayanamsa:'approximate Lahiri',houses:'whole sign',nodes:'mean',validation:'reference validation pending'}};
+ return {version:2,date:date.toISOString(),ascendant:asc,ascSign:Math.floor(asc/30),ayanamsa,meanAyanamsa,planets,nakshatra:NAKSHATRAS[Math.floor(padaIndex/4)],pada:padaIndex%4+1,method:{zodiac:'sidereal',ayanamsa:'approximate Lahiri',houses:'whole sign',nodes:'mean',validation:'limited JPL and Swiss Ephemeris numerical reference checks; predictive validation pending'}};
 }
 const rules=[
  {id:'career-sun',category:'Career',planet:'Sun',houses:[1,5,9,10],title:'Step into the role with your name on it.',text:'Your strongest work theme is ownership. Choose a responsibility where decisions, visibility and accountability sit with you. Waiting quietly for recognition is the weaker move.',action:'Ask to own one visible outcome from start to finish.'},

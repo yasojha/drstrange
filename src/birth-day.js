@@ -3,6 +3,10 @@ import {birthInstant, moonPadaIndex, NAKSHATRAS, siderealAscendant, siderealLong
 export const MINUTE = 60_000;
 export const BIRTH_DAY_LENGTH = 24 * 60 * MINUTE;
 
+export function localTimeAtMinute(minute) {
+ return [Math.floor(minute / 60), minute % 60].map(value => String(value).padStart(2, '0')).join(':');
+}
+
 // Traditional naming syllables, ordered by nakshatra and pada (Drik Panchang).
 const syllables = [
  ['Chu चु', 'Che चे', 'Cho चो', 'Laa ला'],
@@ -39,6 +43,16 @@ export function namingPada(index) {
  const pada = index % 4;
  const [syllable, devanagari] = syllables[nakshatra][pada].split(' ');
  return {name: NAKSHATRAS[nakshatra], pada: pada + 1, syllable, devanagari};
+}
+
+export function nakshatraSpans(padas) {
+ const spans = [];
+ for (const {name,start,end} of padas) {
+  const current = spans.at(-1);
+  if (current?.name === name && current.end === start) current.end = end;
+  else spans.push({name,start,end});
+ }
+ return spans;
 }
 
 function dayWindows(indexAt, describe, step) {

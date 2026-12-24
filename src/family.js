@@ -3,10 +3,6 @@ import { SIGNS } from './engine.js';
 // Phaladipika 23.3–7. Each row uses Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn, Lagna.
 const contributors = ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn', 'Lagna'];
 const binduHouses = {
-  Sun: [
-    [1,2,4,7,8,9,10,11], [3,6,10,11], [1,2,4,7,8,9,10,11], [3,5,6,9,10,11,12],
-    [5,6,9,11], [6,7,12], [1,2,4,7,8,9,10,11], [3,4,6,10,11,12]
-  ],
   Mars: [
     [3,5,6,10,11], [3,6,11], [1,2,4,7,8,10,11], [3,5,6,11],
     [6,10,11,12], [6,8,11,12], [1,4,7,8,9,10,11], [1,3,6,10,11]
@@ -54,35 +50,20 @@ export function buildFamilyReading(chart) {
   const signs = Object.fromEntries(chart.planets.map(({name, sign}) => [name, sign]));
   signs.Lagna = chart.ascSign;
   const siblings = pointSources(signs, 'Mars', 3);
-  const paternal = pointSources(signs, 'Sun', 9);
   const children = pointSources(signs, 'Jupiter', 5);
-  // Phaladipika 24.10 removes contributors in debilitation or an enemy sign.
-  // Lagna is a reference point and has no planetary dignity of its own.
-  const excluded = children.points.filter(name => name !== 'Lagna' &&
+  // Patel's Mars rule (v. 7) and Phaladipika 24.10 exclude planetary donors by dignity.
+  const exclusions = points => points.filter(name => name !== 'Lagna' &&
     (signs[name] === debilitated[name] || naturalEnemies[name].includes(rulers[signs[name]])));
+  const excludedSiblings = exclusions(siblings.points);
+  const keptSiblings = siblings.points.filter(name => !excludedSiblings.includes(name));
+  const excludedPlacements = excludedSiblings.map(name => ({
+    name, sign:SIGNS[signs[name]], reason:signs[name] === debilitated[name] ? 'Debilitated' : 'Enemy sign'
+  }));
+  const excludedChildren = exclusions(children.points);
   return {
     siblings: { ...siblings, ...split(siblings.points) },
-    paternal: { ...paternal, ...split(paternal.points) },
-    children: { ...children, excluded, total: children.points.length - excluded.length }
-  };
-}
-
-export function includeFamilySubject(reading, subject) {
-  if (subject !== 'brother' && subject !== 'sister') return reading;
-  const siblings = reading.siblings;
-  const male = Number(subject === 'brother');
-  const female = Number(subject === 'sister');
-  const includeSubject = split => ({ male: split.male + male, female: split.female + female });
-  return {
-    ...reading,
-    siblings: {
-      ...siblings,
-      total: siblings.total + 1,
-      estimate: includeSubject(siblings.estimate),
-      alternatives: siblings.alternatives.map(includeSubject),
-      male: siblings.male.map(count => count + male),
-      female: siblings.female.map(count => count + female)
-    }
+    adjustedSiblings: { sign:siblings.sign, points:keptSiblings, excluded:excludedPlacements, ...split(keptSiblings) },
+    children: { ...children, excluded:excludedChildren, total:children.points.length - excludedChildren.length }
   };
 }
 
@@ -111,9 +92,9 @@ function compareSplit(estimate, male, female) {
 }
 
 export function checkFamilyCounts(reading, actual) {
-  const { brothers, sisters, paternalUncles, paternalAunts } = actual;
+  const { brothers, sisters } = actual;
   return {
     siblings: compareSplit(reading.siblings, brothers, sisters),
-    paternal: compareSplit(reading.paternal, paternalUncles, paternalAunts)
+    adjustedSiblings: compareSplit(reading.adjustedSiblings, brothers, sisters)
   };
 }

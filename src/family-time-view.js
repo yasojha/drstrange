@@ -10,11 +10,8 @@ const fitLabel = {
  miss:'counts differ'
 };
 
-function describeMatch({siblings, paternal}) {
- return [
-  siblings && `Siblings · ${fitLabel[siblings.kind]}`,
-  paternal && `Father’s side · ${fitLabel[paternal.kind]}`
- ].filter(Boolean).join('  /  ');
+function describeMatch({siblings}) {
+ return `Raw · ${fitLabel[siblings.kind]}`;
 }
 
 export function setupFamilyTimeSearch(panel, readOptions) {
@@ -25,7 +22,6 @@ export function setupFamilyTimeSearch(panel, readOptions) {
  const preview = $('#family-time-preview');
  const previewError = $('#family-preview-error');
  const adjacent = $('#family-adjacent-days');
- const paternal = $('#family-use-paternal');
  let context;
  let selected;
  let worker;
@@ -50,10 +46,7 @@ export function setupFamilyTimeSearch(panel, readOptions) {
    title:'Candidate North Indian kundali',
    label:'North Indian birth chart. ' + chartSummary.join(', ') + '.'
   });
-  $('#family-preview-outcome').textContent = [
-   candidate.comparison.siblings?.message,
-   candidate.comparison.paternal && `Father’s side. ${candidate.comparison.paternal.message}`
-  ].filter(Boolean).join(' ');
+  $('#family-preview-outcome').textContent = `Raw · ${candidate.comparison.siblings.message}`;
   previewError.textContent = '';
   preview.showModal();
  }
@@ -92,13 +85,13 @@ export function setupFamilyTimeSearch(panel, readOptions) {
 
  function schedule() {
   clear();
-  if (!context || readOptions(paternal.checked).error) return;
+  if (!context || readOptions().error) return;
   timer = setTimeout(search, 350);
  }
 
  function search() {
   clear();
-  const options = readOptions(paternal.checked);
+  const options = readOptions();
   if (options.error) {
    status.textContent = options.error;
    return;
@@ -135,7 +128,6 @@ export function setupFamilyTimeSearch(panel, readOptions) {
  }
 
  adjacent.addEventListener('change', schedule);
- paternal.addEventListener('change', schedule);
  button.addEventListener('click', search);
  $('#family-preview-close').addEventListener('click', () => preview.close());
  $('#family-preview-apply').addEventListener('click', () => {

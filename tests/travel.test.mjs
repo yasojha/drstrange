@@ -1,18 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { travelEvidence, travelSignals, selectTravelWindows } from '../src/travel.js';
-import { readPresetProfiles } from '../src/profiles.js';
+import {readFileSync} from 'node:fs';
 
 const houses = (...numbers) => numbers.map(house => ({ house, evidence: ['fixture'] }));
 
-test('travel strength follows the annual and monthly house evidence', () => {
-  assert.deepEqual(travelSignals(houses(9, 12, 3), houses()), []);
-  assert.deepEqual(travelSignals(houses(9), houses(12, 3)).map(({ type, strength }) => [type, strength]), [
-    ['foreign-travel', 'Strong'], ['domestic-travel', 'Mild']
-  ]);
-  assert.deepEqual(travelSignals(houses(3), houses(9, 12, 3)).map(({ type, strength }) => [type, strength]), [
-    ['foreign-travel', 'Mild'], ['domestic-travel', 'Strong']
-  ]);
+test('foreign travel needs recurring away-from-home evidence, apart from long or regional trips', () => {
+  const signals = (annual, monthly) => travelSignals(houses(...annual), houses(...monthly))
+    .map(({type,strength}) => [type,strength]);
+  assert.deepEqual(signals([9,12,3], []), []);
+  assert.deepEqual(signals([12], [12]), []);
+  assert.deepEqual(signals([9], [12,3]), [['long-distance-travel','Mild'],['domestic-travel','Mild']]);
+  assert.deepEqual(signals([9,3], [9,12,3]), [['long-distance-travel','Strong'],['domestic-travel','Strong']]);
+  assert.deepEqual(signals([9,12], [9,12]), [['foreign-travel','Strong']]);
+  assert.deepEqual(signals([12], [9,12]), [['foreign-travel','Mild']]);
 });
 
 test('travel selection retains mild and strong windows without clusters', () => {
@@ -23,10 +24,10 @@ test('travel selection retains mild and strong windows without clusters', () => 
   assert.deepEqual(selectTravelWindows([nearby, strong, mild]), [strong, mild]);
 });
 
-test('built-in profiles can load without relying on browser storage', async () => {
-  const sample = { Example: { date: '1990-01-01', time: '12:00', city: 'Delhi' } };
-  assert.deepEqual(await readPresetProfiles(async () => ({ ok: true, json: async () => sample })), sample);
-  assert.deepEqual(await readPresetProfiles(async () => ({ ok: false })), {});
+test('public source cannot fetch owner-only profiles', () => {
+  for(const file of ['../src/profiles.js','../src/locations.js','../vite.config.mjs']){
+    assert.doesNotMatch(readFileSync(new URL(file,import.meta.url),'utf8'), /private-presets|owner-private/);
+  }
 });
 
 test('annual ninth-house Rahu supports a travel window only with monthly evidence', () => {
@@ -35,27 +36,26 @@ test('annual ninth-house Rahu supports a travel window only with monthly evidenc
   assert.ok(travelEvidence(chart).every(row => row.evidence.length === 0));
   assert.deepEqual(travelSignals(annual, houses()), []);
   const [window] = travelSignals(annual, houses(12));
-  assert.equal(window.strength, 'Strong');
+  assert.equal(window.type, 'long-distance-travel');
+  assert.equal(window.strength, 'Mild');
   assert.ok(window.evidence.some(item => item.includes('Rahu')));
 });
 
-test('historical foreign windows retain multiple years and merge only continuous support', () => {
-  const make = (start, end, solarYear, score, evidence) => ({
-    type: 'foreign-travel', era: 'past', strength: 'Strong',
-    start: new Date(start), end: new Date(end), solarYear, score, evidence: [evidence]
+test('travel categories share a yearly cap and only continuous windows merge', () => {
+  const make = (type, start, end, solarYear, score, evidence) => ({
+    type, era:'past', strength:'Strong',
+    start:new Date(start), end:new Date(end), solarYear, score, evidence:[evidence]
   });
-  const earlier = [
-    make('2018-01-01', '2018-02-01', 2017, 10, 'earlier A'),
-    make('2018-04-01', '2018-05-01', 2017, 9, 'earlier B')
-  ];
-  const later = [
-    make('2020-10-01', '2020-11-01', 2020, 3, 'late-year evidence'),
-    make('2021-01-01', '2021-02-01', 2020, 5, 'January evidence'),
-    make('2021-04-01', '2021-05-01', 2020, 2, 'April evidence'),
-    make('2021-05-01', '2021-06-01', 2020, 4, 'May evidence')
-  ];
-  const selected = selectTravelWindows([...earlier, ...later]).filter(item => item.solarYear === 2020);
-  assert.deepEqual(selected.map(item => item.start.toISOString().slice(0, 10)), ['2020-10-01', '2021-01-01', '2021-04-01']);
-  assert.equal(selected.at(-1).end.toISOString().slice(0, 10), '2021-06-01');
-  assert.deepEqual(selected.at(-1).evidence, ['April evidence', 'May evidence']);
+  const earlier = make('foreign-travel','2018-01-01','2018-02-01',2017,10,'earlier');
+  const selected = selectTravelWindows([
+    earlier,
+    make('foreign-travel','2020-10-01','2020-11-01',2020,3,'foreign weaker'),
+    make('foreign-travel','2021-01-01','2021-02-01',2020,5,'foreign stronger'),
+    make('long-distance-travel','2021-03-01','2021-04-01',2020,2,'third category'),
+    make('domestic-travel','2021-04-01','2021-05-01',2020,2,'April evidence'),
+    make('domestic-travel','2021-05-01','2021-06-01',2020,4,'May evidence')
+  ]);
+  assert.deepEqual(selected.map(item=>item.start.toISOString().slice(0,10)), ['2018-01-01','2021-01-01','2021-04-01']);
+  assert.equal(selected.at(-1).end.toISOString().slice(0,10),'2021-06-01');
+  assert.deepEqual(selected.at(-1).evidence,['April evidence','May evidence']);
 });

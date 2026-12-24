@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {calendarBounds,calendarPeriodTracks,calendarYears,periodSegment,scheduleEventStrips,spansMonths} from '../src/timeline.js';
+import {calendarBounds,calendarPeriodTracks,calendarYears,groupRelocationWindows,periodSegment,scheduleEventStrips,spansMonths,visiblePeriodRange} from '../src/timeline.js';
 
 test('shared calendar begins with the earliest past prediction and continues through the selected forecast horizon',()=>{
  const past=[{start:new Date('2018-04-01')},{start:new Date('2014-09-19')}];
@@ -51,6 +51,26 @@ test('multi-month event windows share a track only when their dates do not overl
  assert.deepEqual(scheduleEventStrips([touching,overlap,first]),[[first,touching],[overlap]]);
 });
 
+test('relocation groups overlapping home and matching travel signals without changing their source dates',()=>{
+ const window=(type,start,end,era='future')=>({event:{id:type+start,type,start:new Date(start),end:new Date(end),era}});
+ const move=window('relocation','2028-05-01','2028-06-01');
+ move.event.linkHouses=[12];
+ const home=window('home-property','2028-05-01','2028-06-01');
+ const foreign=window('foreign-travel','2028-04-01','2028-06-01');
+ const later=window('foreign-travel','2028-06-01','2028-07-01');
+ const domestic=window('domestic-travel','2028-05-01','2028-06-01');
+ const promotion=window('promotion','2028-05-01','2028-06-01');
+ const entries=[move,home,foreign,later,domestic,promotion];
+ const [group,...independent]=groupRelocationWindows(entries);
+ assert.deepEqual(independent,[later,domestic,promotion]);
+ assert.equal(group.event.id,move.event.id);
+ assert.equal(+group.event.start,+foreign.event.start);
+ assert.equal(group.primaryEvent,move.event);
+ assert.equal(+move.event.start,+new Date('2028-05-01'));
+ assert.deepEqual(group.related,[home,foreign]);
+ assert.deepEqual(groupRelocationWindows(entries.slice(1)),entries.slice(1));
+});
+
 
 test('period lanes are opt-in and compact around tracks with segments in the year', () => {
  const periods=[
@@ -64,4 +84,13 @@ test('period lanes are opt-in and compact around tracks with segments in the yea
  const tracks=calendarPeriodTracks(periods,['mahadasha'],2028,0,11);
  assert.equal(tracks[0].segments[0].period.id,'maha');
  assert.deepEqual(tracks[0].segments[0].segment,{left:0,right:100,continuesBefore:true,continuesAfter:true});
+});
+
+test('mobile period labels show the dates within each displayed year',()=>{
+ const period={start:new Date('2026-11-15'),end:new Date('2028-10-04')};
+ assert.deepEqual(visiblePeriodRange(period,2026,8,11),{start:period.start,end:new Date('2027-01-01')});
+ assert.deepEqual(visiblePeriodRange(period,2027,0,11),{start:new Date('2027-01-01'),end:new Date('2028-01-01')});
+ assert.deepEqual(visiblePeriodRange(period,2028,0,4),{start:new Date('2028-01-01'),end:new Date('2028-06-01')});
+ assert.deepEqual(visiblePeriodRange(period,2028,0,11),{start:new Date('2028-01-01'),end:period.end});
+ assert.equal(visiblePeriodRange(period,2029,0,11),null);
 });

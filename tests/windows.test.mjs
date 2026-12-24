@@ -1,5 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
-import {buildLifeWindows,rankWindows} from '../src/windows.js';
+import {buildLifeWindows,rankWindows,yearlyMilestones} from '../src/windows.js';
+import {milestoneCandidates} from '../src/milestones.js';
+import {calculate} from '../src/engine.js';
 const ctx={Date};vm.createContext(ctx);vm.runInContext(fs.readFileSync(new URL('../src/vendor/astronomy.js',import.meta.url),'utf8'),ctx);const A=ctx.Astronomy;
 const input={date:'1990-01-01',time:'12:00',offset:5.5,lat:28.6139,lon:77.209};
 const report=buildLifeWindows(input,A,{asOf:new Date('2026-11-11Z')});
@@ -38,8 +40,8 @@ test('known life events and names do not alter calculated windows',()=>{
 
 test('milestones reach the calendar with annual and monthly evidence and separate past and future limits', () => {
  const gains = ['home-property', 'recognition', 'education', 'vehicle-gain', 'happiness-gain'];
- const cautions = ['health-strain', 'financial-pressure', 'plan-setback'];
- assert.deepEqual(Object.keys(report.milestoneGroups), [...gains, ...cautions]);
+ const cautions = ['health-strain', 'financial-pressure', 'plan-setback', 'workload-pressure', 'agreement-delay'];
+ assert.deepEqual(Object.keys(report.milestoneGroups), [...gains, ...cautions,'relocation','promotion','major-contract']);
  for (const type of [...gains, ...cautions]) {
   const events = report.milestoneGroups[type];
   assert.ok(events.length > 0, type);
@@ -58,4 +60,52 @@ test('milestones reach the calendar with annual and monthly evidence and separat
    assert.equal(event.kind, cautions.includes(type) ? 'watch' : 'good');
   }
  }
+});
+
+test('relocation, promotion and major contracts generate both strength bands with separate limits',()=>{
+ for(const type of ['relocation','promotion','major-contract']){
+  const events=report.milestoneGroups[type];
+  assert.ok(events.some(event=>event.strength==='Mid'),type);
+  assert.ok(events.some(event=>event.strength==='Super Strong'||event.strength==='Strong'),type);
+  for(const era of ['past','future']){
+   const eraEvents=events.filter(event=>event.era===era);
+   assert.ok(eraEvents.filter(event=>event.strength==='Mid').length<=2);
+   assert.ok(eraEvents.filter(event=>event.strength!=='Mid').length<=3);
+  }
+  for(const event of events){
+   assert.ok(report.events.includes(event)&&event.start<event.end&&event.end<=report.to);
+   assert.equal(event.strength,event.signalLevel);
+   assert.equal(event.strength==='Mid',event.linkHouses.length===0);
+   if(event.strength==='Super Strong')assert.equal(event.kp.support,2);
+  }
+ }
+});
+
+test('a generic home signal cannot create relocation and two different return links stay Mid',()=>{
+ const natal=calculate(input,A);
+ const evidence=(...houses)=>Object.fromEntries(Object.keys(report.milestoneGroups).map(type=>[
+  type,{core:['General house activation'],corroboration:[],links:type==='relocation'?houses.map(house=>({house,evidence:['Specific home link']})):[]}
+ ]));
+ const relocation=(annual,monthly)=>milestoneCandidates({natal,annual,monthly,age:38,start:new Date('2028-05-01'),end:new Date('2028-06-01'),solarYear:2028,solarMonth:4,era:'future'}).find(event=>event.type==='relocation');
+ assert.equal(relocation(evidence(),evidence()),undefined);
+ assert.equal(relocation(evidence(3),evidence(12)).strength,'Mid');
+ assert.deepEqual(relocation(evidence(3,12),evidence(12)).linkHouses,[12]);
+});
+
+test('sparse years get distinct high-signal topics, without padding weak years',()=>{
+ const event=(type,year,month,strength,score)=>({type,solarYear:year,start:new Date(Date.UTC(year,month)),strength,score});
+ const chosen=event('recognition',2027,1,'Strong',7);
+ const residence=event('relocation',2027,6,'Super Strong',6);
+ const property=event('home-property',2027,7,'Strong',8);
+ assert.deepEqual(yearlyMilestones([
+  chosen,residence,property,event('recognition',2027,2,'Strong',9),
+  event('education',2027,1,'Strong',12),event('income',2028,4,'Mid',12)
+ ],[chosen]),[residence,property]);
+});
+
+test('a supported caution may coexist with an opportunity in the same solar month',()=>{
+ const base={solarYear:2029,start:new Date('2029-07-10'),strength:'Strong',score:4};
+ const opportunity={...base,type:'promotion',kind:'good'};
+ const caution={...base,type:'agreement-delay',kind:'watch'};
+ assert.deepEqual(yearlyMilestones([caution],[opportunity]),[caution]);
 });

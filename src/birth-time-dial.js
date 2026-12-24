@@ -1,11 +1,11 @@
-import {BIRTH_DAY_LENGTH, calculateBirthDay, MINUTE} from './birth-day.js';
+import {BIRTH_DAY_LENGTH, calculateBirthDay, MINUTE, nakshatraSpans} from './birth-day.js';
+import {SIGNS} from './engine.js';
+import {setupDialDock} from './dial-dock.js';
 
-const lanes = [
- {id:'lagna', title:'Lagna', detail:'Rising sign'},
- {id:'rashi', title:'Moon Rashi', detail:'Moon sign'},
- {id:'nakshatra', title:'Nakshatra', detail:'Birth star · naming sound'}
-];
+const lanes = ['lagna', 'rashi', 'nakshatra', 'pada'];
 const hours = [0, 6, 12, 18, 24];
+const lastMinuteOfDay = BIRTH_DAY_LENGTH / MINUTE - 1;
+const zodiacSymbols = ['♈','♉','♊','♋','♌','♍','♎','♏','♐','♑','♒','♓'];
 
 function clock(elapsed, seconds = false) {
  const total = Math.floor(elapsed / 1000);
@@ -25,63 +25,86 @@ function segmentLabel(segment) {
   : segment.name;
 }
 
+function renderLagnaSign(container, name) {
+ const symbol = document.createElement('span');
+ symbol.className = 'birth-time-lagna-symbol';
+ symbol.setAttribute('aria-hidden', 'true');
+ symbol.textContent = zodiacSymbols[SIGNS.indexOf(name)] + '\uFE0E';
+ const label = document.createElement('span');
+ label.className = 'birth-time-lagna-name';
+ label.textContent = name;
+ container.replaceChildren(symbol, label);
+}
+
 function windowLabel(segment) {
  return `${clock(segment.start, true)}–${clock(segment.end, true)}`;
 }
 
 function previewMinute(time) {
- const [hour, minute] = time.split(':').map(Number);
+ const [hour, minute] = (time||'12:00').split(':').map(Number);
  return Number.isInteger(hour) && Number.isInteger(minute) ? hour * 60 + minute : 0;
 }
 
-export function setupBirthTimeDial(form, astronomy) {
+export function setupBirthTimeDial(form, astronomy, onTimeChange) {
  const $ = selector => document.querySelector(selector);
  const panel = $('#birth-time-dial');
  const slider = $('#birth-time-slider');
- const apply = $('#apply-birth-time');
+ const minus = $('#birth-time-minus');
+ const plus = $('#birth-time-plus');
  const content = $('#birth-time-content');
  const error = $('#birth-time-error');
- const recorded = $('#birth-time-recorded');
+ const previewError = $('#birth-time-preview-error');
  const windowList = $('#birth-time-windows');
  let day;
  let dayKey;
- let formTime;
  let queued;
+ const dock=setupDialDock(minute=>{slider.value=String(minute);updateTime();});
 
- function displaySelection() {
+ function displaySelection(message = '') {
   const minute = Number(slider.value);
   const elapsed = minute * MINUTE;
   const time = clock(elapsed);
   panel.style.setProperty('--selection', `${elapsed / BIRTH_DAY_LENGTH * 100}%`);
   $('#birth-time-preview').textContent = time;
   slider.setAttribute('aria-valuetext', time);
-  const position = previewMinute(formTime) * MINUTE / BIRTH_DAY_LENGTH * 100;
-  panel.style.setProperty('--recorded', `${position}%`);
-  recorded.textContent = formTime ? `Entered time ${formTime}` : 'Enter a birth time to calculate the chart.';
-  for (const {id} of lanes) {
+  const selected = {};
+  for (const id of lanes) {
    const index = day[id].findIndex(segment => elapsed >= segment.start && elapsed < segment.end);
    const segment = day[id][index];
-   panel.querySelector(`[data-value="${id}"]`).textContent = segmentLabel(segment);
+   selected[id] = segment.name;
+   const value = panel.querySelector(`[data-value="${id}"]`);
+   if (id === 'lagna') renderLagnaSign(value, segment.name);
+   else value.textContent = id === 'pada'
+    ? `Pada ${segment.pada} · ${segment.syllable} ${segment.devanagari}` : segment.name;
    panel.querySelector(`[data-range="${id}"]`).textContent = windowLabel(segment);
    for (const band of panel.querySelectorAll(`[data-track="${id}"] button`)) {
     band.setAttribute('aria-pressed', String(Number(band.dataset.index) === index));
    }
   }
-  apply.disabled = time === formTime;
-  $('#birth-time-profile-note').hidden = !form.querySelector('fieldset').disabled || apply.disabled;
+  minus.disabled = minute === 0;
+  plus.disabled = minute === lastMinuteOfDay;
+  dock.sync({minute,lagna:selected.lagna,nakshatra:selected.nakshatra,message});
+ }
+
+ function updateTime() {
+  const time = clock(Number(slider.value) * MINUTE);
+  const message = onTimeChange(time);
+  if(message)slider.value = String(previewMinute(form.elements.time.value));
+  displaySelection(message ?? '');
+  previewError.textContent = message ?? '';
  }
 
  function selectSegment(segment) {
   const firstMinute = Math.ceil(segment.start / MINUTE);
-  const lastMinute = Math.min(1439, Math.ceil(segment.end / MINUTE) - 1);
+  const lastMinute = Math.min(lastMinuteOfDay, Math.ceil(segment.end / MINUTE) - 1);
   slider.value = String(firstMinute <= lastMinute
    ? Math.floor((firstMinute + lastMinute) / 2)
-   : Math.min(1439, Math.floor(segment.start / MINUTE)));
-  displaySelection();
+   : Math.min(lastMinuteOfDay, Math.floor(segment.start / MINUTE)));
+  updateTime();
  }
 
  function renderWindows() {
-  for (const {id} of lanes) {
+  for (const id of lanes) {
    const track = panel.querySelector(`[data-track="${id}"]`);
    const list = windowList.querySelector(`[data-windows="${id}"]`);
    track.replaceChildren();
@@ -94,15 +117,17 @@ export function setupBirthTimeDial(form, astronomy) {
     button.style.flexBasis = `${(segment.end - segment.start) / BIRTH_DAY_LENGTH * 100}%`;
     button.title = description;
     button.setAttribute('aria-label', description);
-    if (segment.syllable) {
-     const star = document.createElement('span');
-     star.className = 'birth-time-track-star';
-     star.textContent = segment.name;
+    if (id === 'lagna') {
+     renderLagnaSign(button, segment.name);
+    } else if (segment.syllable) {
+     const pada = document.createElement('span');
+     pada.className = 'birth-time-track-star';
+     pada.textContent = String(segment.pada);
      const sound = document.createElement('span');
      sound.textContent = segment.syllable + ' ' + segment.devanagari;
-     button.append(star, sound);
+     button.append(pada, sound);
     } else {
-     button.textContent = id === 'lagna' ? segment.name.slice(0, 3) : segment.name;
+     button.textContent = segment.name;
     }
     button.addEventListener('click', () => selectSegment(segment));
     track.append(button);
@@ -125,21 +150,23 @@ export function setupBirthTimeDial(form, astronomy) {
   }
  }
 
- function refresh() {
+ function refresh(reset = false) {
   const input = Object.fromEntries(['date','time','lat','lon','offset'].map(name => [name, form.elements[name].value]));
   const key = JSON.stringify([input.date, input.lat, input.lon, input.offset]);
   try {
    if (key !== dayKey) {
-    day = calculateBirthDay(input, astronomy);
+    const calculated = calculateBirthDay(input, astronomy);
+    day = {...calculated, nakshatra:nakshatraSpans(calculated.nakshatra), pada:calculated.nakshatra};
     renderWindows();
     dayKey = key;
     const date = new Intl.DateTimeFormat('en-IN', {day:'numeric', month:'long', year:'numeric', timeZone:'UTC'});
     $('#birth-time-date').textContent = `${date.format(new Date(input.date + 'T12:00:00Z'))} · ${offsetLabel(input.offset)}`;
    }
-   if (input.time !== formTime || slider.dataset.dayKey !== key) {
-    formTime = input.time;
+   const minute = String(previewMinute(input.time));
+   if (reset || slider.value !== minute || slider.dataset.dayKey !== key) {
     slider.dataset.dayKey = key;
-    slider.value = String(previewMinute(formTime));
+    slider.value = minute;
+    previewError.textContent = '';
    }
    error.hidden = true;
    content.hidden = false;
@@ -148,6 +175,7 @@ export function setupBirthTimeDial(form, astronomy) {
    content.hidden = true;
    error.hidden = false;
    error.textContent = problem.message;
+   dock.sync({valid:false,message:problem.message});
   }
  }
 
@@ -162,21 +190,19 @@ export function setupBirthTimeDial(form, astronomy) {
    if (relevantFields.has(target.name) || relevantFields.has(target.id)) scheduleRefresh();
   });
  }
- form.addEventListener('birthdetailschange', refresh);
- slider.addEventListener('input', displaySelection);
- apply.addEventListener('click', () => {
-  const time = clock(Number(slider.value) * MINUTE);
-  if (!form.reportValidity()) return;
-  if (form.querySelector('fieldset').disabled) $('#edit-birth-details').click();
-  form.elements.time.value = time;
-  refresh();
-  slider.focus({preventScroll:true});
-  form.requestSubmit();
- });
+ form.addEventListener('birthdetailschange', () => refresh());
+ slider.addEventListener('input', updateTime);
+ for (const [button, delta] of [[minus,-1],[plus,1]]) {
+  button.addEventListener('click', () => {
+   slider.value = String(Number(slider.value) + delta);
+   updateTime();
+  });
+ }
  for (const hour of hours) {
   const tick = document.createElement('span');
   tick.textContent = clock(hour * 60 * MINUTE);
   $('#birth-time-ticks').append(tick);
  }
  refresh();
+ return () => refresh(true);
 }
