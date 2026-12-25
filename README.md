@@ -231,3 +231,9 @@ rule score, duration and earliest start. No qualifying window is invented.
 The annual health-theme graph overlays strong self windows where it has plotted
 trend segments; the monthly chart and table use the same full-horizon interval
 data. No medical or mortality risk can be inferred from these categories.
+
+## Proposed DynamoDB storage
+
+See [the DynamoDB storage design and versioned schema](infra/dynamodb/README.md).
+This is an alternative repository adapter and isolated infrastructure template,
+not a live data cutover. No DynamoDB resources are provisioned by the app.

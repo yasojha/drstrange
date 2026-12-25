@@ -1,0 +1,71 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: V Dimensions private profile store v1 (dedicated table and Vercel OIDC role).
+Parameters:
+  DeploymentEnvironment:
+    Type: String
+    AllowedValues: [preview, production]
+  VercelOIDCProviderArn:
+    Type: String
+    Description: ARN of existing IAM OIDC provider https://oidc.vercel.com/yashojha19s-projects
+  MaxReadUnits:
+    Type: Number
+    Default: 5
+    MinValue: 1
+  MaxWriteUnits:
+    Type: Number
+    Default: 2
+    MinValue: 1
+Resources:
+  Profiles:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      TableName: !Sub '${AWS::StackName}-profiles'
+      BillingMode: PAY_PER_REQUEST
+      TableClass: STANDARD
+      DeletionProtectionEnabled: true
+      AttributeDefinitions:
+        - {AttributeName: ownerId, AttributeType: S}
+        - {AttributeName: id, AttributeType: S}
+      KeySchema:
+        - {AttributeName: ownerId, KeyType: HASH}
+        - {AttributeName: id, KeyType: RANGE}
+      OnDemandThroughput:
+        MaxReadRequestUnits: !Ref MaxReadUnits
+        MaxWriteRequestUnits: !Ref MaxWriteUnits
+      Tags:
+        - {Key: Application, Value: v-dimensions}
+        - {Key: Environment, Value: !Ref DeploymentEnvironment}
+  VercelProfileRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Federated: !Ref VercelOIDCProviderArn
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                oidc.vercel.com/yashojha19s-projects:aud: https://vercel.com/yashojha19s-projects
+                oidc.vercel.com/yashojha19s-projects:sub: !Sub 'owner:yashojha19s-projects:project:v-dimensions:environment:${DeploymentEnvironment}'
+      Policies:
+        - PolicyName: ProfileCrudOnly
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - dynamodb:GetItem
+                  - dynamodb:PutItem
+                  - dynamodb:UpdateItem
+                  - dynamodb:DeleteItem
+                  - dynamodb:Query
+                Resource: !GetAtt Profiles.Arn
+Outputs:
+  ProfileTableName:
+    Value: !Ref Profiles
+  ProfileRoleArn:
+    Value: !GetAtt VercelProfileRole.Arn
