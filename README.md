@@ -197,6 +197,19 @@ temporary SQLite database, mocking only the external Google responses. They cove
 state/PKCE, cookie propagation through Nest, session revocation, origin checks,
 unverified identity rejection, and shared rate-limit storage. A real Google login
 still requires the configured console callback and migrated Neon database.
+
+The GitHub validation workflow also starts an isolated PostgreSQL 17 service,
+runs the versioned migrations twice, checks checksum-drift rejection, then
+exercises two synthetic Google identities through the real Nest HTTP routes
+and production profile repository. External Google calls are mocked, but
+PostgreSQL, the Better Auth provider, sessions and profile CRUD are real.
+The test checks cross-account isolation, same-origin mutation rules,
+persistence after restarting Nest, and session revocation. To run locally,
+create an empty loopback database named `vedik_integration_test` and set
+`VDIMENSIONS_TEST_DATABASE_URL` to its connection URL before
+`npm run test:postgres`. The test refuses non-loopback hosts, other database
+names and populated public schemas; do not use your application's database.
+No production connection strings or cloud resources are needed.
 ### Maraka activation windows
 
 The Life signals dashboard includes a separate monthly Maraka activation chart and
