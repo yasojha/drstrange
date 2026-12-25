@@ -897,3 +897,5 @@ body.mobile-nav-open{overflow:hidden}
  .maraka-table tbody th small{display:inline-block;margin:0 0 0 6px}
  .maraka-window summary,.maraka-more summary{min-height:28px;font-size:14px}
 }
+#replay-attest[hidden]{display:none!important}
+#replay-import{max-width:100%}

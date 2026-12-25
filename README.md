@@ -231,3 +231,22 @@ rule score, duration and earliest start. No qualifying window is invented.
 The annual health-theme graph overlays strong self windows where it has plotted
 trend segments; the monthly chart and table use the same full-horizon interval
 data. No medical or mortality risk can be inferred from these categories.
+
+### Prospective validation
+
+Blind Replay supports a separate future-forecast mode. Choose up to 12
+complete upcoming calendar months within the event's existing age gates.
+The same unranked event-calibration rule, threshold and chart are frozen
+before the period starts. A local JSON download preserves the actual
+monthly signals, rule version, creation date, and salted SHA-256 digest;
+nothing is stored or uploaded automatically. Import the file after the
+last month ends, record known outcomes, then reveal and score the original
+signals with the existing hit/miss, false-alarm and coverage metrics.
+
+The checksum detects changes relative to a separately retained checksum;
+it is not independent timestamping, encryption, or proof that the forecast
+was created before the period. The file contains readable private chart
+inputs and predictions. Avoid looking at the data before recording outcomes,
+and retain the checksum separately if auditing the experiment. The device
+clock determines the local calendar cutoff. Prospective self-reports can
+help evaluate rules, but do not establish predictive accuracy.
