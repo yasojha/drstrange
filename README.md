@@ -267,3 +267,9 @@ inclusive start, exclusive end. The app retains its 365.2425-day year and
 birth UTC offset convention. Displayed times are truncated to seconds;
 precision of numerical dates does not imply predictive precision.
 The existing KP and event-calibration scores are unchanged.
+
+## Proposed DynamoDB storage
+
+See [the DynamoDB storage design and versioned schema](infra/dynamodb/README.md).
+This is an alternative repository adapter and isolated infrastructure template,
+not a live data cutover. No DynamoDB resources are provisioned by the app.
