@@ -49,6 +49,8 @@ const patterns = [
   `${fragment(planet)} ${fragment(sign)} में${tail ? fragment(tail) : ''}`],
  [/^Moon in (.+?)(?= · |$)(.*)$/, ([sign, tail]) => `चंद्रमा ${fragment(sign)} में${tail ? fragment(tail) : ''}`],
  [/^Saturn in (.+?)(?= · |$)(.*)$/, ([sign, tail]) => `शनि ${fragment(sign)} में${tail ? fragment(tail) : ''}`],
+ [/^Eligible future months: (.+)$/, ([range]) => `पात्र आगामी माह: ${range}`],
+ [/^Forecast period: (.+)$/, ([range]) => `पूर्वानुमान अवधि: ${range}`],
  [/^Eligible completed months: (.+)$/, ([range]) => `पात्र पूर्ण माह: ${range}`],
  [/^Reviewed months: (\d+) \/ (\d+) · Unreviewed months: (\d+) · Year-only months: (\d+)$/, ([n,total,unknown,broad]) => `जाँचे गए माह: ${n} / ${total} · अजाँचे माह: ${unknown} · केवल वर्ष वाले माह: ${broad}`],
  [/^Reviewed months: (\d+) \/ (\d+)$/, ([n,total]) => `जाँचे गए माह: ${n} / ${total}`],

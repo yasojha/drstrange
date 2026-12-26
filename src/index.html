@@ -90,20 +90,24 @@
  <div id="calibration-results" hidden></div>
 </section>
 <section id="blind-replay" class="blind-replay birth-time-panel" aria-labelledby="replay-title" hidden>
- <div class="reading-heading"><div><h2 id="replay-title">Blind Replay</h2><p class="muted">Freeze a past forecast before recording events. See hits, misses and false alarms, including the months that were not flagged.</p></div></div>
+ <div class="reading-heading"><div><h2 id="replay-title">Blind Replay</h2><p class="muted">Freeze a past or future forecast before recording events. See hits, misses and false alarms, including months that were not flagged.</p></div></div>
  <div class="replay-steps" aria-hidden="true"><span>1 · Freeze</span><span>2 · Record</span><span>3 · Reveal</span></div>
  <p class="small">Current calculated chart: <strong id="replay-current-chart" class="mono"></strong></p>
  <p id="replay-unknown" class="small" hidden>Unknown birth time: confirm a candidate before reviewing predictions.</p>
  <form id="replay-setup" class="replay-setup">
+  <label>Review mode<select id="replay-mode"><option value="past">Past events</option><option value="future">Future forecast</option></select></label>
   <label>Event to review<select id="replay-type"></select></label>
   <p id="replay-event-hint" class="small"></p>
   <div class="form-row"><label>From month<input id="replay-from" type="month" required></label><label>Through month<input id="replay-to" type="month" required></label></div>
   <p class="small" id="replay-eligible"></p>
-  <p class="small">Review up to 120 completed months, within the event’s age range. The fixed rule flags Strong or Super Strong only. Mid and no signal are not flagged. This tests unranked event-calibration signals, not the calendar’s top-ranked display.</p>
-  <label class="replay-check"><input type="checkbox" id="replay-independent"><span>To my knowledge, these event dates were not used to select this birth time or adjust the rules, and I have not checked this category’s forecast for this interval.</span></label>
-  <p class="small">Leave unchecked for an exploratory review of known events. A retrospective, self-reported review is not independent scientific validation.</p>
+  <p id="replay-past-help" class="small">Review up to 120 completed months, within the event’s age range. The fixed rule flags Strong or Super Strong only. Mid and no signal are not flagged. This tests unranked event-calibration signals, not the calendar’s top-ranked display.</p>
+  <label id="replay-attest" class="replay-check"><input type="checkbox" id="replay-independent"><span>To my knowledge, these event dates were not used to select this birth time or adjust the rules, and I have not checked this category’s forecast for this interval.</span></label>
+  <p id="replay-attest-help" class="small">Leave unchecked for an exploratory review of known events. A retrospective, self-reported review is not independent scientific validation.</p>
+  <p id="replay-future-help" class="small" hidden>Freeze up to 12 future calendar months using the same Strong or Super Strong rule. Save the private forecast file and return after the last month ends. Do not inspect the predictions beforehand.</p>
   <button class="primary" type="submit" id="replay-freeze">Freeze predictions</button>
  </form>
+ <div id="replay-import-area" class="replay-setup"><label>Original checksum (optional)<input type="text" id="replay-expected-digest" maxlength="64" autocomplete="off" spellcheck="false" placeholder="64-character SHA-256 checksum"></label><label>Open saved future forecast<input type="file" id="replay-import" accept=".json,application/json"></label><p class="small">The file stays on your device. It includes birth-chart inputs and predictions in readable form. The checksum detects edits if compared with an independently saved copy; it is not a trusted timestamp or proof of accuracy.</p></div>
+ <div id="replay-commitment" class="replay-setup" hidden><h3>Future forecast frozen</h3><p id="replay-commitment-date" class="small"></p><dl class="replay-archive-meta"><div><dt>Recorded on device (UTC)</dt><dd id="replay-created" class="mono"></dd></div><div><dt>Frozen rule version</dt><dd id="replay-version" class="mono"></dd></div><div><dt>Review after (UTC)</dt><dd id="replay-review-after" class="mono"></dd></div></dl><p id="replay-checksum-state" class="small" role="status"></p><p class="small">SHA-256 checksum:</p><p id="replay-digest" class="mono" style="overflow-wrap:anywhere"></p><button type="button" class="primary" id="replay-save-forecast">Download private forecast</button><p class="small">Keep the file and record the checksum separately before the forecast starts. Reopen this file here after the last month ends to review the original signals without recalculating them.</p></div>
  <p id="replay-status" class="small" role="status"></p>
  <button id="replay-reset" type="button" class="text-button" hidden>Start a new review</button>
  <p id="replay-chart-changed" class="replay-notice" hidden>The current chart changed. This review still uses its frozen chart.</p>

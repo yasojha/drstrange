@@ -171,6 +171,35 @@ Life timeline|जीवन समयरेखा
 Life signals|जीवन के संकेत
 This widget is not available yet.|यह परिणाम अभी उपलब्ध नहीं है।
 Blind Replay|निष्पक्ष पुनरावलोकन
+Freeze a past or future forecast before recording events. See hits, misses and false alarms, including months that were not flagged.|घटनाएँ दर्ज करने से पहले बीते या आगामी पूर्वानुमान स्थिर करें। सही मेल, छूटी घटनाएँ और गलत संकेत देखें, बिना संकेत वाले महीनों सहित।
+Review mode|जाँच का प्रकार
+Past events|बीती घटनाएँ
+Future forecast|आगामी पूर्वानुमान
+Freeze up to 12 future calendar months using the same Strong or Super Strong rule. Save the private forecast file and return after the last month ends. Do not inspect the predictions beforehand.|उसी प्रबल या अत्यंत प्रबल नियम से अगले 12 कैलेंडर माह तक के अनुमान स्थिर करें। निजी पूर्वानुमान फ़ाइल सहेजें और अंतिम माह के बाद लौटें। अनुमान पहले न देखें।
+Open saved future forecast|सहेजा हुआ आगामी पूर्वानुमान खोलें
+Original checksum (optional)|मूल चेकसम (वैकल्पिक)
+64-character SHA-256 checksum|64 अक्षरों का SHA-256 चेकसम
+Recorded on device (UTC)|डिवाइस पर दर्ज समय (UTC)
+Frozen rule version|स्थिर नियम संस्करण
+Review after (UTC)|इसके बाद जाँचें (UTC)
+Matches your separately saved checksum.|अलग सहेजे गए चेकसम से मेल है।
+File checksum is self-consistent; creation time is not independently verified.|फ़ाइल का चेकसम सही है; निर्माण समय स्वतंत्र रूप से सत्यापित नहीं है।
+Checking the private forecast file…|निजी पूर्वानुमान फ़ाइल जाँच रहे हैं…
+Saved checksum does not match the forecast file.|सहेजा गया चेकसम पूर्वानुमान फ़ाइल से मेल नहीं खाता।
+Saved file opened. Record what happened before revealing the original predictions.|सहेजी फ़ाइल खुल गई। मूल अनुमान देखने से पहले घटनाएँ दर्ज करें।
+The file stays on your device. It includes birth-chart inputs and predictions in readable form. The checksum detects edits if compared with an independently saved copy; it is not a trusted timestamp or proof of accuracy.|फ़ाइल आपके डिवाइस पर रहती है। इसमें जन्म कुंडली की जानकारी और अनुमान पढ़ने योग्य रूप में हैं। अलग सहेजे गए चेकसम से तुलना बदलाव पकड़ सकती है; यह विश्वसनीय समय प्रमाण या सटीकता का प्रमाण नहीं है।
+Future forecast frozen|आगामी पूर्वानुमान स्थिर
+SHA-256 checksum:|SHA-256 चेकसम:
+Download private forecast|निजी पूर्वानुमान डाउनलोड करें
+Keep the file and record the checksum separately before the forecast starts. Reopen this file here after the last month ends to review the original signals without recalculating them.|पूर्वानुमान शुरू होने से पहले फ़ाइल और चेकसम अलग से सहेजें। अंतिम माह समाप्त होने के बाद इसी फ़ाइल को यहाँ खोलकर बिना पुनर्गणना मूल संकेतों की जाँच करें।
+No future months in this event’s eligible age range.|इस घटना की पात्र आयु सीमा में कोई आगामी माह नहीं है।
+Choose whole future months within the next 12 months and event age range.|आगामी 12 महीनों और घटना की आयु सीमा के भीतर पूरे माह चुनें।
+Future predictions frozen. Download your forecast before leaving.|आगामी अनुमान स्थिर हैं। जाने से पहले पूर्वानुमान डाउनलोड करें।
+The forecast file could not be created. Try again.|पूर्वानुमान फ़ाइल नहीं बन सकी। पुनः प्रयास करें।
+Saved forecast verified. Record what happened before revealing the original predictions.|सहेजा पूर्वानुमान सत्यापित है। मूल अनुमान देखने से पहले वास्तविक घटनाएँ दर्ज करें।
+This forecast period has not ended. Return after the last month ends.|यह पूर्वानुमान अवधि अभी समाप्त नहीं हुई। अंतिम माह के बाद लौटें।
+Invalid or changed forecast file.|अमान्य या बदली हुई पूर्वानुमान फ़ाइल।
+Prospective forecast review|आगामी पूर्वानुमान की जाँच
 Freeze a past forecast before recording events. See hits, misses and false alarms, including the months that were not flagged.|घटनाएँ दर्ज करने से पहले पुराना पूर्वानुमान स्थिर करें। सही मेल, छूटी घटनाएँ और गलत संकेत देखें, उन महीनों सहित जिनमें संकेत नहीं थे।
 1 · Freeze|1 · स्थिर करें
 2 · Record|2 · दर्ज करें
