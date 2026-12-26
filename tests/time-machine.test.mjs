@@ -73,3 +73,17 @@ test('3D rings preserve angular coordinates and change perspective when rotated 
  const high=projectPoint({...point,z:.8},0,.6);
  assert.ok(high.y<projected.y);
 });
+
+test('selected instant highlights exactly one Pratyantardasha and changes at its exact boundary',()=>{
+ const model=makeTimeMachine(natal,input,A,now);
+ const current=model.at(now),end=current.pratyantar.pratyantarEnd;
+ assert.equal(current.pratyantarSchedule.length,9);
+ assert.ok(current.pratyantar.progress>=0&&current.pratyantar.progress<1);
+ const active=current.pratyantarSchedule.filter(row=>now>=row.pratyantarStart&&now<row.pratyantarEnd);
+ assert.equal(active.length,1);
+ assert.equal(active[0].pratyantar,current.pratyantar.planet.name);
+ const before=model.at(new Date(+end-1)),at=model.at(end);
+ assert.equal(before.pratyantar.planet.name,current.pratyantar.planet.name);
+ assert.equal(at.pratyantar.progress,0);
+ assert.notEqual(at.pratyantar.planet.name,before.pratyantar.planet.name);
+});

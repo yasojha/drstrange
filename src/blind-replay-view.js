@@ -1,14 +1,16 @@
 import {replayEventTypes,replayMonthLimits,replayMonths,scoreReplay} from './blind-replay.js';
+import {prospectiveLimits,prospectiveMonths,createProspectiveArchive,readProspectiveArchive} from './prospective-replay.js';
 
 const $=s=>document.querySelector(s);
 const panel=$('#blind-replay'),form=$('#replay-setup'),type=$('#replay-type'),start=$('#replay-from'),end=$('#replay-to');
+const mode=$('#replay-mode'),fileInput=$('#replay-import'),expectedDigest=$('#replay-expected-digest'),commitment=$('#replay-commitment');
 const review=$('#replay-observations'),results=$('#replay-results'),status=$('#replay-status');
 const freeze=$('#replay-freeze'),independent=$('#replay-independent'),reset=$('#replay-reset');
 const rows=$('#replay-months'),yearRows=$('#replay-years'),reveal=$('#replay-reveal');
 const states=[['unknown','Unknown'],['yes','Event happened'],['no','No event']];
 const outcomeLabels={hit:'Hit',miss:'Miss',falseAlarm:'False alarm',correctQuiet:'Correct quiet month',unknown:'Not reviewed',yearOnlyMonths:'Year-only review'};
 let chart,unknown=false,worker,snapshot,observations={},broad=new Set(),completed,attested=false,chartAtFreeze;
-let previousKey='';
+let previousKey='',archive,prospective=false,importing=false,generation=0;
 const chartKey=c=>JSON.stringify(['date','time','lat','lon','offset'].map(k=>String(c[k])));
 function el(tag,text,cls){
  const node=document.createElement(tag);
@@ -21,19 +23,21 @@ function formatMonth(month){return new Intl.DateTimeFormat('en-IN',{month:'short
 function chartLabel(c){return c.date+' · '+c.time+' · UTC'+(Number(c.offset)>=0?'+':'')+c.offset+' · '+Number(c.lat).toFixed(3)+'°, '+Number(c.lon).toFixed(3)+'°';}
 function setLock(locked){
  for(const control of form.querySelectorAll('input,select,button'))control.disabled=locked;
- reset.hidden=!locked;
+ reset.hidden=!locked;fileInput.disabled=expectedDigest.disabled=locked;
 }
 function updateLimits({keep=false}={}){
- if(snapshot||worker||!chart)return;
- const limits=unknown?null:replayMonthLimits(chart,type.value,new Date());
+ if(snapshot||worker||importing||!chart)return;
+ const future=mode.value==='future';
+ $('#replay-past-help').hidden=future;$('#replay-attest').hidden=future;$('#replay-attest-help').hidden=future;$('#replay-future-help').hidden=!future;
+ const limits=unknown?null:(future?prospectiveLimits:replayMonthLimits)(chart,type.value,new Date());
  $('#replay-unknown').hidden=!unknown;
  freeze.disabled=!limits;
  start.disabled=end.disabled=!limits;
- $('#replay-eligible').textContent=unknown?'Choose or confirm a birth time before freezing a review.':limits?'Eligible completed months: '+limits.first+' – '+limits.last:'No completed months in this event’s eligible age range.';
+ $('#replay-eligible').textContent=unknown?'Choose or confirm a birth time before freezing a review.':limits?(future?'Eligible future months: ':'Eligible completed months: ')+limits.first+' – '+limits.last:future?'No future months in this event’s eligible age range.':'No completed months in this event’s eligible age range.';
  if(limits){
   start.min=end.min=limits.first;start.max=end.max=limits.last;
-  if(!keep||!start.value||start.value<limits.first||start.value>limits.last)start.value=limits.suggestedFrom;
-  if(!keep||!end.value||end.value<limits.first||end.value>limits.last)end.value=limits.last;
+  if(!keep||!start.value||start.value<limits.first||start.value>limits.last)start.value=future?limits.first:limits.suggestedFrom;
+  if(!keep||!end.value||end.value<limits.first||end.value>limits.last)end.value=future?limits.suggestedTo:limits.last;
  }
  const selected=replayEventTypes.find(e=>e.id===type.value);
  $('#replay-event-hint').textContent=selected?.hint??'';
@@ -41,6 +45,7 @@ function updateLimits({keep=false}={}){
 for(const event of replayEventTypes) type.add(new Option(event.label,event.id));
 type.value='promotion';
 type.addEventListener('change',()=>{setStatus();updateLimits();});
+mode.addEventListener('change',()=>{setStatus();updateLimits();});
 
 export function renderBlindReplay(input){
  chart=Object.fromEntries(['date','time','lat','lon','offset'].map(k=>[k,input[k]]));
@@ -64,7 +69,7 @@ function stopWorker(){
  worker?.terminate();worker=undefined;status.removeAttribute('aria-busy');
 }
 function clearReview(){
- stopWorker();snapshot=undefined;completed=undefined;observations={};broad=new Set();chartAtFreeze=undefined;
+ generation++;importing=false;stopWorker();snapshot=undefined;completed=undefined;archive=undefined;prospective=false;commitment.hidden=true;fileInput.value='';expectedDigest.value='';observations={};broad=new Set();chartAtFreeze=undefined;
  review.hidden=true;results.hidden=true;$('#replay-chart-changed').hidden=true;
  rows.replaceChildren();yearRows.replaceChildren();$('#replay-result-table').replaceChildren();$('#replay-filter').value='all';independent.checked=false;setLock(false);setStatus();updateLimits({keep:true});
 }
@@ -72,27 +77,86 @@ reset.addEventListener('click',clearReview);
 
 form.addEventListener('submit',event=>{
  event.preventDefault();
- if(!chart||unknown||worker||snapshot)return;
- try{replayMonths(chart,type.value,start.value,end.value,new Date());}
+ if(!chart||unknown||worker||snapshot||importing)return;
+ prospective=mode.value==='future';
+ const asOf=new Date();
+ try{(prospective?prospectiveMonths:replayMonths)(chart,type.value,start.value,end.value,asOf);}
  catch(error){setStatus(error.message);return;}
- chartAtFreeze={...chart};attested=independent.checked;
+ chartAtFreeze={...chart};attested=!prospective&&independent.checked;
+ const current=++generation;
  setLock(true);setStatus('Freezing the chart and monthly signals…');status.setAttribute('aria-busy','true');
  try{
   const active=new Worker(new URL('./blind-replay-worker.js',import.meta.url),{type:'module'});
   worker=active;
-  active.onmessage=({data})=>{
+  active.onmessage=async({data})=>{
    if(worker!==active)return;
    stopWorker();
    if(data.type==='error'){setLock(false);setStatus(data.message);updateLimits({keep:true});return;}
    const next=data.snapshot;
    // Freeze the exact predictions before accepting any observations.
    snapshot=Object.freeze({...next,chart:Object.freeze(next.chart),months:Object.freeze(next.months.map(row=>Object.freeze(row)))});
-   setStatus('Predictions frozen and hidden. Enter what actually happened.');
-   renderObservationForm();
+   if(prospective){
+    try{
+     const nextArchive=await createProspectiveArchive(snapshot,asOf);
+     if(current!==generation)return;
+     archive=nextArchive;
+     const info=await readProspectiveArchive(archive);
+     if(current!==generation)return;
+     showCommitment(info);
+     setStatus('Future predictions frozen. Download your forecast before leaving.');
+    }catch{if(current===generation){clearReview();setStatus('The forecast file could not be created. Try again.');}}
+   }else{
+    setStatus('Predictions frozen and hidden. Enter what actually happened.');
+    renderObservationForm();
+   }
   };
   active.onerror=()=>{if(worker!==active)return;stopWorker();setLock(false);setStatus('The review could not finish. Try again.');updateLimits({keep:true});};
-  active.postMessage({input:chartAtFreeze,options:{type:type.value,from:start.value,to:end.value}});
+  active.postMessage({input:chartAtFreeze,options:{type:type.value,from:start.value,to:end.value,prospective,asOf}});
  }catch{stopWorker();setLock(false);setStatus('The review could not finish. Try again.');updateLimits({keep:true});}
+});
+
+function showCommitment(info){
+ $('#replay-digest').textContent=info.sha256;
+ $('#replay-commitment-date').textContent='Forecast period: '+info.snapshot.from+' – '+info.snapshot.to;
+ $('#replay-created').textContent=info.createdAt;
+ $('#replay-version').textContent=info.snapshot.version;
+ $('#replay-review-after').textContent=info.reviewAfter;
+ $('#replay-checksum-state').textContent=info.matchedSavedDigest?'Matches your separately saved checksum.':'File checksum is self-consistent; creation time is not independently verified.';
+ commitment.hidden=false;
+}
+function downloadJson(data,name){
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob),link=document.createElement('a');
+ link.href=url;link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+$('#replay-save-forecast').addEventListener('click',()=>{
+ if(archive)downloadJson(archive,'v-dimensions-future-forecast.json');
+});
+fileInput.addEventListener('change',async()=>{
+ const file=fileInput.files?.[0];if(!file||snapshot||worker||importing)return;
+ const current=++generation;
+ importing=true;setLock(true);setStatus('Checking the private forecast file…');
+ const expected=expectedDigest.value;
+ try{
+  if(file.size>1000000)throw Error('Invalid or changed forecast file.');
+  const parsed=JSON.parse(await file.text()),info=await readProspectiveArchive(parsed,new Date(),expected);
+  if(current!==generation)return;
+  importing=false;archive=parsed;prospective=true;attested=false;
+  mode.value='future';type.value=info.snapshot.type;start.value=info.snapshot.from;end.value=info.snapshot.to;
+  $('#replay-past-help').hidden=true;$('#replay-attest').hidden=true;$('#replay-attest-help').hidden=true;$('#replay-future-help').hidden=false;
+  $('#replay-event-hint').textContent=replayEventTypes.find(e=>e.id===type.value)?.hint??'';
+  $('#replay-eligible').textContent='';
+  snapshot=Object.freeze({...info.snapshot,chart:Object.freeze(info.snapshot.chart),months:Object.freeze(info.snapshot.months.map(row=>Object.freeze(row)))});
+  chartAtFreeze=snapshot.chart;
+  $('#replay-chart-changed').hidden=Boolean(chart&&chartKey(chart)===chartKey(chartAtFreeze)&&!unknown);
+  showCommitment(info);
+  if(info.ready){
+   setStatus('Saved file opened. Record what happened before revealing the original predictions.');
+   renderObservationForm();
+  }else setStatus('This forecast period has not ended. Return after the last month ends.');
+ }catch(error){
+  if(current===generation){clearReview();expectedDigest.value=expected;setStatus(error?.message==='Saved checksum does not match the forecast file.'?error.message:'Invalid or changed forecast file.');}
+ }
 });
 
 function observationCount(){
@@ -154,7 +218,7 @@ function metric(label,value,extra=''){
 }
 function renderReport(){
  const report=completed;
- $('#replay-review-kind').textContent=attested?'Self-reported reserved events':'Exploratory review';
+ $('#replay-review-kind').textContent=prospective?'Prospective forecast review':attested?'Self-reported reserved events':'Exploratory review';
  $('#replay-metrics').replaceChildren(metric('Hits',report.hit,'good'),metric('Misses',report.miss,'warn'),metric('False alarms',report.falseAlarm,'warn'),metric('Correct quiet months',report.correctQuiet),metric('Precision',pct(report.precision)),metric('Recall',pct(report.recall)),metric('Flagged month coverage',pct(report.coverage)),metric('Reviewed coverage',pct(report.reviewCoverage)));
  $('#replay-baseline').replaceChildren(
   metric('Actual hits',report.hit),metric('Expected random hits',report.expectedRandomHits===null?'—':report.expectedRandomHits.toFixed(2)),metric('Flags among reviewed months',pct(report.reviewedFlagCoverage))
@@ -194,6 +258,5 @@ $('#replay-filter').addEventListener('change',event=>{
 });
 $('#replay-download').addEventListener('click',()=>{
  if(!completed)return;
- const blob=new Blob([JSON.stringify({snapshot,observations,broadYears:[...broad],reservedSelfReport:attested,report:completed},null,2)],{type:'application/json'});
- const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='v-dimensions-replay.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ downloadJson({snapshot,observations,broadYears:[...broad],reservedSelfReport:attested,report:completed,...(archive?{forecastArchive:archive}:{})},'v-dimensions-replay.json');
 });

@@ -1,5 +1,5 @@
 import {SIGNS,chartAt,houseOf,wrap} from './engine.js';
-import {planetaryPeriod} from './kp.js';
+import {planetaryPeriod,pratyantardashaAt,vimshottariPratyantardashas} from './kp.js';
 import {solarReturn,solarLongitude,solarMonthReturn,munthaLongitude,segmentSignals} from './forecast.js';
 
 export const DAY=86400000;
@@ -113,6 +113,7 @@ export function makeTimeMachine(natal,input,A,now=new Date()){
   const transit=chartAt(instant,input.lat,input.lon,A);
   const planets=transit.planets.map(p=>({...p,house:houseOf(p.longitude,natal.ascendant)}));
   const period=planetaryPeriod(moon.longitude,birth,instant);
+  const sub=pratyantardashaAt(period,instant);
   const natalLord=name=>natal.planets.find(p=>p.name===name);
   const progress=(a,b)=>clamp((+instant-+a)/(+b-+a),0,1);
   const saturn=planets.find(p=>p.name==='Saturn'),jupiter=planets.find(p=>p.name==='Jupiter');
@@ -120,6 +121,8 @@ export function makeTimeMachine(natal,input,A,now=new Date()){
   return {instant,natal,planets,period,
    major:{planet:natalLord(period.maha),progress:progress(period.start,period.end)},
    minor:{planet:natalLord(period.bhukti),progress:progress(period.subStart,period.subEnd)},
+   pratyantar:{...sub,planet:natalLord(sub.pratyantar),progress:progress(sub.pratyantarStart,sub.pratyantarEnd)},
+   pratyantarSchedule:[...vimshottariPratyantardashas(period)],
    saturn,jupiter,saturnFromMoon,theme:monthlyThemes(instant),
    age:Math.floor((+instant-+birth)/(365.2425*DAY))};
  }

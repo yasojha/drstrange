@@ -232,6 +232,42 @@ The annual health-theme graph overlays strong self windows where it has plotted
 trend segments; the monthly chart and table use the same full-horizon interval
 data. No medical or mortality risk can be inferred from these categories.
 
+### Prospective validation
+
+Blind Replay supports a separate future-forecast mode. Choose up to 12
+complete upcoming calendar months within the event's existing age gates.
+The same unranked event-calibration rule, threshold and chart are frozen
+before the period starts. A local JSON download preserves the actual
+monthly signals, rule version, creation date, and salted SHA-256 digest;
+nothing is stored or uploaded automatically. Import the file after the
+last month ends, record known outcomes, then reveal and score the original
+signals with the existing hit/miss, false-alarm and coverage metrics.
+
+The recorded device timestamp, rule version and review cutoff are displayed.
+A separately retained checksum can optionally be entered when importing; a
+mismatch is rejected before observations are accepted. The checksum detects
+changes relative to a separately retained checksum;
+it is not independent timestamping, encryption, or proof that the forecast
+was created before the period. The file contains readable private chart
+inputs and predictions. Avoid looking at the data before recording outcomes,
+and retain the checksum separately if auditing the experiment. The device
+clock determines the local calendar cutoff. Prospective self-reports can
+help evaluate rules, but do not establish predictive accuracy.
+
+### Pratyantardasha timeline
+
+Time Machine now shows the active Mahadasha, Antardasha and Pratyantardasha,
+with a third progress ring and all nine Pratyantardasha intervals inside the
+selected Antardasha. Following [BPHS 51.1](https://www.siva.sh/brihat-parashara-hora-shastra/51/1)
+and [51.2](https://www.siva.sh/brihat-parashara-hora-shastra/51/2), the first
+subperiod has the Antardasha lord and subsequent lords follow the Vimshottari
+cycle; each duration is the parent interval multiplied by the planet's years
+divided by 120. Cumulative millisecond boundaries tile the parent exactly:
+inclusive start, exclusive end. The app retains its 365.2425-day year and
+birth UTC offset convention. Displayed times are truncated to seconds;
+precision of numerical dates does not imply predictive precision.
+The existing KP and event-calibration scores are unchanged.
+
 ## Proposed DynamoDB storage
 
 See [the DynamoDB storage design and versioned schema](infra/dynamodb/README.md).

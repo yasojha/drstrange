@@ -171,6 +171,35 @@ Life timeline|जीवन समयरेखा
 Life signals|जीवन के संकेत
 This widget is not available yet.|यह परिणाम अभी उपलब्ध नहीं है।
 Blind Replay|निष्पक्ष पुनरावलोकन
+Freeze a past or future forecast before recording events. See hits, misses and false alarms, including months that were not flagged.|घटनाएँ दर्ज करने से पहले बीते या आगामी पूर्वानुमान स्थिर करें। सही मेल, छूटी घटनाएँ और गलत संकेत देखें, बिना संकेत वाले महीनों सहित।
+Review mode|जाँच का प्रकार
+Past events|बीती घटनाएँ
+Future forecast|आगामी पूर्वानुमान
+Freeze up to 12 future calendar months using the same Strong or Super Strong rule. Save the private forecast file and return after the last month ends. Do not inspect the predictions beforehand.|उसी प्रबल या अत्यंत प्रबल नियम से अगले 12 कैलेंडर माह तक के अनुमान स्थिर करें। निजी पूर्वानुमान फ़ाइल सहेजें और अंतिम माह के बाद लौटें। अनुमान पहले न देखें।
+Open saved future forecast|सहेजा हुआ आगामी पूर्वानुमान खोलें
+Original checksum (optional)|मूल चेकसम (वैकल्पिक)
+64-character SHA-256 checksum|64 अक्षरों का SHA-256 चेकसम
+Recorded on device (UTC)|डिवाइस पर दर्ज समय (UTC)
+Frozen rule version|स्थिर नियम संस्करण
+Review after (UTC)|इसके बाद जाँचें (UTC)
+Matches your separately saved checksum.|अलग सहेजे गए चेकसम से मेल है।
+File checksum is self-consistent; creation time is not independently verified.|फ़ाइल का चेकसम सही है; निर्माण समय स्वतंत्र रूप से सत्यापित नहीं है।
+Checking the private forecast file…|निजी पूर्वानुमान फ़ाइल जाँच रहे हैं…
+Saved checksum does not match the forecast file.|सहेजा गया चेकसम पूर्वानुमान फ़ाइल से मेल नहीं खाता।
+Saved file opened. Record what happened before revealing the original predictions.|सहेजी फ़ाइल खुल गई। मूल अनुमान देखने से पहले घटनाएँ दर्ज करें।
+The file stays on your device. It includes birth-chart inputs and predictions in readable form. The checksum detects edits if compared with an independently saved copy; it is not a trusted timestamp or proof of accuracy.|फ़ाइल आपके डिवाइस पर रहती है। इसमें जन्म कुंडली की जानकारी और अनुमान पढ़ने योग्य रूप में हैं। अलग सहेजे गए चेकसम से तुलना बदलाव पकड़ सकती है; यह विश्वसनीय समय प्रमाण या सटीकता का प्रमाण नहीं है।
+Future forecast frozen|आगामी पूर्वानुमान स्थिर
+SHA-256 checksum:|SHA-256 चेकसम:
+Download private forecast|निजी पूर्वानुमान डाउनलोड करें
+Keep the file and record the checksum separately before the forecast starts. Reopen this file here after the last month ends to review the original signals without recalculating them.|पूर्वानुमान शुरू होने से पहले फ़ाइल और चेकसम अलग से सहेजें। अंतिम माह समाप्त होने के बाद इसी फ़ाइल को यहाँ खोलकर बिना पुनर्गणना मूल संकेतों की जाँच करें।
+No future months in this event’s eligible age range.|इस घटना की पात्र आयु सीमा में कोई आगामी माह नहीं है।
+Choose whole future months within the next 12 months and event age range.|आगामी 12 महीनों और घटना की आयु सीमा के भीतर पूरे माह चुनें।
+Future predictions frozen. Download your forecast before leaving.|आगामी अनुमान स्थिर हैं। जाने से पहले पूर्वानुमान डाउनलोड करें।
+The forecast file could not be created. Try again.|पूर्वानुमान फ़ाइल नहीं बन सकी। पुनः प्रयास करें।
+Saved forecast verified. Record what happened before revealing the original predictions.|सहेजा पूर्वानुमान सत्यापित है। मूल अनुमान देखने से पहले वास्तविक घटनाएँ दर्ज करें।
+This forecast period has not ended. Return after the last month ends.|यह पूर्वानुमान अवधि अभी समाप्त नहीं हुई। अंतिम माह के बाद लौटें।
+Invalid or changed forecast file.|अमान्य या बदली हुई पूर्वानुमान फ़ाइल।
+Prospective forecast review|आगामी पूर्वानुमान की जाँच
 Freeze a past forecast before recording events. See hits, misses and false alarms, including the months that were not flagged.|घटनाएँ दर्ज करने से पहले पुराना पूर्वानुमान स्थिर करें। सही मेल, छूटी घटनाएँ और गलत संकेत देखें, उन महीनों सहित जिनमें संकेत नहीं थे।
 1 · Freeze|1 · स्थिर करें
 2 · Record|2 · दर्ज करें
@@ -375,6 +404,16 @@ Gochar context|गोचर का संदर्भ
 Saturn from natal Moon|जन्म चंद्रमा से शनि
 Mahadasha progress|महादशा की प्रगति
 Antardasha progress|अंतर्दशा की प्रगति
+Pratyantardasha|प्रत्यंतरदशा
+Pratyantardasha progress|प्रत्यंतरदशा की प्रगति
+Start|आरंभ
+End|अंत
+Days|दिन
+Status|स्थिति
+Active|सक्रिय
+All nine Pratyantardashas in the active Antardasha|सक्रिय अंतर्दशा की सभी नौ प्रत्यंतरदशाएँ
+The highlighted period contains the selected instant. Start is inclusive, end is exclusive. Dates use the selected chart’s fixed birth UTC offset; seconds show the calculated boundary, not predictive precision.|चिह्नित अवधि में चुना हुआ समय आता है। आरंभ शामिल है, अंत शामिल नहीं है। तारीखें जन्म के निश्चित UTC अंतर पर आधारित हैं; सेकंड गणितीय सीमा दिखाते हैं, भविष्यवाणी की सटीकता नहीं।
+Pratyantardasha divides the Antardasha in the same nine-lord sequence, beginning with its lord. Each duration is the Antardasha span × the planet’s Vimshottari years ÷ 120. This is traditional timing context, not an extra prediction score.|प्रत्यंतरदशा अंतर्दशा के स्वामी से शुरू होकर उसी नौ ग्रहों के क्रम में विभाजित होती है। अवधि = अंतर्दशा की अवधि × ग्रह के विंशोत्तरी वर्ष ÷ 120। यह पारंपरिक काल गणना है, अतिरिक्त भविष्यवाणी स्कोर नहीं।
 Compare all nine natal and transit planets|सभी नौ जन्म और गोचर ग्रहों की तुलना करें
 Natal position|जन्म स्थिति
 Gochar position|गोचर स्थिति
@@ -387,7 +426,7 @@ A separate nine-instant check used Swiss Ephemeris 2.10.03, Lahiri sidereal mode
 Swiss Ephemeris programming reference|Swiss Ephemeris प्रोग्रामिंग संदर्भ
 . The second engine is used only for test reference values; the app remains browser-local.|। दूसरा इंजन केवल परीक्षण के संदर्भ मानों के लिए है; ऐप ब्राउज़र में ही चलता है।
 How the time machine works|समय यात्रा की गणना
-Rotatable 3D chart of natal houses, transit planets and two dasha progress rings. Use arrow keys to rotate.|जन्म भावों, गोचर ग्रहों और दशा प्रगति के दो वलयों की घुमाने योग्य त्रिआयामी कुंडली। तीर कुंजियों से घुमाएँ।
+Rotatable 3D chart of natal houses, transit planets and three dasha progress rings. Use arrow keys to rotate.|जन्म भावों, गोचर ग्रहों और दशा प्रगति के तीन वलयों की घुमाने योग्य त्रिआयामी कुंडली। तीर कुंजियों से घुमाएँ।
 All angles use the existing approximate Lahiri sidereal chart, mean nodes and whole-sign natal houses. The outer ring shows geocentric transit longitude at the selected instant, not true physical distance. Dasha arcs show elapsed portions of the active Vimshottari periods. The calculation uses a 365.2425-day year. Local times use the entered birth UTC offset throughout.|सभी कोण मौजूदा अनुमानित लाहिड़ी निरयन कुंडली, मध्यम राहु-केतु और पूर्ण राशि जन्म भावों का उपयोग करते हैं। बाहरी वलय चुने समय का भूकेन्द्रित गोचर देशांतर दिखाता है, वास्तविक दूरी नहीं। दशा चाप सक्रिय विंशोत्तरी अवधि का बीता भाग दिखाते हैं। गणना में 365.2425 दिन का वर्ष है। सभी स्थानीय समय जन्म के UTC अंतर पर आधारित हैं।
 Monthly themes use the existing Tajika annual and solar-month return agreement, weighted by overlap with the selected calendar month. Return charts use the birthplace for consistency. The Dasha and Gochar context shows the active periods and actual chart placements separately; it does not create a new predictive score. The interpretations are not verified predictions.|मासिक संकेत मौजूदा ताजिक वर्ष और सौर मास कुंडली के मेल पर आधारित हैं, चुने कैलेंडर माह में अवधि के अनुपात से। सभी वर्ष और मास कुंडलियाँ जन्मस्थान पर आधारित हैं। दशा और गोचर सक्रिय काल और ग्रह स्थितियाँ अलग दिखाते हैं; कोई नया भविष्यवाणी स्कोर नहीं बनाते। इन व्याख्याओं की पुष्टि नहीं हुई है।
 Birth date is beyond the supported time-machine range.|जन्म तिथि समय यात्रा की समर्थित सीमा के बाहर है।
