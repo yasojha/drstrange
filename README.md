@@ -243,7 +243,10 @@ nothing is stored or uploaded automatically. Import the file after the
 last month ends, record known outcomes, then reveal and score the original
 signals with the existing hit/miss, false-alarm and coverage metrics.
 
-The checksum detects changes relative to a separately retained checksum;
+The recorded device timestamp, rule version and review cutoff are displayed.
+A separately retained checksum can optionally be entered when importing; a
+mismatch is rejected before observations are accepted. The checksum detects
+changes relative to a separately retained checksum;
 it is not independent timestamping, encryption, or proof that the forecast
 was created before the period. The file contains readable private chart
 inputs and predictions. Avoid looking at the data before recording outcomes,

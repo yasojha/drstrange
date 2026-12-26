@@ -48,7 +48,7 @@ export async function createProspectiveArchive(snapshot,asOf=new Date()){
  const payload={format:FORMAT,createdAt:asOf.toISOString(),salt,snapshot:frozen};
  return {payload,sha256:await digest(payload)};
 }
-export async function readProspectiveArchive(archive,asOf=new Date()){
+export async function readProspectiveArchive(archive,asOf=new Date(),expectedDigest=''){
  const p=archive?.payload,s=p?.snapshot;
  const invalid=()=>Error('Invalid or changed forecast file.');
  if(p?.format!==FORMAT||!s||!/^[a-f0-9]{64}$/.test(archive.sha256??'')||
@@ -57,18 +57,26 @@ export async function readProspectiveArchive(archive,asOf=new Date()){
     typeof s.version!=='string'||!s.version||s.threshold!=='Strong or Super Strong'||
     !replayEventTypes.some(e=>e.id===s.type)||!s.chart||typeof s.chart.date!=='string'||
     typeof s.chart.time!=='string'||!Number.isFinite(Number(s.chart.offset))||
-    Math.abs(Number(s.chart.offset))>14||!Number.isFinite(Number(s.chart.lat))||
+    Number(s.chart.offset)<-12||Number(s.chart.offset)>14||!Number.isFinite(Number(s.chart.lat))||
     Math.abs(Number(s.chart.lat))>65||!Number.isFinite(Number(s.chart.lon))||
     Math.abs(Number(s.chart.lon))>180||!Array.isArray(s.months))throw invalid();
  if(await digest(p)!==archive.sha256)throw invalid();
+ const expected=String(expectedDigest).trim().toLowerCase();
+ if(expected&&expected!==archive.sha256)throw Error('Saved checksum does not match the forecast file.');
+
  let months;
  try{months=prospectiveMonths(s.chart,s.type,s.from,s.to,new Date(p.createdAt));}
  catch{throw invalid();}
  if(s.months.length!==months.length||s.months.some((row,i)=>row?.month!==months[i]||
-    ![null,'Mid','Strong','Super Strong'].includes(row.level)||row.flagged!==isHighSignal(row.level)))throw invalid();
+    ![null,'Mid','Strong','Super Strong'].includes(row.level)||row.flagged!==isHighSignal(row.level)||
+    (row.level===null?row.window!==null:
+     !row.window||typeof row.window.start!=='string'||typeof row.window.end!=='string'||
+     !Number.isFinite(+new Date(row.window.start))||!Number.isFinite(+new Date(row.window.end))||
+     +new Date(row.window.start)>=+new Date(row.window.end)||!Array.isArray(row.window.evidence)||
+     row.window.evidence.some(item=>typeof item!=='string'&&typeof item?.reason!=='string'))))throw invalid();
  // Rule changes never trigger recalculation. Stored predictions are compared
  // as recorded, with the archived rule version.
  const snapshot={...s,label:replayEventTypes.find(e=>e.id===s.type).label};
  const ready=+asOf>=+periodEnd(s.to,s.chart.offset);
- return {snapshot,ready,reviewAfter:periodEnd(s.to,s.chart.offset).toISOString(),createdAt:p.createdAt,sha256:archive.sha256};
+ return {snapshot,ready,reviewAfter:periodEnd(s.to,s.chart.offset).toISOString(),createdAt:p.createdAt,sha256:archive.sha256,matchedSavedDigest:Boolean(expected)};
 }

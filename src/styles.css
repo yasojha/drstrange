@@ -899,3 +899,6 @@ body.mobile-nav-open{overflow:hidden}
 }
 #replay-attest[hidden]{display:none!important}
 #replay-import{max-width:100%}
+.replay-archive-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin:8px 0}
+.replay-archive-meta div{min-width:0}.replay-archive-meta dt{color:var(--muted);font-size:.8rem}.replay-archive-meta dd{margin:3px 0;overflow-wrap:anywhere;font-size:.8rem}
+#replay-expected-digest{max-width:100%;font-family:monospace}

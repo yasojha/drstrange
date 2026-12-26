@@ -49,3 +49,12 @@ test('archive rejects modified flag, chart, date and invalid digest',async()=>{
   await assert.rejects(readProspectiveArchive(copy,new Date('2027-04-01T00:00Z')),/Invalid or changed/);
  }
 });
+
+test('a separately retained checksum is optional and must match if entered',async()=>{
+ const snapshot=makeProspectiveSnapshot(chart,globalThis.Astronomy,options);
+ const archive=await createProspectiveArchive(snapshot,asOf);
+ const reviewDate=new Date('2027-04-01T00:00:00Z');
+ assert.equal((await readProspectiveArchive(archive,reviewDate)).matchedSavedDigest,false);
+ assert.equal((await readProspectiveArchive(archive,reviewDate,archive.sha256.toUpperCase())).matchedSavedDigest,true);
+ await assert.rejects(readProspectiveArchive(archive,reviewDate,'0'.repeat(64)),/does not match/);
+});

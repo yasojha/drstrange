@@ -177,6 +177,16 @@ Past events|बीती घटनाएँ
 Future forecast|आगामी पूर्वानुमान
 Freeze up to 12 future calendar months using the same Strong or Super Strong rule. Save the private forecast file and return after the last month ends. Do not inspect the predictions beforehand.|उसी प्रबल या अत्यंत प्रबल नियम से अगले 12 कैलेंडर माह तक के अनुमान स्थिर करें। निजी पूर्वानुमान फ़ाइल सहेजें और अंतिम माह के बाद लौटें। अनुमान पहले न देखें।
 Open saved future forecast|सहेजा हुआ आगामी पूर्वानुमान खोलें
+Original checksum (optional)|मूल चेकसम (वैकल्पिक)
+64-character SHA-256 checksum|64 अक्षरों का SHA-256 चेकसम
+Recorded on device (UTC)|डिवाइस पर दर्ज समय (UTC)
+Frozen rule version|स्थिर नियम संस्करण
+Review after (UTC)|इसके बाद जाँचें (UTC)
+Matches your separately saved checksum.|अलग सहेजे गए चेकसम से मेल है।
+File checksum is self-consistent; creation time is not independently verified.|फ़ाइल का चेकसम सही है; निर्माण समय स्वतंत्र रूप से सत्यापित नहीं है।
+Checking the private forecast file…|निजी पूर्वानुमान फ़ाइल जाँच रहे हैं…
+Saved checksum does not match the forecast file.|सहेजा गया चेकसम पूर्वानुमान फ़ाइल से मेल नहीं खाता।
+Saved file opened. Record what happened before revealing the original predictions.|सहेजी फ़ाइल खुल गई। मूल अनुमान देखने से पहले घटनाएँ दर्ज करें।
 The file stays on your device. It includes birth-chart inputs and predictions in readable form. The checksum detects edits if compared with an independently saved copy; it is not a trusted timestamp or proof of accuracy.|फ़ाइल आपके डिवाइस पर रहती है। इसमें जन्म कुंडली की जानकारी और अनुमान पढ़ने योग्य रूप में हैं। अलग सहेजे गए चेकसम से तुलना बदलाव पकड़ सकती है; यह विश्वसनीय समय प्रमाण या सटीकता का प्रमाण नहीं है।
 Future forecast frozen|आगामी पूर्वानुमान स्थिर
 SHA-256 checksum:|SHA-256 चेकसम:
