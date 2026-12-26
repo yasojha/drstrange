@@ -20,12 +20,12 @@ function appendSvg(tag,attrs,parent,text){
  if(text!==undefined)n.textContent=text;
  parent.append(n);return n;
 }
-function formatLocal(at){
+function formatLocal(at,seconds=false){
  const local=new Date(+at+machine.bounds.shift);
  const date=new Intl.DateTimeFormat('en-IN',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(local);
- return date+' · '+local.toISOString().slice(11,16);
+ return date+' · '+local.toISOString().slice(11,seconds?19:16);
 }
-function rangeText(a,b){return formatLocal(a)+' – '+formatLocal(b);}
+function rangeText(a,b,seconds=false){return formatLocal(a,seconds)+' – '+formatLocal(b,seconds);}
 function renderScene(){
  if(!frame)return;
  svg.replaceChildren();
@@ -65,12 +65,13 @@ function renderScene(){
  ring(inner,-.24,'#a2b5ff',1.7,.85);ring(inner,.26,'#35576c',1,.5);
  // Chronological progress arcs sit at separate heights above the two planetary rings.
  const dashaStart=ascSign*30;
- for(const [r,z,v,color] of [[.70,.80,frame.major.progress,'#c4a3ff'],[.45,.80,frame.minor.progress,'#f4c58e']]){
+ for(const [r,z,v,color] of [[.84,.80,frame.major.progress,'#c4a3ff'],[.56,.80,frame.minor.progress,'#f4c58e'],[.32,.80,frame.pratyantar.progress,'#79e6e1']]){
   ring(r,z,'#49576f',4,.65);
   if(v>0)appendSvg('path',{d:path(r,z,dashaStart,dashaStart+360*v),stroke:color,'stroke-width':6,'stroke-linecap':'round',fill:'none'},svg);
  }
  const majorCenter=point(0,0,.80);
- appendSvg('text',{x:majorCenter.x,y:majorCenter.y-4,'text-anchor':'middle','font-size':15,fill:'#e5d5ff','font-weight':700},svg,short[frame.period.maha]+' / '+short[frame.period.bhukti]);
+ appendSvg('text',{x:majorCenter.x,y:majorCenter.y-3,'text-anchor':'middle','font-size':12,fill:'#e5d5ff','font-weight':700},svg,short[frame.period.maha]+' / '+short[frame.period.bhukti]);
+ appendSvg('text',{x:majorCenter.x,y:majorCenter.y+11,'text-anchor':'middle','font-size':11,fill:'#79e6e1','font-weight':700},svg,short[frame.pratyantar.pratyantar]);
  // Planet positions use exact longitude; label callouts may move to avoid collisions.
  const markers=[];
  for(const [kind,planets,r,z] of [['natal',chart.planets,inner,-.24],['transit',frame.planets,outer,.26]]){
@@ -118,13 +119,21 @@ function renderTheme(){
  $('#machine-saturn-phase').textContent=saturnPhase||'Saturn from natal Moon · House '+moonHouse;
  $('#machine-jupiter').textContent='Jupiter · '+SIGNS[frame.jupiter.sign]+' · House '+frame.jupiter.house;
  $('#machine-jupiter-theme').textContent=houseTopics[frame.jupiter.house-1];
- const {period,major,minor}=frame;
- for(const [id,data,start,end] of [['major',major,period.start,period.end],['minor',minor,period.subStart,period.subEnd]]){
+ const {period,major,minor,pratyantar}=frame;
+ for(const [id,data,start,end] of [['major',major,period.start,period.end],['minor',minor,period.subStart,period.subEnd],['pratyantar',pratyantar,pratyantar.pratyantarStart,pratyantar.pratyantarEnd]]){
   $('#machine-'+id+'-name').textContent=data.planet.name;
-  $('#machine-'+id+'-dates').textContent=rangeText(start,end);
+  $('#machine-'+id+'-dates').textContent=rangeText(start,end,id==='pratyantar');
   $('#machine-'+id+'-house').textContent='Natal house '+data.planet.house+' · '+houseTopics[data.planet.house-1];
   $('#machine-'+id+'-progress').value=data.progress*100;
  }
+ $('#machine-pratyantar-rows').replaceChildren(...frame.pratyantarSchedule.map(row=>{
+  const active=row.pratyantar===pratyantar.pratyantar;
+  const tr=elem('tr',undefined,active?'machine-active-period':'');
+  if(active)tr.setAttribute('aria-current','true');
+  const duration=((+row.pratyantarEnd-+row.pratyantarStart)/DAY).toFixed(1);
+  for(const value of [row.pratyantar,formatLocal(row.pratyantarStart,true),formatLocal(row.pratyantarEnd,true),duration,active?'Active':'—'])tr.append(elem('td',value));
+  return tr;
+ }));
 }
 function renderHouse(){
  if(!frame)return;

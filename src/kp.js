@@ -50,6 +50,30 @@ export function* vimshottariAntardashas({maha,start,end}){
  }
 }
 
+/** BPHS 51.1–2: each Pratyantardasha is its parent Antardasha span
+ * multiplied by that lord's Vimshottari years / 120; begin with the parent
+ * lord and follow the same nine-planet cycle. Boundaries are half-open.
+ * Round cumulative offsets, not individual durations, so no gaps accrue. */
+export function* vimshottariPratyantardashas({bhukti,subStart,subEnd}){
+ const first=ORDER.indexOf(bhukti),duration=+subEnd-+subStart;
+ if(first<0||!Number.isFinite(duration)||duration<=0)throw Error('Invalid Antardasha interval.');
+ let elapsed=0,pratyantarStart=new Date(subStart);
+ for(let i=0;i<ORDER.length;i++){
+  const pratyantar=ORDER[(first+i)%ORDER.length];
+  elapsed+=YEARS[pratyantar];
+  const pratyantarEnd=new Date(+subStart+Math.round(duration*elapsed/120));
+  yield {pratyantar,pratyantarStart,pratyantarEnd};
+  pratyantarStart=pratyantarEnd;
+ }
+}
+export function pratyantardashaAt(antardasha,at){
+ if(!Number.isFinite(+at))throw Error('Invalid selected instant.');
+ for(const period of vimshottariPratyantardashas(antardasha)){
+  if(at>=period.pratyantarStart&&at<period.pratyantarEnd)return period;
+ }
+ throw Error('Date is outside selected Antardasha.');
+}
+
 export function planetaryPeriod(moonLongitude,birth,at){
  if(!Number.isFinite(+at))throw Error('Invalid selected instant.');
  for(const major of vimshottariMahadashas(moonLongitude,birth)){

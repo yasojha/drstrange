@@ -52,3 +52,39 @@ test('major and minor periods use half-open intervals at exact millisecond bound
  assert.equal(at(+initial.end+1).bhukti,'Venus');
  assert.throws(()=>at(+b-1),/outside supported/);
 });
+
+test('Pratyantardasha subdivisions follow BPHS proportions, order and exact boundaries',async()=>{
+ const {vimshottariPratyantardashas,pratyantardashaAt}=await import('../src/kp.js');
+ const start=new Date('2027-01-01T00:00:00.000Z');
+ // Independent BPHS example: 108-day Sun Antardasha, Moon gets 9 days.
+ const day=86400000,antardasha={bhukti:'Sun',subStart:start,subEnd:new Date(+start+108*day)};
+ const rows=[...vimshottariPratyantardashas(antardasha)];
+ assert.deepEqual(rows.map(r=>r.pratyantar),['Sun','Moon','Mars','Rahu','Jupiter','Saturn','Mercury','Ketu','Venus']);
+ assert.equal(+rows[0].pratyantarEnd,+start+5.4*day);
+ assert.equal(+rows[1].pratyantarEnd-+rows[1].pratyantarStart,9*day);
+ assert.equal(+rows[8].pratyantarEnd,+antardasha.subEnd);
+ for(let i=0;i<rows.length;i++){
+  const row=rows[i];
+  assert.equal(pratyantardashaAt(antardasha,row.pratyantarStart).pratyantar,row.pratyantar);
+  assert.equal(pratyantardashaAt(antardasha,new Date(+row.pratyantarEnd-1)).pratyantar,row.pratyantar);
+  if(i<8)assert.equal(+row.pratyantarEnd,+rows[i+1].pratyantarStart);
+ }
+ assert.throws(()=>pratyantardashaAt(antardasha,antardasha.subEnd),/outside/);
+});
+
+test('all Antardasha lords produce gap-free nine-part timelines with rounded cumulative boundaries',async()=>{
+ const {vimshottariMahadashas,vimshottariAntardashas,vimshottariPratyantardashas}=await import('../src/kp.js');
+ const birth=new Date('2000-01-01T00:00:00.000Z');
+ for(const major of [...vimshottariMahadashas(0,birth)].slice(0,9)){
+  for(const minor of vimshottariAntardashas(major)){
+   const rows=[...vimshottariPratyantardashas(minor)];
+   assert.equal(rows.length,9);
+   assert.equal(rows[0].pratyantar,minor.bhukti);
+   assert.equal(new Set(rows.map(r=>r.pratyantar)).size,9);
+   assert.equal(+rows[0].pratyantarStart,+minor.subStart);
+   assert.equal(+rows.at(-1).pratyantarEnd,+minor.subEnd);
+   for(let i=0;i<8;i++)assert.equal(+rows[i].pratyantarEnd,+rows[i+1].pratyantarStart);
+   assert.equal(rows.reduce((s,r)=>s+(+r.pratyantarEnd-+r.pratyantarStart),0),+minor.subEnd-+minor.subStart);
+  }
+ }
+});
