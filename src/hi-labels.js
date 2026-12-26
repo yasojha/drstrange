@@ -404,6 +404,16 @@ Gochar context|गोचर का संदर्भ
 Saturn from natal Moon|जन्म चंद्रमा से शनि
 Mahadasha progress|महादशा की प्रगति
 Antardasha progress|अंतर्दशा की प्रगति
+Pratyantardasha|प्रत्यंतरदशा
+Pratyantardasha progress|प्रत्यंतरदशा की प्रगति
+Start|आरंभ
+End|अंत
+Days|दिन
+Status|स्थिति
+Active|सक्रिय
+All nine Pratyantardashas in the active Antardasha|सक्रिय अंतर्दशा की सभी नौ प्रत्यंतरदशाएँ
+The highlighted period contains the selected instant. Start is inclusive, end is exclusive. Dates use the selected chart’s fixed birth UTC offset; seconds show the calculated boundary, not predictive precision.|चिह्नित अवधि में चुना हुआ समय आता है। आरंभ शामिल है, अंत शामिल नहीं है। तारीखें जन्म के निश्चित UTC अंतर पर आधारित हैं; सेकंड गणितीय सीमा दिखाते हैं, भविष्यवाणी की सटीकता नहीं।
+Pratyantardasha divides the Antardasha in the same nine-lord sequence, beginning with its lord. Each duration is the Antardasha span × the planet’s Vimshottari years ÷ 120. This is traditional timing context, not an extra prediction score.|प्रत्यंतरदशा अंतर्दशा के स्वामी से शुरू होकर उसी नौ ग्रहों के क्रम में विभाजित होती है। अवधि = अंतर्दशा की अवधि × ग्रह के विंशोत्तरी वर्ष ÷ 120। यह पारंपरिक काल गणना है, अतिरिक्त भविष्यवाणी स्कोर नहीं।
 Compare all nine natal and transit planets|सभी नौ जन्म और गोचर ग्रहों की तुलना करें
 Natal position|जन्म स्थिति
 Gochar position|गोचर स्थिति
@@ -416,7 +426,7 @@ A separate nine-instant check used Swiss Ephemeris 2.10.03, Lahiri sidereal mode
 Swiss Ephemeris programming reference|Swiss Ephemeris प्रोग्रामिंग संदर्भ
 . The second engine is used only for test reference values; the app remains browser-local.|। दूसरा इंजन केवल परीक्षण के संदर्भ मानों के लिए है; ऐप ब्राउज़र में ही चलता है।
 How the time machine works|समय यात्रा की गणना
-Rotatable 3D chart of natal houses, transit planets and two dasha progress rings. Use arrow keys to rotate.|जन्म भावों, गोचर ग्रहों और दशा प्रगति के दो वलयों की घुमाने योग्य त्रिआयामी कुंडली। तीर कुंजियों से घुमाएँ।
+Rotatable 3D chart of natal houses, transit planets and three dasha progress rings. Use arrow keys to rotate.|जन्म भावों, गोचर ग्रहों और दशा प्रगति के तीन वलयों की घुमाने योग्य त्रिआयामी कुंडली। तीर कुंजियों से घुमाएँ।
 All angles use the existing approximate Lahiri sidereal chart, mean nodes and whole-sign natal houses. The outer ring shows geocentric transit longitude at the selected instant, not true physical distance. Dasha arcs show elapsed portions of the active Vimshottari periods. The calculation uses a 365.2425-day year. Local times use the entered birth UTC offset throughout.|सभी कोण मौजूदा अनुमानित लाहिड़ी निरयन कुंडली, मध्यम राहु-केतु और पूर्ण राशि जन्म भावों का उपयोग करते हैं। बाहरी वलय चुने समय का भूकेन्द्रित गोचर देशांतर दिखाता है, वास्तविक दूरी नहीं। दशा चाप सक्रिय विंशोत्तरी अवधि का बीता भाग दिखाते हैं। गणना में 365.2425 दिन का वर्ष है। सभी स्थानीय समय जन्म के UTC अंतर पर आधारित हैं।
 Monthly themes use the existing Tajika annual and solar-month return agreement, weighted by overlap with the selected calendar month. Return charts use the birthplace for consistency. The Dasha and Gochar context shows the active periods and actual chart placements separately; it does not create a new predictive score. The interpretations are not verified predictions.|मासिक संकेत मौजूदा ताजिक वर्ष और सौर मास कुंडली के मेल पर आधारित हैं, चुने कैलेंडर माह में अवधि के अनुपात से। सभी वर्ष और मास कुंडलियाँ जन्मस्थान पर आधारित हैं। दशा और गोचर सक्रिय काल और ग्रह स्थितियाँ अलग दिखाते हैं; कोई नया भविष्यवाणी स्कोर नहीं बनाते। इन व्याख्याओं की पुष्टि नहीं हुई है।
 Birth date is beyond the supported time-machine range.|जन्म तिथि समय यात्रा की समर्थित सीमा के बाहर है।

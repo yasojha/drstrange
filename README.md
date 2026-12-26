@@ -253,3 +253,17 @@ inputs and predictions. Avoid looking at the data before recording outcomes,
 and retain the checksum separately if auditing the experiment. The device
 clock determines the local calendar cutoff. Prospective self-reports can
 help evaluate rules, but do not establish predictive accuracy.
+
+### Pratyantardasha timeline
+
+Time Machine now shows the active Mahadasha, Antardasha and Pratyantardasha,
+with a third progress ring and all nine Pratyantardasha intervals inside the
+selected Antardasha. Following [BPHS 51.1](https://www.siva.sh/brihat-parashara-hora-shastra/51/1)
+and [51.2](https://www.siva.sh/brihat-parashara-hora-shastra/51/2), the first
+subperiod has the Antardasha lord and subsequent lords follow the Vimshottari
+cycle; each duration is the parent interval multiplied by the planet's years
+divided by 120. Cumulative millisecond boundaries tile the parent exactly:
+inclusive start, exclusive end. The app retains its 365.2425-day year and
+birth UTC offset convention. Displayed times are truncated to seconds;
+precision of numerical dates does not imply predictive precision.
+The existing KP and event-calibration scores are unchanged.
