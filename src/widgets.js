@@ -3,7 +3,7 @@ const key='v-dimensions.collapsed-widgets';
 const definitions=[
  ['.birth-card','h2','Birth details'],['#birth-time-dial','.birth-time-heading','Birth time dial'],
  ['#event-calibration','.birth-time-heading','Event Calibration'],['#blind-replay','.reading-heading','Blind Replay'],['#appearance','.profile-panel-heading','Appearance cues'],
- ['#mind-map','.profile-panel-heading','Mind map'],['#kundali-output','.card-heading','Kundali'],['#divisional-charts','.card-heading','Divisional kundalis'],
+ ['#mind-map','.profile-panel-heading','Mind map'],['#kundali-output','.card-heading','Kundali'],['#divisional-charts','.card-heading','Divisional kundalis'],['#bhav-chalit','.card-heading','Bhav Chalit'],
  ['#time-machine','.reading-heading','Kundali time machine'],['#family-check','h2','Family count check'],['#astrocartography','.reading-heading','Astrocartography'],
  ['#insight-dashboard','.reading-heading','Life signals'],['#life-section','.reading-heading','Life timeline'],
  ['.unified-headlines','.reading-heading','Big turning points'],['.life-chart-panel','.life-chart-heading','Past and future calendar']

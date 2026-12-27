@@ -916,3 +916,13 @@ body.mobile-nav-open{overflow:hidden}
 .varga-sensitivity dd{margin:6px 0 0;font-size:13px;color:var(--ink);overflow-wrap:anywhere}
 .varga-panel a{text-decoration:underline}
 .varga-panel .table-scroll{max-width:100%}
+
+.bhava-panel{min-width:0}
+.bhava-panel .kundali .cell{cursor:default;pointer-events:none}
+.bhava-panel .kundali g.selected .cell{fill:var(--positive-bg);stroke:var(--positive-border);stroke-width:2}
+.bhava-panel a{text-decoration:underline}
+.bhava-count{font-size:13px;color:var(--muted);padding:9px 0;margin:0}
+.bhava-count strong{font-size:20px;color:var(--accent)}
+.bhava-panel .bhava-moved{background:var(--positive-bg)}
+.bhava-panel .bhava-moved td:nth-child(4),.bhava-panel .bhava-moved td:nth-child(5){color:var(--positive);font-weight:600}
+.bhava-panel th,.bhava-panel td{white-space:nowrap}
