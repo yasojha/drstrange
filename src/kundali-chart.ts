@@ -13,11 +13,12 @@ type ChartDrawingOptions = {
  label: string;
  topics?: readonly string[];
  selected?: readonly number[];
+ houseNumbers?: boolean;
 };
 
 export function northIndianChart(
  chart: ChartForDrawing,
- {title,label,topics,selected=[]}: ChartDrawingOptions
+ {title,label,topics,selected=[],houseNumbers=false}: ChartDrawingOptions
 ) {
  const interactive=Boolean(topics);
  const cells=polygons.map((points,i)=>{
@@ -33,7 +34,7 @@ export function northIndianChart(
   const attributes=topics
    ? `role="button" tabindex="0" data-house="${house}" aria-label="House ${house}: ${topics[i]}, ${SIGNS[sign]}, ${names}"`
    : '';
-  return `<g ${attributes} class="${selected.includes(house)?'selected':''}"><polygon class="cell" points="${points}"/><text class="sign-label" text-anchor="middle" x="${x}" y="${y-16}">${sign+1}</text>${rows.map((row,j)=>`<text class="planet-label" text-anchor="middle" x="${x}" y="${y+3+j*14}">${row}</text>`).join('')}${i===0?`<text class="asc-label" text-anchor="middle" x="${x}" y="${y+45}">LAGNA</text>`:''}</g>`;
+  return `<g ${attributes} class="${selected.includes(house)?'selected':''}"><polygon class="cell" points="${points}"/><text class="sign-label" text-anchor="middle" x="${x}" y="${y-16}">${houseNumbers?house:sign+1}</text>${rows.map((row,j)=>`<text class="planet-label" text-anchor="middle" x="${x}" y="${y+3+j*14}">${row}</text>`).join('')}${i===0?`<text class="asc-label" text-anchor="middle" x="${x}" y="${y+45}">LAGNA</text>`:''}</g>`;
  });
  return `<svg class="kundali" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 440" role="${interactive?'group':'img'}" aria-label="${label}"><title>${title}</title><rect x="12" y="12" width="416" height="416" rx="2" fill="none" stroke="#d6d1bb"/>${cells.join('')}</svg>`;
 }

@@ -1,5 +1,36 @@
 // English source copy and its Hindi translation. Brand and profile names retain their spelling.
 export const labels = `
+Bhav Chalit|भाव चलित
+See which planets occupy different houses when exact birth angles determine the house boundaries.|जन्म के सटीक कोणों से भाव सीमाएँ तय करने पर देखें कि कौन से ग्रह दूसरे भाव में आते हैं।
+Birth time is unknown. House assignments are only a preview and may change after calibration.|जन्म समय अज्ञात है। भावों की स्थितियाँ केवल पूर्वावलोकन हैं और समय मिलाने पर बदल सकती हैं।
+House method|भाव गणना पद्धति
+Sripati (unequal houses)|श्रीपति (असमान भाव)
+Equal-centred (30° houses)|समान केंद्रित (30° भाव)
+Sripati: unequal houses, centred on the four angular points.|श्रीपति: चार केंद्र बिंदुओं पर आधारित असमान भाव।
+Equal-centred: each house spans 30°, with Lagna at the centre of house 1.|समान केंद्रित: हर भाव 30° का, लग्न प्रथम भाव का मध्य है।
+Bhav Chalit house chart|भाव चलित कुंडली
+Bhav Chalit house chart. Numbers are houses, not zodiac signs.|भाव चलित कुंडली। अंक भाव संख्या हैं, राशि संख्या नहीं।
+Numbers are house numbers, not zodiac signs. Highlighted houses receive planets shifted from D1.|अंक भाव संख्या हैं, राशि संख्या नहीं। चिह्नित भावों में D1 से स्थान बदलने वाले ग्रह हैं।
+of 9 planets shift houses|ग्रहों के भाव बदले (9 में से)
+D1 house|D1 भाव
+Chalit house|चलित भाव
+Change|बदलाव
+Shifted|बदला
+Same|समान
+Distance to nearest boundary|निकटतम संधि से दूरी
+House boundaries and midpoints|भाव संधि और मध्य
+Start (Sandhi)|आरंभ (संधि)
+Centre (Madhya)|मध्य
+End (Sandhi)|अंत (संधि)
+Boundary intervals include the start and exclude the end. Angles are displayed to the minute; calculations use full precision.|भाव की सीमा में आरंभ शामिल है, अंत नहीं। कोण मिनट तक दिखाए गए हैं; गणना पूर्ण परिशुद्धता से होती है।
+Only house placement changes. Planetary signs, degrees, Nakshatra, Lagna and Dasha remain the same. Existing forecasts still use their original whole-sign rules.|केवल भाव स्थिति बदलती है। ग्रह राशि, अंश, नक्षत्र, लग्न और दशा समान रहते हैं। मौजूदा पूर्वानुमान मूल पूर्ण-राशि नियमों पर ही आधारित हैं।
+Method references:|गणना के स्रोत:
+Sripati Paddhati, chapter I summary|श्रीपति पद्धति, अध्याय 1 सारांश
+Swiss Ephemeris house systems|स्विस एफेमेरिस भाव पद्धतियाँ
+. Traditional interpretations are not validated predictions.|। पारंपरिक व्याख्याएँ प्रमाणित भविष्यवाणियाँ नहीं हैं।
+Collapse · Bhav Chalit|समेटें · भाव चलित
+Expand · Bhav Chalit|खोलें · भाव चलित
+
 Divisional kundalis|वर्ग कुंडलियाँ
 Explore traditional chart divisions from the same birth longitude and time.|एक ही जन्मकाल और ग्रह देशांतर से पारंपरिक वर्ग कुंडलियाँ देखें।
 Birth time is unknown. These charts are previews; even a few minutes can change a divisional Lagna.|जन्म समय अज्ञात है। ये कुंडलियाँ केवल पूर्वावलोकन हैं; कुछ मिनटों में भी वर्ग लग्न बदल सकता है।

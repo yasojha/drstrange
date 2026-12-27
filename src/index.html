@@ -231,6 +231,20 @@
  </details>
 </section>
 <div class="chart-card" id="kundali-output"><div class="card-heading"><div><h2 id="chart-title" tabindex="-1">A moment, mapped.</h2></div><span class="pill">NORTH INDIAN</span></div><p id="chart-subtitle" class="muted">Example chart · 1 January 1990, 12:00 · New Delhi</p><div class="chart-wrap" id="chart"></div><div class="chart-stats" id="chart-stats"></div><div class="chart-footer"><span>Tap a house to explore it</span><button id="download" class="text-button">Download chart ↓</button></div><div id="house-detail" class="house-detail" aria-live="polite"></div><details class="placements"><summary>Explore planetary placements</summary><div class="table-scroll"><table><thead><tr><th>Planet</th><th>Sign</th><th>Degree</th><th>House</th></tr></thead><tbody id="planet-table"></tbody></table></div></details></div>
+
+<section class="chart-card bhava-panel" id="bhav-chalit" aria-labelledby="bhava-heading">
+ <div class="card-heading"><div><h2 id="bhava-heading">Bhav Chalit</h2><p class="muted">See which planets occupy different houses when exact birth angles determine the house boundaries.</p></div></div>
+ <p id="bhava-unknown" class="small" hidden>Birth time is unknown. House assignments are only a preview and may change after calibration.</p>
+ <label>House method<select id="bhava-method"><option value="sripati">Sripati (unequal houses)</option><option value="equal">Equal-centred (30° houses)</option></select></label>
+ <p class="small" id="bhava-method-note"></p>
+ <div class="chart-wrap" id="bhava-chart"></div>
+ <p class="small">Numbers are house numbers, not zodiac signs. Highlighted houses receive planets shifted from D1.</p>
+ <p class="bhava-count"><strong id="bhava-count"></strong> <span>of 9 planets shift houses</span></p>
+ <div class="table-scroll"><table><thead><tr><th>Planet</th><th>Natal sign</th><th>D1 house</th><th>Chalit house</th><th>Change</th><th>Distance to nearest boundary</th></tr></thead><tbody id="bhava-positions"></tbody></table></div>
+ <details class="placements"><summary>House boundaries and midpoints</summary><div class="table-scroll"><table><thead><tr><th>House</th><th>Start (Sandhi)</th><th>Centre (Madhya)</th><th>End (Sandhi)</th></tr></thead><tbody id="bhava-houses"></tbody></table></div><p class="small">Boundary intervals include the start and exclude the end. Angles are displayed to the minute; calculations use full precision.</p></details>
+ <p class="small">Only house placement changes. Planetary signs, degrees, Nakshatra, Lagna and Dasha remain the same. Existing forecasts still use their original whole-sign rules.</p>
+ <p class="small">Method references: <a href="https://www.ebharatisampat.in/pdfs/ebharati-pdf-1621321809Sripatipadhati.pdf#page=175">Sripati Paddhati, chapter I summary</a> · <a href="https://www.astro.com/swisseph/swisseph.htm">Swiss Ephemeris house systems</a>. Traditional interpretations are not validated predictions.</p>
+</section>
 <section class="chart-card varga-panel" id="divisional-charts" aria-labelledby="varga-heading">
  <div class="card-heading"><div><h2 id="varga-heading">Divisional kundalis</h2><p class="muted">Explore traditional chart divisions from the same birth longitude and time.</p></div></div>
  <p class="small" id="varga-unknown" hidden>Birth time is unknown. These charts are previews; even a few minutes can change a divisional Lagna.</p>
