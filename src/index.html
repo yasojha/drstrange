@@ -231,6 +231,25 @@
  </details>
 </section>
 <div class="chart-card" id="kundali-output"><div class="card-heading"><div><h2 id="chart-title" tabindex="-1">A moment, mapped.</h2></div><span class="pill">NORTH INDIAN</span></div><p id="chart-subtitle" class="muted">Example chart · 1 January 1990, 12:00 · New Delhi</p><div class="chart-wrap" id="chart"></div><div class="chart-stats" id="chart-stats"></div><div class="chart-footer"><span>Tap a house to explore it</span><button id="download" class="text-button">Download chart ↓</button></div><div id="house-detail" class="house-detail" aria-live="polite"></div><details class="placements"><summary>Explore planetary placements</summary><div class="table-scroll"><table><thead><tr><th>Planet</th><th>Sign</th><th>Degree</th><th>House</th></tr></thead><tbody id="planet-table"></tbody></table></div></details></div>
+<section class="chart-card varga-panel" id="divisional-charts" aria-labelledby="varga-heading">
+ <div class="card-heading"><div><h2 id="varga-heading">Divisional kundalis</h2><p class="muted">Explore traditional chart divisions from the same birth longitude and time.</p></div></div>
+ <p class="small" id="varga-unknown" hidden>Birth time is unknown. These charts are previews; even a few minutes can change a divisional Lagna.</p>
+ <label>Chart division<select id="varga-select">
+  <option value="7">D7 · Saptamsha</option><option value="9" selected>D9 · Navamsha</option><option value="10">D10 · Dashamsha</option><option value="12">D12 · Dwadashamsha</option>
+ </select></label>
+ <h3 id="varga-title"></h3><p class="muted" id="varga-theme"></p>
+ <div class="chart-wrap" id="varga-chart"></div>
+ <dl class="varga-sensitivity">
+  <div><dt>5 minutes earlier</dt><dd id="varga-before"></dd></div>
+  <div><dt>Divisional Lagna</dt><dd id="varga-lagna"></dd></div>
+  <div><dt>5 minutes later</dt><dd id="varga-after"></dd></div>
+ </dl>
+ <p class="small">The earlier and later Lagna samples illustrate sensitivity to birth time, not confidence or a verified time range.</p>
+ <details class="placements" open><summary>Divisional planetary placements</summary><div class="table-scroll"><table><thead><tr><th>Planet</th><th>Natal sign</th><th>Sign portion</th><th>Divisional sign</th><th>House</th></tr></thead><tbody id="varga-placements"></tbody></table></div></details>
+ <details class="placements"><summary>Compare all divisions</summary><div class="table-scroll"><table><thead><tr><th>Placement</th><th>D1</th><th>D7</th><th>D9</th><th>D10</th><th>D12</th></tr></thead><tbody id="varga-comparison"></tbody></table></div></details>
+ <p class="small">Traditional Parashari mapping: <a id="varga-source" href="https://www.siva.sh/brihat-parashara-hora-shastra/6/11-15">BPHS 6.12</a>. Themes: <a href="https://www.siva.sh/brihat-parashara-hora-shastra/7/1-5">BPHS 7.2–3</a>. Chart placements are not independent predictions. Existing forecast scores are unchanged.</p>
+</section>
+
 </div></section>
 <section id="time-machine" class="time-machine" aria-labelledby="machine-title" hidden>
  <div class="reading-heading"><div><p class="eyebrow">KUNDALI · DASHA · GOCHAR</p><h2 id="machine-title">Kundali time machine</h2><p class="muted">Travel from birth to ten years ahead. Rotate the chart and explore your changing planetary periods and monthly themes.</p></div></div>

@@ -1,4 +1,5 @@
 import {NAKSHATRAS, SIGNS, wrap} from './engine.js';
+import {vargaPlacement} from './divisional.js';
 
 // Mantreswara, Phaladipika 9.1–13. Only explicit, non-medical appearance cues are recorded.
 const risingCues = {
@@ -271,7 +272,7 @@ export function buildChartProfile(chart) {
  const rising = SIGNS[chart.ascSign];
  const lagna = risingCues[rising];
  const star = starCues[NAKSHATRAS.indexOf(chart.nakshatra)];
- const navamsha = Math.floor(wrap(chart.ascendant) * 108 / 360) % 12;
+ const navamsha = vargaPlacement(chart.ascendant,9).sign;
  const ruler = rulers[navamsha];
  const planet = planetaryForms[ruler];
  const ascSource = rising + ' Lagna · Phaladipika 9';
