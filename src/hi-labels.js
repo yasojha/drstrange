@@ -1,5 +1,33 @@
 // English source copy and its Hindi translation. Brand and profile names retain their spelling.
 export const labels = `
+Divisional kundalis|वर्ग कुंडलियाँ
+Explore traditional chart divisions from the same birth longitude and time.|एक ही जन्मकाल और ग्रह देशांतर से पारंपरिक वर्ग कुंडलियाँ देखें।
+Birth time is unknown. These charts are previews; even a few minutes can change a divisional Lagna.|जन्म समय अज्ञात है। ये कुंडलियाँ केवल पूर्वावलोकन हैं; कुछ मिनटों में भी वर्ग लग्न बदल सकता है।
+Chart division|वर्ग कुंडली
+D7 · Saptamsha|D7 · सप्तमांश
+D9 · Navamsha|D9 · नवांश
+D10 · Dashamsha|D10 · दशमांश
+D12 · Dwadashamsha|D12 · द्वादशांश
+Children and descendants|संतान और वंशज
+Marriage and partnership|विवाह और साझेदारी
+Career and position|कार्य और पद
+Parents and ancestry|माता-पिता और पूर्वज
+5 minutes earlier|5 मिनट पहले
+Divisional Lagna|वर्ग लग्न
+5 minutes later|5 मिनट बाद
+The earlier and later Lagna samples illustrate sensitivity to birth time, not confidence or a verified time range.|पहले और बाद के लग्न जन्म समय के प्रति संवेदनशीलता दिखाते हैं, न कि विश्वास प्रतिशत या प्रमाणित समय सीमा।
+Divisional planetary placements|वर्ग ग्रह स्थितियाँ
+Natal sign|जन्म राशि
+Sign portion|राशि का अंश
+Divisional sign|वर्ग राशि
+Compare all divisions|सभी वर्गों की तुलना
+Placement|स्थिति
+Traditional Parashari mapping:|पारंपरिक पाराशरी गणना:
+Themes:|विषय:
+. Chart placements are not independent predictions. Existing forecast scores are unchanged.|। वर्ग स्थितियाँ स्वतंत्र भविष्यवाणियाँ नहीं हैं। मौजूदा पूर्वानुमान स्कोर अपरिवर्तित हैं।
+Collapse · Divisional kundalis|समेटें · वर्ग कुंडलियाँ
+Expand · Divisional kundalis|खोलें · वर्ग कुंडलियाँ
+
 Self|स्वयं
 Father|पिता
 Mother|माता

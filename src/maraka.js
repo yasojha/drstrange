@@ -1,6 +1,7 @@
 // Traditional rule activation only. Neither the weights nor the derived parental
 // chart method have been validated against illness or mortality outcomes.
-import {chartAt,wrap} from './engine.js';
+import {chartAt} from './engine.js';
+import {divisionalChart,vargaPlacement} from './divisional.js';
 import {addMonths} from './forecast.js';
 import {vimshottariMahadashas,vimshottariAntardashas} from './kp.js';
 
@@ -21,16 +22,9 @@ export function marakaHouses(reference){
  return {reference,maraka:[2,7].map(h=>derivedHouse(reference,h)),longevity:[3,8].map(h=>derivedHouse(reference,h)),strain:[6,8,12].map(h=>derivedHouse(reference,h))};
 }
 // Dwadashamsha: the twelve 2.5° portions of a sign begin with that sign.
-export const d12Sign=longitude=>{
- const angle=wrap(longitude);
- return (Math.floor(angle/30)+Math.floor(angle%30/2.5))%12;
-};
+export const d12Sign=longitude=>vargaPlacement(longitude,12).sign;
 export function dwadashamsha(natal){
- const ascSign=d12Sign(natal.ascendant);
- return {ascSign,planets:natal.planets.map(p=>{
-  const sign=d12Sign(p.longitude);
-  return {...p,sign,house:(sign-ascSign+12)%12+1};
- })};
+ return divisionalChart(natal,12);
 }
 export function marakaFactors(chart,reference){
  const houses=marakaHouses(reference);

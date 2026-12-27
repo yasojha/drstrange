@@ -13,9 +13,11 @@ import {renderChartProfile} from './chart-profile-view.js';
 import {renderBlindReplay,setReplayUnknown} from './blind-replay-view.js';
 import {renderTimeMachine,setMachineUnknown} from './time-machine-view.js';
 import {renderAstrocartography} from './astrocartography-view.js';
+import {setupDivisionalView} from './divisional-view.js';
 const $=s=>document.querySelector(s),form=$('#birth-form');
 let chart,example=true,selected=1;
 const widgets=setupWidgets();
+const vargaView=setupDivisionalView($('#divisional-charts'));
 const initialUnknown=$('#form-unknown-time'),dialUnknown=$('#birth-unknown-time');
 let unknownTime=false;
 function setUnknown(value){
@@ -37,6 +39,7 @@ function setUnknown(value){
  // A time value may remain for chart previews, but calibration never uses it.
  $('#chart-subtitle').classList.toggle('unknown-chart',value);
  setMachineUnknown(value);
+ vargaView.setUnknown(value);
  setReplayUnknown(value);
 }
 initialUnknown.addEventListener('change',()=>setUnknown(initialUnknown.checked));
@@ -87,6 +90,7 @@ function update(isExample,{date,time,preview=false}={}){
  const moon=chart.planets.find(p=>p.name==='Moon');$('#chart-stats').innerHTML=[['RISING SIGN',SIGNS[chart.ascSign]],['MOON SIGN',SIGNS[moon.sign]],['BIRTH STAR',chart.nakshatra]].map(([k,v])=>`<div class="stat"><span>${k}</span><strong>${v}</strong></div>`).join('');
  $('#planet-table').innerHTML=chart.planets.map(p=>`<tr><td>${p.name}</td><td>${SIGNS[p.sign]}</td><td>${p.degree.toFixed(2)}°</td><td>${p.house}</td></tr>`).join('');
  drawChart();showHouse();renderChartProfile(chart);
+ vargaView.update(chart,input,window.Astronomy);
  renderAstrocartography(chart,input);
  renderTimeMachine(chart,input,window.Astronomy);
  renderBlindReplay(input);
