@@ -1,0 +1,26 @@
+[Unit]
+Description=Vedim application API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=vedim
+Group=vedim
+WorkingDirectory=/opt/vedim/app
+Environment=NODE_ENV=production
+Environment=PATH=/opt/nodejs/node24/bin:/usr/local/bin:/usr/bin:/bin
+EnvironmentFile=/etc/vedim/vedim.env
+ExecStart=/opt/nodejs/node24/bin/node --import tsx server/main.ts
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+KillSignal=SIGTERM
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target

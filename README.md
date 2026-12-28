@@ -11,6 +11,10 @@ Use Node 24 and run `npm ci` to install the build tools.
 - `npm test` runs the Node test suite against the source.
 - `npm run build` checks types and produces the optimized static site in `dist/`. Use `npm run preview` to serve that build locally.
 
+The GitHub Actions workflow also deploys successful `main` builds to the Vedim
+EC2 instance through S3 and AWS CodeDeploy. See [EC2 deployment](deploy/README.md)
+for the runtime configuration, health checks and rollback setup.
+
 Vercel builds the app from the GitHub repository using the settings in `vercel.json`. The default build uses manual and browser-saved profiles. Public releases use that default build. The optional `npm run build:owner` includes separately stored presets and is intended for deployments restricted to the site owner.
 
 ## Forecast calculations

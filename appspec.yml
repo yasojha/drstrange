@@ -1,0 +1,28 @@
+version: 0.0
+os: linux
+files:
+  - source: /
+    destination: /opt/vedim/app
+file_exists_behavior: OVERWRITE
+permissions:
+  - object: /opt/vedim/app
+    pattern: "**"
+    owner: vedim
+    group: vedim
+hooks:
+  BeforeInstall:
+    - location: deploy/before-install.sh
+      timeout: 60
+      runas: root
+  AfterInstall:
+    - location: deploy/after-install.sh
+      timeout: 600
+      runas: root
+  ApplicationStart:
+    - location: deploy/start.sh
+      timeout: 120
+      runas: root
+  ValidateService:
+    - location: deploy/validate.sh
+      timeout: 120
+      runas: root

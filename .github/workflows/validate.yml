@@ -3,6 +3,7 @@ on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -36,3 +37,62 @@ jobs:
       - run: npm run test:postgres
         env:
           VDIMENSIONS_TEST_DATABASE_URL: postgres://vedik_test:vedik_test@localhost:5432/vedik_integration_test
+      - name: Package deployment
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          RELEASE_SHA: ${{ github.sha }}
+        run: |
+          printf '{"commit":"%s"}\n' "$RELEASE_SHA" > dist/deployment.json
+          tar -czf deployment.tar.gz appspec.yml deploy dist server package.json package-lock.json tsconfig.json
+      - uses: actions/upload-artifact@v4
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          name: ec2-deployment
+          path: deployment.tar.gz
+          retention-days: 7
+          if-no-files-found: error
+
+  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: vedim-production-deployment
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AWS_REGION: ap-southeast-2
+      DEPLOYMENT_BUCKET: vedim-deployments-694501496270-ap-southeast-2
+      CODEDEPLOY_APPLICATION: vedim-drstrange
+      CODEDEPLOY_GROUP: vedim-production
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ec2-deployment
+      - uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: arn:aws:iam::694501496270:role/vedim-github-deploy-prod
+          aws-region: ${{ env.AWS_REGION }}
+          role-session-name: drstrange-${{ github.run_id }}
+      - name: Upload and deploy
+        env:
+          RELEASE_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          key="revisions/${RELEASE_SHA}/${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.tar.gz"
+          aws s3 cp deployment.tar.gz "s3://${DEPLOYMENT_BUCKET}/${key}" --only-show-errors
+          deployment_id=$(aws deploy create-deployment \
+            --application-name "$CODEDEPLOY_APPLICATION" \
+            --deployment-group-name "$CODEDEPLOY_GROUP" \
+            --description "GitHub main ${RELEASE_SHA}" \
+            --s3-location "bucket=${DEPLOYMENT_BUCKET},key=${key},bundleType=tgz" \
+            --query deploymentId --output text)
+          echo "CodeDeploy deployment ${deployment_id}" >> "$GITHUB_STEP_SUMMARY"
+          if ! aws deploy wait deployment-successful --deployment-id "$deployment_id"; then
+            aws deploy get-deployment --deployment-id "$deployment_id" --query 'deploymentInfo.{Status:status,Error:errorInformation}'
+            exit 1
+          fi
+          echo "Deployed ${RELEASE_SHA} to Vedim EC2" >> "$GITHUB_STEP_SUMMARY"
