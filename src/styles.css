@@ -935,3 +935,19 @@ body.mobile-nav-open{overflow:hidden}
 .dignity-value meter{width:100%;height:9px;accent-color:var(--accent)}
 .dignity-value meter::-webkit-meter-optimum-value{background:var(--accent)}
 .dignity-panel details a{text-decoration:underline}
+
+.house-context-controls{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.house-context-controls label{flex:1;min-width:130px;margin:0}
+.house-context-shortcuts{display:flex;gap:8px;flex-wrap:wrap}
+.house-context-shortcuts button{padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--field)}
+.house-context-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:15px 0}
+.house-context-details>div{min-width:0;background:var(--field);border-radius:8px;padding:12px}
+.house-context-details dt{color:var(--muted);font-size:11px;margin-bottom:7px}
+.house-context-details dd{margin:0;line-height:1.65}
+.house-aspect-tag{display:inline-block;white-space:nowrap;margin:2px 4px 2px 0;padding:2px 6px;border-radius:5px;border:1px solid var(--line)}
+.house-context-parent{border:1px solid var(--line);border-radius:10px;padding:14px}
+.house-context-parent h3{font:400 20px var(--display);margin:0 0 6px}
+.house-context-active{background:var(--soft)}
+.house-context-panel .table-scroll{max-width:100%}
+.house-context-panel details a{text-decoration:underline}
+@media(max-width:440px){.house-context-details{grid-template-columns:1fr}.house-context-shortcuts button{flex:1}}

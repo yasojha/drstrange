@@ -232,6 +232,41 @@
 </section>
 <div class="chart-card" id="kundali-output"><div class="card-heading"><div><h2 id="chart-title" tabindex="-1">A moment, mapped.</h2></div><span class="pill">NORTH INDIAN</span></div><p id="chart-subtitle" class="muted">Example chart · 1 January 1990, 12:00 · New Delhi</p><div class="chart-wrap" id="chart"></div><div class="chart-stats" id="chart-stats"></div><div class="chart-footer"><span>Tap a house to explore it</span><button id="download" class="text-button">Download chart ↓</button></div><div id="house-detail" class="house-detail" aria-live="polite"></div><details class="placements"><summary>Explore planetary placements</summary><div class="table-scroll"><table><thead><tr><th>Planet</th><th>Sign</th><th>Degree</th><th>House</th></tr></thead><tbody id="planet-table"></tbody></table></div></details></div>
 
+<section class="chart-card house-context-panel" id="house-lords" aria-labelledby="house-context-heading">
+ <div class="card-heading"><div><h2 id="house-context-heading">House lords &amp; Graha Drishti</h2><p class="muted">Trace any D1 house, its ruler, occupants and incoming full planetary aspects.</p></div></div>
+ <p class="small" id="house-context-unknown" hidden>Birth time is unknown. House signs and their rulers may change after calibration.</p>
+ <div class="house-context-controls">
+  <label>Explore house<select id="house-context-select"><option value="1">House 1</option><option value="2">House 2</option><option value="3">House 3</option><option value="4">House 4</option><option value="5">House 5</option><option value="6">House 6</option><option value="7">House 7</option><option value="8">House 8</option><option value="9">House 9</option><option value="10">House 10</option><option value="11">House 11</option><option value="12">House 12</option></select></label>
+  <div class="house-context-shortcuts"><button type="button" class="text-button" data-context-house="4">Mother · House 4</button><button type="button" class="text-button" data-context-house="9">Father · House 9</button></div>
+ </div>
+ <dl class="house-context-details">
+  <div><dt>House sign</dt><dd id="house-context-sign"></dd></div>
+  <div><dt>House ruler placement</dt><dd id="house-context-ruler"></dd></div>
+  <div><dt>Occupants</dt><dd id="house-context-occupants"></dd></div>
+  <div><dt>Full aspects to house</dt><dd id="house-context-aspects"></dd></div>
+  <div><dt>Planets sharing the ruler’s sign</dt><dd id="house-context-companions"></dd></div>
+  <div><dt>Full aspects to ruler’s sign</dt><dd id="house-context-ruler-aspects"></dd></div>
+ </dl>
+ <section id="parent-context" class="house-context-parent" hidden>
+  <h3 id="parent-context-title"></h3>
+  <p class="small">Compare the traditional parent significator and D1 house ruler in the separate D12 chart.</p>
+  <dl class="house-context-details">
+   <div><dt>D1 parent significator</dt><dd id="parent-context-karaka"></dd></div>
+   <div><dt>Parent significator in D12</dt><dd id="parent-context-d12-karaka"></dd></div>
+   <div><dt>D1 house ruler in D12</dt><dd id="parent-context-d12-ruler"></dd></div>
+  </dl>
+  <p class="small">D12 houses are counted from the D12 Lagna. These are traditional reference points, not predictions about a parent's circumstances.</p>
+ </section>
+ <details class="placements"><summary>All 12 house lords and aspects</summary>
+  <div class="table-scroll" tabindex="0" aria-label="House lords and aspects table"><table><thead><tr><th>House</th><th>Sign</th><th>Ruler</th><th>Ruler’s house</th><th>Occupants</th><th>Incoming full aspects</th></tr></thead><tbody id="house-context-rows"></tbody></table></div>
+ </details>
+ <details class="placements"><summary>How are these relationships calculated?</summary>
+  <p class="small">Count from the aspecting planet’s sign (itself is 1). All seven classical planets fully aspect the 7th sign; Mars also the 4th and 8th, Jupiter the 5th and 9th, Saturn the 3rd and 10th. The number beside each planet is that counted distance.</p>
+  <p class="small">This is full whole-sign Graha Drishti only. No partial or exact-degree aspects, Jaimini aspects, or Rahu and Ketu aspects are assigned. Same-sign occupants are listed separately; sharing a sign does not mean exact conjunction. The house ruler is not necessarily its occupant.</p>
+  <p class="small">Sign lordship: <a href="https://www.wisdomlib.org/hinduism/book/phaladeepika-by-mantreswara-text-and-translation/d/doc1621573.html">Phaladipika 1.6</a>. Full aspects: <a href="https://www.siva.sh/brihat-jataka/2/13">Brihat Jataka 2.13</a> · <a href="https://www.siva.sh/brihat-parashara-hora-shastra/26">BPHS 26.3–4</a>. Parent references: <a href="https://www.wisdomlib.org/hinduism/book/phaladeepika-by-mantreswara-text-and-translation/d/doc1621587.html">Phaladipika 15.21, 25–26</a>. D12: <a href="https://www.siva.sh/brihat-parashara-hora-shastra/7/1-5">BPHS 7.2–3</a>.</p>
+ </details>
+</section>
+
 <section class="chart-card dignity-panel" id="planetary-strength" aria-labelledby="dignity-heading">
  <div class="card-heading"><div><h2 id="dignity-heading">Planetary dignity &amp; strength</h2><p class="muted">Compare D1 and D9 sign dignity, and the classical degree-based Uchcha Bala.</p></div></div>
  <p class="small" id="dignity-unknown" hidden>Birth time is unknown. Exact degrees and Navamsha placements may change after calibration.</p>
