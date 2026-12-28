@@ -144,9 +144,9 @@ Browser / Google sign-in
 Chart engine and prediction rules remain independent of the API and database.
 ```
 
-The EC2 runtime uses DynamoDB when the three `DYNAMODB_*_TABLE` variables are
-configured, or when `ACCOUNT_STORAGE=dynamodb` is set explicitly. Google sign-in
-uses `openid-client` for discovery, PKCE, state, nonce, audience, issuer, expiry
+The runtime uses DynamoDB for account and profile persistence. Configure
+`AWS_REGION` and all three `DYNAMODB_*_TABLE` variables. Google sign-in uses
+`openid-client` for discovery, PKCE, state, nonce, audience, issuer, expiry
 and ID-token signature validation. User creation and the Google identity mapping
 are written in one conditional transaction. Returning sign-ins reuse the same
 UUID and preserve stored names. Equal email addresses never link accounts.
@@ -169,84 +169,27 @@ See [DynamoDB configuration and tests](deploy/dynamodb.md) for setup details.
 Account services remain unavailable when Google credentials or a valid origin
 are missing. Guest calculations continue to work.
 
-### Postgres compatibility
+### API development and tests
 
-Existing Vercel deployments can continue using `ACCOUNT_STORAGE=postgres` and
-their existing database. No existing Postgres data is migrated automatically.
-The profile domain and repository port are in `server/profiles/`. The
-Postgres adapter uses parameterized SQL, with a driver injected instead of
-importing a Neon SDK into the domain. A migration for `birth_profiles` lives in
-`db/migrations/`. A different database can implement the same repository
-contract. Authentication is separate from profile persistence. The contract
-tests run against a test-only in-memory adapter and exercise SQL parameter
-binding. There is no client-side database credential or production in-memory
-fallback.
+`server/runtime.ts` composes the DynamoDB account store, Google OIDC provider and
+profile repository. The profile domain and repository contract stay independent
+of HTTP and AWS. Guest calculations stay local. Configure the canonical
+`APP_ORIGIN` explicitly and register `<APP_ORIGIN>/api/auth/callback/google` in
+Google Console. Google credentials are managed through the private JSON and
+Secrets Manager workflow described above.
 
-The NestJS account/profile API uses Better Auth behind `AuthGateway` for Google
-OAuth and database-backed sessions. `server/runtime.ts` composes the provider and
-Postgres repository with one shared connection pool. Guest calculations stay local.
-Account operations remain unavailable when configuration is incomplete. The provider
-owns OAuth state, PKCE, token verification, encrypted stored tokens, session cookies,
-and persistent rate limits; profile ownership uses the provider's verified user ID.
+For local development, run `npm run dev:api` on port 3001 and `npm run dev` for
+the frontend. Vite proxies `/api` to Nest. Run `npm run test:api`, `npm test` and
+`npm run build` for the API, application and type/build checks.
 
-Google configuration in Vercel:
+`npm run test:dynamodb` exercises the real Nest API, DynamoDB repositories and
+OIDC client against a local DynamoDB container with signed synthetic Google
+tokens. Only the external Google HTTP responses are simulated. It verifies
+account creation, session persistence and revocation, token validation, profile
+ownership, updates, sorting and pagination. GitHub Actions runs this integration
+suite before deploying. See [DynamoDB verification](deploy/dynamodb.md) for the
+local endpoint configuration and the live EC2 smoke check.
 
-| Variable | Purpose |
-| --- | --- |
-| `GCP_CLIENT_ID` | Google OAuth web client ID; server only |
-| `GCP_CLIENT_SECRET` | Google OAuth client secret; sensitive, server only |
-| `BETTER_AUTH_SECRET` | Stable random session/encryption secret, at least 32 characters |
-| `APP_ORIGIN` | Canonical origin, currently `https://v-dimensions.vercel.app` |
-| `DATABASE_URL` | Dedicated Neon pooled PostgreSQL connection |
-| `DATABASE_URL_UNPOOLED` | Direct connection used only for explicit migrations |
-
-In Google Console, allow `https://v-dimensions.vercel.app` as the JavaScript origin
-and `https://v-dimensions.vercel.app/api/auth/callback/google` as the redirect URI.
-Secrets never use a `VITE_` prefix. Changing environment variables requires a new
-Vercel deployment. Keep preview and production on the same release; preview auth
-requires its own configured origin and registered Google callback, and an isolated
-database rather than pointing preview code at production account data.
-
-Only Google sign-in is enabled by this adapter. Email/password registration and
-password reset stay unavailable until verified email delivery is implemented. The
-sign-in page shows the server's available methods, without enabling inert forms.
-
-### Database migrations
-
-`db/migrations/0001_birth_profiles.sql` defines the initial app schema: `birth_profiles`
-has composite primary key `(owner_id, id)`, profile label, validated birth JSON,
-and creation/update times; an owner/time index supports account profile lists.
-`0002_google_auth.sql` is generated from the pinned Better Auth provider options;
-it adds users, sessions, provider accounts, OAuth verifications, and rate limits.
-No password or Google token belongs in `birth_profiles`.
-
-Run `npm run db:migrate` explicitly against a **dedicated** Postgres direct connection
-configured through `DATABASE_URL_UNPOOLED`. The migration runner locks schema
-changes, verifies applied checksums, prevents out-of-order migrations, and applies
-pending SQL in a transaction. Runtime Postgres uses pooled `DATABASE_URL`; no
-migration or schema creation runs on a user request. Never point migrations at
-Dalal360 or another app's database. Do not add connection strings to Git.
-
-Local API: `npm run dev:api` (port 3001); frontend: `npm run dev` (Vite proxies
-`/api` to Nest). Test API behavior with `npm run test:api`, then `npm test`
-and `npm run build`. API tests exercise the real Better Auth adapter against a
-temporary SQLite database, mocking only the external Google responses. They cover
-state/PKCE, cookie propagation through Nest, session revocation, origin checks,
-unverified identity rejection, and shared rate-limit storage. A real Google login
-still requires the configured console callback and migrated Neon database.
-
-The GitHub validation workflow also starts an isolated PostgreSQL 17 service,
-runs the versioned migrations twice, checks checksum-drift rejection, then
-exercises two synthetic Google identities through the real Nest HTTP routes
-and production profile repository. External Google calls are mocked, but
-PostgreSQL, the Better Auth provider, sessions and profile CRUD are real.
-The test checks cross-account isolation, same-origin mutation rules,
-persistence after restarting Nest, and session revocation. To run locally,
-create an empty loopback database named `vedik_integration_test` and set
-`VDIMENSIONS_TEST_DATABASE_URL` to its connection URL before
-`npm run test:postgres`. The test refuses non-loopback hosts, other database
-names and populated public schemas; do not use your application's database.
-No production connection strings or cloud resources are needed.
 ### Maraka activation windows
 
 The Life signals dashboard includes a separate monthly Maraka activation chart and

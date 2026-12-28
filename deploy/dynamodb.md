@@ -45,15 +45,13 @@ Use [the environment example](vedim.env.example) as a reference for public setti
 in `/etc/vedim/vedim.env`. This file is root-owned with mode `600` on EC2.
 Google credentials and `APP_ORIGIN` come from [runtime secrets](../secrets/README.md)
 when `APP_SECRETS_ENABLED=true`.
-`ACCOUNT_STORAGE=dynamodb` selects this backend explicitly. When it is omitted,
-the presence of DynamoDB table variables also selects DynamoDB. The Postgres
-backend remains available for existing deployments through `ACCOUNT_STORAGE=postgres`.
+Configure `AWS_REGION` and all three `DYNAMODB_*_TABLE` variables for the account
+and profile store.
 
 Configure `APP_ORIGIN` with the exact canonical HTTPS origin, without a trailing
 slash. Configure the Google OAuth web client's redirect URI as
 `<APP_ORIGIN>/api/auth/callback/google`. Local development can use
-`http://localhost:3000` with that callback registered in Google Console. No
-`DATABASE_URL` or `BETTER_AUTH_SECRET` is required for the DynamoDB backend.
+`http://localhost:3000` with that callback registered in Google Console.
 
 The production origin must be explicit. Missing credentials or origin leaves
 account operations unavailable. Upload secret changes and restart with

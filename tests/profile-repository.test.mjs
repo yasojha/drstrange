@@ -2,12 +2,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {validateProfile} from '../server/profiles/domain.ts';
 import {createProfileService, UnauthorizedProfileError} from '../server/profiles/service.ts';
-import {createPostgresProfileRepository} from '../server/profiles/postgres-repository.ts';
 
 const id = '00000000-0000-4000-8000-000000000001';
 const fixture = {label:'Example',birth:{name:'Example',gender:'',date:'2000-01-01',time:'12:00',unknownTime:false,city:'Delhi',lat:'28.6139',lon:'77.209',offset:'5.5',returnLocation:'birth'}};
-const birth = validateProfile(fixture).birth;
-const row = {id, label:'Example',birth,created_at:'2026-12-24T00:00:00Z',updated_at:'2026-12-24T00:00:00Z'};
 
 /** Test-only adapter, with an independent namespace per owner. Not a production fallback. */
 function memoryRepository() {
@@ -55,26 +52,4 @@ test('repository contract: a service never reads, updates or deletes another acc
   assert.equal(await service.remove('owner-a',id),true);
   assert.equal((await service.list('owner-a')).length,0);
   assert.equal((await service.list('owner-b')).length,1);
-});
-test('Postgres adapter scopes every SQL operation and binds all user values',async()=>{
-  const calls=[];
-  const db={async query(sql,params){calls.push({sql,params});return [row];}};
-  const port=createPostgresProfileRepository(db), owner="untrusted' --", payload=validateProfile({...fixture,label:"a' --"});
-  assert.equal((await port.list(owner))[0].id,id);
-  await port.find(owner,id);await port.create(owner,id,payload);await port.update(owner,id,payload);await port.remove(owner,id);
-  assert.equal(calls.length,5);
-  for(const [i,call] of calls.entries()){
-    assert.equal(call.params[0],owner);
-    assert.ok(!call.sql.includes(owner));
-    assert.match(call.sql,i===2?/INSERT INTO birth_profiles \(owner_id, id, label, birth\)/:/WHERE owner_id = \$1/);
-    if(i>0)assert.equal(call.params[1],id);
-    if(i===2||i===3){assert.equal(call.params[2],payload.label);assert.equal(JSON.parse(call.params[3]).name,'Example');}
-  }
-});
-test('Postgres adapter returns absence without exposing other owners',async()=>{
-  const port=createPostgresProfileRepository({async query(){return []}});
-  assert.deepEqual(await port.list('owner'),[]);
-  assert.equal(await port.find('owner',id),null);
-  assert.equal(await port.update('owner',id,validateProfile(fixture)),null);
-  assert.equal(await port.remove('owner',id),false);
 });

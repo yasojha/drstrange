@@ -15,19 +15,6 @@ jobs:
         image: amazon/dynamodb-local:latest
         ports:
           - 8000:8000
-      postgres:
-        image: postgres:17
-        env:
-          POSTGRES_USER: vedik_test
-          POSTGRES_PASSWORD: vedik_test
-          POSTGRES_DB: vedik_integration_test
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U vedik_test -d vedik_integration_test"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 12
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -38,9 +25,6 @@ jobs:
       - run: npm run build
       - run: npm test
       - run: npm run test:api
-      - run: npm run test:postgres
-        env:
-          VDIMENSIONS_TEST_DATABASE_URL: postgres://vedik_test:vedik_test@localhost:5432/vedik_integration_test
       - run: npm run test:dynamodb
         env:
           VDIMENSIONS_TEST_DYNAMODB_ENDPOINT: http://127.0.0.1:8000
