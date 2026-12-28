@@ -21,6 +21,7 @@ D1 house ruler in D12|D12 में D1 भाव स्वामी
 D12 houses are counted from the D12 Lagna. These are traditional reference points, not predictions about a parent's circumstances.|D12 भावों की गणना D12 लग्न से होती है। ये पारंपरिक संकेत हैं, माता या पिता की परिस्थितियों की भविष्यवाणी नहीं।
 All 12 house lords and aspects|सभी 12 भावों के स्वामी और दृष्टियाँ
 House lords and aspects table|भाव स्वामी और दृष्टियों की तालिका
+Ruler|स्वामी
 Ruler’s house|स्वामी का भाव
 Incoming full aspects|पड़ने वाली पूर्ण दृष्टियाँ
 How are these relationships calculated?|इन संबंधों की गणना कैसे होती है?

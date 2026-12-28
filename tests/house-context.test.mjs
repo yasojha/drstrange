@@ -95,7 +95,7 @@ test('actual calculated chart matches whole-sign assignments; Hindi labels are a
   assert.equal(SIGNS[row.sign],SIGNS[(chart.ascSign+row.house-1)%12]);
   assert.deepEqual(row.occupants.map(p=>p.name),chart.planets.filter(p=>p.house===row.house).map(p=>p.name));
  }
- for(const label of ['House lords & Graha Drishti','House sign','Father reference points','Mother reference points','Full aspects to house','D1 parent significator','Parent significator in D12','D1 house ruler in D12','All 12 house lords and aspects','Father · House 9','Mother · House 4']){
+ for(const label of ['House lords & Graha Drishti','House sign','Ruler','Father reference points','Mother reference points','Full aspects to house','D1 parent significator','Parent significator in D12','D1 house ruler in D12','All 12 house lords and aspects','Father · House 9','Mother · House 4']){
   assert.notEqual(translateText(label,'hi'),label);
  }
 });
