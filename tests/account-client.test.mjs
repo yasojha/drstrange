@@ -2,7 +2,17 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createAccountClient,safeReturnPath} from '../src/account-client.js';
-import {createProfileClient} from '../src/profile-client.js';
+import {createProfileClient,sortProfilesByUpdatedAt} from '../src/profile-client.js';
+test('profile selector orders updated profiles first and preserves equal-time profiles',()=>{
+ const profiles=[
+  {id:'c',label:'Alphabetically first',updatedAt:'2026-12-28T10:00:00.000Z'},
+  {id:'b',label:'Latest B',updatedAt:'2026-12-28T12:00:00.000Z'},
+  {id:'a',label:'Latest A',updatedAt:'2026-12-28T12:00:00.000Z'}
+ ];
+ assert.deepEqual(sortProfilesByUpdatedAt(profiles.values()).map(p=>p.id),['a','b','c']);
+ assert.deepEqual(profiles.map(p=>p.id),['c','b','a']);
+ assert.deepEqual(sortProfilesByUpdatedAt([]),[]);
+});
 test('return paths are allowlisted and external/encoded redirects are rejected',()=>{
  assert.equal(safeReturnPath('/#profile-section'),'/#profile-section');
  for(const value of ['https://evil.test','//evil.test','/%2f/evil.test','javascript:alert(1)',null])assert.equal(safeReturnPath(value),'/#profile-section');

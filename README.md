@@ -124,23 +124,52 @@ Use “I only know the year” per event rather than entering an invented month.
 ## Durable profile architecture
 
 Keep charts, predictions and guest calculations client-side. Signed-in profile
-operations will flow via same-origin HTTP endpoints into a profile application
+operations flow via same-origin HTTP endpoints into a profile application
 service. The service receives an authenticated subject from the server-side
 identity provider and passes it to the repository on every operation.
 
 ```text
-Browser / email registration, sign-in or Google
-    -> NestJS on Vercel (verify session, validate request)
+Browser / Google sign-in
+    -> NestJS on EC2 (verify session, validate request)
+       -> AuthGateway / openid-client / DynamoDB account store
        -> ProfileService
           -> ProfileRepository [port]
-             -> PostgresProfileRepository [adapter]
-                -> SqlExecutor [driver]
-                   -> Neon Postgres
+             -> DynamoDBProfileRepository [adapter]
+                -> Vedim DynamoDB tables
 
 Chart engine and prediction rules remain independent of the API and database.
 ```
 
-The profile domain and repository port are in `server/profiles/`; the
+The EC2 runtime uses DynamoDB when the three `DYNAMODB_*_TABLE` variables are
+configured, or when `ACCOUNT_STORAGE=dynamodb` is set explicitly. Google sign-in
+uses `openid-client` for discovery, PKCE, state, nonce, audience, issuer, expiry
+and ID-token signature validation. User creation and the Google identity mapping
+are written in one conditional transaction. Returning sign-ins reuse the same
+UUID and preserve stored names. Equal email addresses never link accounts.
+
+The account store uses the three existing tables. Persistent identities have
+keys such as `google:<sub>`. Temporary session, OAuth-state and rate-limit items
+share the identities table with `session:`, `oauth:` and `rate:` prefixes.
+Session tokens are stored as SHA-256 hashes. OAuth tokens are discarded after
+sign-in. Temporary items use the `expiresAtEpoch` TTL attribute, and expired
+sessions and OAuth flows are rejected immediately even before DynamoDB deletes
+their rows. Browser cookies are HttpOnly, SameSite=Lax and Secure on HTTPS.
+
+Kundali profile keys are `(userId, profileId)`. Every operation uses the verified
+session's user ID. Conditional updates cannot create missing profiles or update
+another user's records. Lists query `userId-updatedAt-index` newest first and
+follow all result pages. This index is eventually consistent. The browser
+retains successful save responses immediately and sorts them by `updatedAt`.
+
+See [DynamoDB configuration and tests](deploy/dynamodb.md) for setup details.
+Account services remain unavailable when Google credentials or a valid origin
+are missing. Guest calculations continue to work.
+
+### Postgres compatibility
+
+Existing Vercel deployments can continue using `ACCOUNT_STORAGE=postgres` and
+their existing database. No existing Postgres data is migrated automatically.
+The profile domain and repository port are in `server/profiles/`. The
 Postgres adapter uses parameterized SQL, with a driver injected instead of
 importing a Neon SDK into the domain. A migration for `birth_profiles` lives in
 `db/migrations/`. A different database can implement the same repository

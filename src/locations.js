@@ -1,6 +1,6 @@
 import {captureProfile,readProfiles} from './profiles.js';
 import {createAccountClient} from './account-client.js';
-import {createProfileClient} from './profile-client.js';
+import {createProfileClient,sortProfilesByUpdatedAt} from './profile-client.js';
 // Coordinates are city centres, not hospital-level positions.
 export const places = [
  ['Delhi','New Delhi','Delhi',28.6139,77.209],
@@ -52,7 +52,7 @@ export function setupLocations(form, onProfileSelected) {
  const notice=$('#profile-account-status'), accountLink=$('#profile-account-link'), importButton=$('#import-local-profiles');
  function refresh(preferred=selector.value) {
   selector.replaceChildren(new Option('Enter details manually',''));
-  for(const profile of [...saved.values()].sort((a,b)=>a.label.localeCompare(b.label)))selector.add(new Option(profile.label,'cloud:'+profile.id));
+  for(const profile of sortProfilesByUpdatedAt(saved.values()))selector.add(new Option(profile.label,'cloud:'+profile.id));
   if([...selector.options].some(option=>option.value===preferred))selector.value=preferred;
   updateProfileButtons();
  }

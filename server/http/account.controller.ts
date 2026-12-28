@@ -1,12 +1,13 @@
 import {
   BadRequestException, Controller, ForbiddenException, Get, Header, HttpCode, Inject,
-  Post, Param, Body, Req, Res, ServiceUnavailableException, UnauthorizedException
+  Post, Param, Body, Req, Res, ServiceUnavailableException, UnauthorizedException, HttpException, HttpStatus
 } from '@nestjs/common';
 import type {Request, Response} from 'express';
 import type {AuthGateway, AccountAction} from '../auth/port.js';
 import {accountInput, accountActions} from '../auth/input.js';
 import type {createProfileService} from '../profiles/service.js';
 import {AUTH_GATEWAY, PROFILE_SERVICE, APP_ORIGIN} from './tokens.js';
+import {AuthRateLimitError} from '../auth/port.js';
 
 function assertSameOrigin(request: Request, origin: string) {
   if (!origin || request.headers.origin !== origin) throw new ForbiddenException('Origin not permitted.');
@@ -24,7 +25,10 @@ export class AccountController {
   async session(@Req() request: Request) {
     if (!this.auth.configured || !this.profiles) return {ready:false,user:null};
     const user = await this.auth.session(request.headers);
-    return {ready:true,user:user ? {name:user.name,email:user.email} : null,...(this.auth.methods?{methods:this.auth.methods}:{})};
+    return {ready:true,user:user ? {
+      name:user.name,email:user.email,
+      ...(user.firstName !== undefined ? {firstName:user.firstName,lastName:user.lastName ?? ''} : {}),
+    } : null,...(this.auth.methods?{methods:this.auth.methods}:{})};
   }
   @Post(':action')
   @HttpCode(200)
@@ -41,7 +45,8 @@ export class AccountController {
       const result = await this.auth.execute(action,input,request.headers);
       if (result.cookies?.length) response.setHeader('Set-Cookie',[...result.cookies]);
       return result.body;
-    } catch {
+    } catch (error) {
+      if (error instanceof AuthRateLimitError) throw new HttpException(error.message, HttpStatus.TOO_MANY_REQUESTS);
       // Provider errors can contain passwords or tokens. Never log or expose them.
       throw new UnauthorizedException('Account request could not be completed.');
     }

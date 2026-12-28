@@ -1,3 +1,7 @@
+export function sortProfilesByUpdatedAt(profiles){
+ return [...profiles].sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt)||a.id.localeCompare(b.id));
+}
+
 export function createProfileClient(fetcher=fetch){
  async function request(path='',method='GET',body){
   const response=await fetcher('/api/profiles'+path,{

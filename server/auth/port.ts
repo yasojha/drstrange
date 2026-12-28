@@ -1,5 +1,8 @@
 /** Identity is established by a verified provider session, not a browser field. */
-export interface VerifiedIdentity { subject: string; name: string; email: string }
+export interface VerifiedIdentity { subject: string; name: string; email: string; firstName?: string; lastName?: string }
+export class AuthRateLimitError extends Error {
+  constructor() { super('Too many sign-in attempts. Please try again shortly.'); }
+}
 export type AccountAction = 'sign-in' | 'register' | 'google' | 'password-reset' | 'reset-password' | 'sign-out';
 export type AccountInput = Record<string, string>;
 export interface AuthOutcome { body: unknown; cookies?: readonly string[] }

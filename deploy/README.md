@@ -35,11 +35,11 @@ The EC2 host also has Node 26 on its default PATH. The application service uses
 a separate Node 24 installation in `/opt/nodejs/node24`, matching `package.json`.
 
 Runtime settings live in `/etc/vedim/vedim.env` with root-only read access.
-Deployment bundles exclude local environment files. The existing application
-still implements Google sign-in and profile persistence with Postgres and
-Better Auth. It serves guest functionality with account services unavailable
-until the authentication and repository adapters are configured or migrated to
-DynamoDB. Setting DynamoDB table names alone does not enable those features.
+Deployment bundles exclude local environment files. EC2 account and profile
+persistence uses the three Vedim DynamoDB tables through the instance role.
+Google sign-in also requires its OAuth client credentials and the canonical
+HTTPS origin. Guest functionality remains available while those are missing.
+See [DynamoDB configuration](dynamodb.md) for settings and verification commands.
 
 The initial endpoint uses HTTP on the EC2 public address. Configure a domain
 and HTTPS before enabling Google sign-in. The public address can change if the
