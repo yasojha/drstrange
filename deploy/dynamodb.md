@@ -41,8 +41,10 @@ callback can consume a flow. Google access and refresh tokens are not persisted.
 
 ## Runtime configuration
 
-Use [the environment example](vedim.env.example) as a reference for
-`/etc/vedim/vedim.env`. This file is root-owned with mode `600` on EC2.
+Use [the environment example](vedim.env.example) as a reference for public settings
+in `/etc/vedim/vedim.env`. This file is root-owned with mode `600` on EC2.
+Google credentials and `APP_ORIGIN` come from [runtime secrets](../secrets/README.md)
+when `APP_SECRETS_ENABLED=true`.
 `ACCOUNT_STORAGE=dynamodb` selects this backend explicitly. When it is omitted,
 the presence of DynamoDB table variables also selects DynamoDB. The Postgres
 backend remains available for existing deployments through `ACCOUNT_STORAGE=postgres`.
@@ -54,8 +56,9 @@ slash. Configure the Google OAuth web client's redirect URI as
 `DATABASE_URL` or `BETTER_AUTH_SECRET` is required for the DynamoDB backend.
 
 The production origin must be explicit. Missing credentials or origin leaves
-account operations unavailable. Environment changes take effect after
-`sudo systemctl restart vedim`. Avoid `VITE_` prefixes for server credentials.
+account operations unavailable. Upload secret changes and restart with
+`npm run secrets:push -- --restart`, or restart the service after a console edit.
+Avoid `VITE_` prefixes for server credentials.
 
 ## Verification
 

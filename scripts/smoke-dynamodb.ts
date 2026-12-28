@@ -5,8 +5,9 @@ import {createDynamoClient, type DynamoTables} from '../server/dynamodb/client.j
 import {createDynamoAccountStore} from '../server/auth/dynamodb-store.js';
 import {createDynamoProfileRepository} from '../server/profiles/dynamodb-repository.js';
 import {createProfileService} from '../server/profiles/service.js';
+import {loadRuntimeSecrets} from '../server/config/secrets.js';
 
-const {AWS_REGION, DYNAMODB_USERS_TABLE, DYNAMODB_IDENTITIES_TABLE, DYNAMODB_PROFILES_TABLE} = process.env;
+const {AWS_REGION, DYNAMODB_USERS_TABLE, DYNAMODB_IDENTITIES_TABLE, DYNAMODB_PROFILES_TABLE} = await loadRuntimeSecrets(process.env);
 if (!AWS_REGION || !DYNAMODB_USERS_TABLE || !DYNAMODB_IDENTITIES_TABLE || !DYNAMODB_PROFILES_TABLE) {
   throw new Error('AWS_REGION and all three DYNAMODB_*_TABLE variables are required.');
 }

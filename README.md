@@ -15,6 +15,10 @@ The GitHub Actions workflow also deploys successful `main` builds to the Vedim
 EC2 instance through S3 and AWS CodeDeploy. See [EC2 deployment](deploy/README.md)
 for the runtime configuration, health checks and rollback setup.
 
+Manage Google OAuth credentials and the app origin through private local JSON
+files and AWS Secrets Manager. See [runtime secrets](secrets/README.md) for the
+upload command and file layout.
+
 Vercel builds the app from the GitHub repository using the settings in `vercel.json`. The default build uses manual and browser-saved profiles. Public releases use that default build. The optional `npm run build:owner` includes separately stored presets and is intended for deployments restricted to the site owner.
 
 ## Forecast calculations

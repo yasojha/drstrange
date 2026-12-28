@@ -14,7 +14,9 @@
     "db:migrate": "node --import tsx scripts/migrate.ts",
     "test:postgres": "node --import tsx --test tests/integration/postgres.test.ts",
     "test:dynamodb": "node --import tsx --test tests/integration/dynamodb.test.ts",
-    "smoke:dynamodb": "node --import tsx scripts/smoke-dynamodb.ts"
+    "smoke:dynamodb": "node --import tsx scripts/smoke-dynamodb.ts",
+    "secrets:init": "node --import tsx scripts/manage-secrets.ts init",
+    "secrets:push": "node --import tsx scripts/manage-secrets.ts push"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",
@@ -31,6 +33,7 @@
   },
   "dependencies": {
     "@aws-sdk/client-dynamodb": "^3.1197.0",
+    "@aws-sdk/client-secrets-manager": "^3.1197.0",
     "@aws-sdk/lib-dynamodb": "^3.1197.0",
     "@nestjs/common": "^12.7.6",
     "@nestjs/core": "^12.7.6",

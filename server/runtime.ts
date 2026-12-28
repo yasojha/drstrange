@@ -7,6 +7,7 @@ import {createDynamoProfileRepository} from './profiles/dynamodb-repository.js';
 import {createDynamoAccountStore} from './auth/dynamodb-store.js';
 import {createDynamoGoogleAuth} from './auth/dynamodb-google-auth.js';
 import {createGoogleOidc} from './auth/google-oidc.js';
+import {loadRuntimeSecrets} from './config/secrets.js';
 
 type Environment = Readonly<Record<string, string | undefined>>;
 export function runtimeConfiguration(env: Environment) {
@@ -34,7 +35,7 @@ export function runtimeConfiguration(env: Environment) {
 
 /** Compose the deployment's storage adapter without exposing credentials to the browser. */
 export async function runtimeDependencies(env: Environment = process.env): Promise<AppDependencies> {
-  const config = runtimeConfiguration(env);
+  const config = runtimeConfiguration(await loadRuntimeSecrets(env));
   if (!config) return {};
   if (config.storage === 'dynamodb') {
     const db = createDynamoClient(config.region);

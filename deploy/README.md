@@ -34,8 +34,11 @@ successful revision available for rollback.
 The EC2 host also has Node 26 on its default PATH. The application service uses
 a separate Node 24 installation in `/opt/nodejs/node24`, matching `package.json`.
 
-Runtime settings live in `/etc/vedim/vedim.env` with root-only read access.
-Deployment bundles exclude local environment files. EC2 account and profile
+Public runtime settings live in `/etc/vedim/vedim.env` with root-only read access.
+Google credentials and the canonical origin are loaded from AWS Secrets Manager
+at startup with `APP_SECRETS_ENABLED=true`. Manage their values through the
+[local JSON workflow](../secrets/README.md). Deployment bundles exclude local
+environment and secret-value files. EC2 account and profile
 persistence uses the three Vedim DynamoDB tables through the instance role.
 Google sign-in also requires its OAuth client credentials and the canonical
 HTTPS origin. Guest functionality remains available while those are missing.
