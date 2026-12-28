@@ -16,11 +16,13 @@ import {renderAstrocartography} from './astrocartography-view.js';
 import {setupDivisionalView} from './divisional-view.js';
 import {setupBhavaView} from './bhava-view.js';
 import {renderDignity,setDignityUnknown} from './dignity-view.js';
+import {setupHouseContext} from './house-context-view.js';
 const $=s=>document.querySelector(s),form=$('#birth-form');
 let chart,example=true,selected=1;
 const widgets=setupWidgets();
 const vargaView=setupDivisionalView($('#divisional-charts'));
 const bhavaView=setupBhavaView($('#bhav-chalit'));
+const houseContext=setupHouseContext($('#house-lords'));
 const initialUnknown=$('#form-unknown-time'),dialUnknown=$('#birth-unknown-time');
 let unknownTime=false;
 function setUnknown(value){
@@ -45,6 +47,7 @@ function setUnknown(value){
  vargaView.setUnknown(value);
  bhavaView.setUnknown(value);
  setDignityUnknown(value);
+ houseContext.setUnknown(value);
  setReplayUnknown(value);
 }
 initialUnknown.addEventListener('change',()=>setUnknown(initialUnknown.checked));
@@ -61,7 +64,7 @@ function drawChart(){
   topics,
   selected:[selected]
  });
- document.querySelectorAll('[data-house]').forEach(el=>{const select=()=>{selected=Number(el.dataset.house);drawChart();showHouse();$('#chart').querySelector(`[data-house="${selected}"]`).focus({preventScroll:true});};el.addEventListener('click',select);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select();}});});
+ $('#chart').querySelectorAll('[data-house]').forEach(el=>{const select=()=>{selected=Number(el.dataset.house);drawChart();showHouse();houseContext.setHouse(selected);$('#chart').querySelector(`[data-house="${selected}"]`).focus({preventScroll:true});};el.addEventListener('click',select);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select();}});});
 }
 function showHouse(){const p=chart.planets.filter(p=>p.house===selected);$('#house-detail').textContent=`House ${selected} · ${topics[selected-1]} · ${SIGNS[(chart.ascSign+selected-1)%12]}. ${p.length?p.map(p=>p.name).join(', '):'No planets here. An empty house does not mean this area of life is absent.'}`;}
 function update(isExample,{date,time,preview=false}={}){
@@ -98,6 +101,7 @@ function update(isExample,{date,time,preview=false}={}){
  vargaView.update(chart,input,window.Astronomy);
  bhavaView.update(chart,input,window.Astronomy);
  renderDignity(chart);
+ houseContext.update(chart);
  renderAstrocartography(chart,input);
  renderTimeMachine(chart,input,window.Astronomy);
  renderBlindReplay(input);

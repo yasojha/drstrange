@@ -1,5 +1,41 @@
 // English source copy and its Hindi translation. Brand and profile names retain their spelling.
 export const labels = `
+House lords & Graha Drishti|भाव स्वामी और ग्रह दृष्टि
+Trace any D1 house, its ruler, occupants and incoming full planetary aspects.|D1 के किसी भी भाव, उसके स्वामी, स्थित ग्रहों और पड़ने वाली पूर्ण ग्रह दृष्टियों को देखें।
+Birth time is unknown. House signs and their rulers may change after calibration.|जन्म समय अज्ञात है। समय मिलाने पर भाव की राशियाँ और स्वामी बदल सकते हैं।
+Explore house|भाव देखें
+Mother · House 4|माता · भाव 4
+Father · House 9|पिता · भाव 9
+House sign|भाव राशि
+House ruler placement|भाव स्वामी की स्थिति
+Occupants|स्थित ग्रह
+Full aspects to house|भाव पर पूर्ण दृष्टि
+Planets sharing the ruler’s sign|स्वामी की राशि में अन्य ग्रह
+Full aspects to ruler’s sign|स्वामी की राशि पर पूर्ण दृष्टि
+Father reference points|पिता से जुड़े कुंडली संकेत
+Mother reference points|माता से जुड़े कुंडली संकेत
+Compare the traditional parent significator and D1 house ruler in the separate D12 chart.|अलग D12 कुंडली में माता या पिता के पारंपरिक कारक और D1 भाव स्वामी की स्थिति की तुलना करें।
+D1 parent significator|D1 में माता या पिता का कारक
+Parent significator in D12|D12 में माता या पिता का कारक
+D1 house ruler in D12|D12 में D1 भाव स्वामी
+D12 houses are counted from the D12 Lagna. These are traditional reference points, not predictions about a parent's circumstances.|D12 भावों की गणना D12 लग्न से होती है। ये पारंपरिक संकेत हैं, माता या पिता की परिस्थितियों की भविष्यवाणी नहीं।
+All 12 house lords and aspects|सभी 12 भावों के स्वामी और दृष्टियाँ
+House lords and aspects table|भाव स्वामी और दृष्टियों की तालिका
+Ruler’s house|स्वामी का भाव
+Incoming full aspects|पड़ने वाली पूर्ण दृष्टियाँ
+How are these relationships calculated?|इन संबंधों की गणना कैसे होती है?
+Count from the aspecting planet’s sign (itself is 1). All seven classical planets fully aspect the 7th sign; Mars also the 4th and 8th, Jupiter the 5th and 9th, Saturn the 3rd and 10th. The number beside each planet is that counted distance.|दृष्टि डालने वाले ग्रह की राशि से गिनें (वही राशि 1 है)। सातों शास्त्रीय ग्रह सातवीं राशि पर पूर्ण दृष्टि डालते हैं; मंगल चौथी और आठवीं, गुरु पाँचवीं और नौवीं, शनि तीसरी और दसवीं पर भी। ग्रह के पास अंक गिनी गई दूरी है।
+This is full whole-sign Graha Drishti only. No partial or exact-degree aspects, Jaimini aspects, or Rahu and Ketu aspects are assigned. Same-sign occupants are listed separately; sharing a sign does not mean exact conjunction. The house ruler is not necessarily its occupant.|यह केवल पूर्ण-राशि ग्रह दृष्टि है। आंशिक या अंश आधारित दृष्टि, जैमिनी दृष्टि अथवा राहु-केतु की दृष्टि नहीं जोड़ी जाती। एक राशि में स्थित ग्रह अलग से दिखाए गए हैं; समान राशि का अर्थ सटीक युति नहीं है। भाव स्वामी उस भाव में स्थित हो यह आवश्यक नहीं।
+Sign lordship:|राशि स्वामित्व:
+Full aspects:|पूर्ण दृष्टियाँ:
+Parent references:|माता-पिता संदर्भ:
+Phaladipika 1.6|फलदीपिका 1.6
+Brihat Jataka 2.13|बृहत् जातक 2.13
+BPHS 26.3–4|बृहत् पाराशर होरा शास्त्र 26.3–4
+Phaladipika 15.21, 25–26|फलदीपिका 15.21, 25–26
+Expand · House lords & Graha Drishti|खोलें · भाव स्वामी और ग्रह दृष्टि
+Collapse · House lords & Graha Drishti|समेटें · भाव स्वामी और ग्रह दृष्टि
+
 Planetary dignity & strength|ग्रहों की राशि स्थिति और बल
 Compare D1 and D9 sign dignity, and the classical degree-based Uchcha Bala.|D1 और D9 में राशि स्थिति तथा अंश आधारित शास्त्रीय उच्च बल की तुलना करें।
 Birth time is unknown. Exact degrees and Navamsha placements may change after calibration.|जन्म समय अज्ञात है। सही समय मिलने पर ग्रहों के अंश और नवांश राशि बदल सकते हैं।
