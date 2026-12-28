@@ -1,5 +1,28 @@
 // English source copy and its Hindi translation. Brand and profile names retain their spelling.
 export const labels = `
+Planetary dignity & strength|ग्रहों की राशि स्थिति और बल
+Compare D1 and D9 sign dignity, and the classical degree-based Uchcha Bala.|D1 और D9 में राशि स्थिति तथा अंश आधारित शास्त्रीय उच्च बल की तुलना करें।
+Birth time is unknown. Exact degrees and Navamsha placements may change after calibration.|जन्म समय अज्ञात है। सही समय मिलने पर ग्रहों के अंश और नवांश राशि बदल सकते हैं।
+Planetary dignity and Uchcha Bala table|ग्रह राशि स्थिति और उच्च बल की तालिका
+D1 dignity|D1 राशि स्थिति
+D9 dignity|D9 राशि स्थिति
+Uchcha Bala (Virupas)|उच्च बल (विरूप)
+Uchcha Bala|उच्च बल
+Exact exaltation point|परमोच्च बिंदु
+Debilitation sign|नीच राशि
+Moolatrikona portion|मूलत्रिकोण अंश
+Other sign|अन्य राशि
+Not assigned|निर्धारित नहीं
+Vargottama|वर्गोत्तम
+How is planetary strength calculated?|ग्रह बल की गणना कैसे होती है?
+Uchcha Bala is the shortest angular distance from the exact debilitation point, divided by three. It is 0 at exact debilitation and 60 at exact exaltation, measured in Virupas, not percent.|परमनीच बिंदु से न्यूनतम कोणीय दूरी को तीन से भाग देने पर उच्च बल मिलता है। परमनीच पर 0 और परमोच्च पर 60 विरूप होता है, प्रतिशत नहीं।
+Exaltation and debilitation signs, own signs and Moolatrikona portions are separate indicators. They may overlap. Moolatrikona ranges follow Phaladipika 1.7, with the start included and the end excluded. D9 shows sign dignity only; Vargottama means the same sign in D1 and D9.|उच्च, नीच, स्व राशि और मूलत्रिकोण अंश अलग संकेत हैं; वे साथ भी हो सकते हैं। मूलत्रिकोण की सीमाएँ फलदीपिका 1.7 से हैं, प्रारंभ शामिल है और अंत नहीं। D9 में केवल राशि स्थिति है; वर्गोत्तम का अर्थ D1 और D9 में समान राशि है।
+Rahu and Ketu have no assigned dignity or Uchcha Bala in this seven-planet convention. Other sign does not mean neutral or weak. Uchcha Bala is only one part of Shadbala, not total strength or the probability of a prediction.|इस सप्तग्रह पद्धति में राहु और केतु की राशि स्थिति या उच्च बल निर्धारित नहीं है। अन्य राशि का अर्थ सम या निर्बल नहीं है। उच्च बल षड्बल का केवल एक भाग है, कुल बल या भविष्यवाणी की संभावना नहीं।
+Phaladipika 1.6–7|फलदीपिका 1.6–7
+Brihat Parashara Hora Shastra 27.1–2|बृहत् पाराशर होरा शास्त्र 27.1–2
+Expand · Planetary dignity & strength|विस्तार करें · ग्रहों की राशि स्थिति और बल
+Collapse · Planetary dignity & strength|समेटें · ग्रहों की राशि स्थिति और बल
+
 Bhav Chalit|भाव चलित
 See which planets occupy different houses when exact birth angles determine the house boundaries.|जन्म के सटीक कोणों से भाव सीमाएँ तय करने पर देखें कि कौन से ग्रह दूसरे भाव में आते हैं।
 Birth time is unknown. House assignments are only a preview and may change after calibration.|जन्म समय अज्ञात है। भावों की स्थितियाँ केवल पूर्वावलोकन हैं और समय मिलाने पर बदल सकती हैं।

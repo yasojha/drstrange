@@ -15,6 +15,7 @@ import {renderTimeMachine,setMachineUnknown} from './time-machine-view.js';
 import {renderAstrocartography} from './astrocartography-view.js';
 import {setupDivisionalView} from './divisional-view.js';
 import {setupBhavaView} from './bhava-view.js';
+import {renderDignity,setDignityUnknown} from './dignity-view.js';
 const $=s=>document.querySelector(s),form=$('#birth-form');
 let chart,example=true,selected=1;
 const widgets=setupWidgets();
@@ -43,6 +44,7 @@ function setUnknown(value){
  setMachineUnknown(value);
  vargaView.setUnknown(value);
  bhavaView.setUnknown(value);
+ setDignityUnknown(value);
  setReplayUnknown(value);
 }
 initialUnknown.addEventListener('change',()=>setUnknown(initialUnknown.checked));
@@ -95,6 +97,7 @@ function update(isExample,{date,time,preview=false}={}){
  drawChart();showHouse();renderChartProfile(chart);
  vargaView.update(chart,input,window.Astronomy);
  bhavaView.update(chart,input,window.Astronomy);
+ renderDignity(chart);
  renderAstrocartography(chart,input);
  renderTimeMachine(chart,input,window.Astronomy);
  renderBlindReplay(input);
