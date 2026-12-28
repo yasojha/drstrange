@@ -232,6 +232,18 @@
 </section>
 <div class="chart-card" id="kundali-output"><div class="card-heading"><div><h2 id="chart-title" tabindex="-1">A moment, mapped.</h2></div><span class="pill">NORTH INDIAN</span></div><p id="chart-subtitle" class="muted">Example chart · 1 January 1990, 12:00 · New Delhi</p><div class="chart-wrap" id="chart"></div><div class="chart-stats" id="chart-stats"></div><div class="chart-footer"><span>Tap a house to explore it</span><button id="download" class="text-button">Download chart ↓</button></div><div id="house-detail" class="house-detail" aria-live="polite"></div><details class="placements"><summary>Explore planetary placements</summary><div class="table-scroll"><table><thead><tr><th>Planet</th><th>Sign</th><th>Degree</th><th>House</th></tr></thead><tbody id="planet-table"></tbody></table></div></details></div>
 
+<section class="chart-card dignity-panel" id="planetary-strength" aria-labelledby="dignity-heading">
+ <div class="card-heading"><div><h2 id="dignity-heading">Planetary dignity &amp; strength</h2><p class="muted">Compare D1 and D9 sign dignity, and the classical degree-based Uchcha Bala.</p></div></div>
+ <p class="small" id="dignity-unknown" hidden>Birth time is unknown. Exact degrees and Navamsha placements may change after calibration.</p>
+ <div class="table-scroll" tabindex="0" aria-label="Planetary dignity and Uchcha Bala table"><table><thead><tr><th>Planet</th><th>D1 dignity</th><th>D9 dignity</th><th>Uchcha Bala (Virupas)</th><th>Exact exaltation point</th></tr></thead><tbody id="dignity-rows"></tbody></table></div>
+ <details class="placements"><summary>How is planetary strength calculated?</summary>
+ <p class="small">Uchcha Bala is the shortest angular distance from the exact debilitation point, divided by three. It is 0 at exact debilitation and 60 at exact exaltation, measured in Virupas, not percent.</p>
+ <p class="small">Exaltation and debilitation signs, own signs and Moolatrikona portions are separate indicators. They may overlap. Moolatrikona ranges follow Phaladipika 1.7, with the start included and the end excluded. D9 shows sign dignity only; Vargottama means the same sign in D1 and D9.</p>
+ <p class="small">Rahu and Ketu have no assigned dignity or Uchcha Bala in this seven-planet convention. Other sign does not mean neutral or weak. Uchcha Bala is only one part of Shadbala, not total strength or the probability of a prediction.</p>
+ <p class="small">Method references: <a href="https://www.wisdomlib.org/hinduism/book/phaladeepika-by-mantreswara-text-and-translation/d/doc1621573.html">Phaladipika 1.6–7</a> · <a href="https://www.siva.sh/brihat-parashara-hora-shastra/27/">Brihat Parashara Hora Shastra 27.1–2</a>.</p>
+ </details>
+</section>
+
 <section class="chart-card bhava-panel" id="bhav-chalit" aria-labelledby="bhava-heading">
  <div class="card-heading"><div><h2 id="bhava-heading">Bhav Chalit</h2><p class="muted">See which planets occupy different houses when exact birth angles determine the house boundaries.</p></div></div>
  <p id="bhava-unknown" class="small" hidden>Birth time is unknown. House assignments are only a preview and may change after calibration.</p>

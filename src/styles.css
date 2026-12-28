@@ -926,3 +926,12 @@ body.mobile-nav-open{overflow:hidden}
 .bhava-panel .bhava-moved{background:var(--positive-bg)}
 .bhava-panel .bhava-moved td:nth-child(4),.bhava-panel .bhava-moved td:nth-child(5){color:var(--positive);font-weight:600}
 .bhava-panel th,.bhava-panel td{white-space:nowrap}
+
+.dignity-panel .table-scroll{max-width:100%}
+.dignity-panel th,.dignity-panel td{vertical-align:top}
+.dignity-panel td strong{font-weight:550}
+.dignity-tag{display:inline-block;margin:4px 4px 0 0;padding:3px 6px;border:1px solid var(--line);border-radius:5px;color:var(--muted);white-space:nowrap}
+.dignity-value{display:grid;gap:4px;min-width:100px}
+.dignity-value meter{width:100%;height:9px;accent-color:var(--accent)}
+.dignity-value meter::-webkit-meter-optimum-value{background:var(--accent)}
+.dignity-panel details a{text-decoration:underline}
