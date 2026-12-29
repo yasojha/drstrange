@@ -1,5 +1,6 @@
 import {SIGNS} from './engine.js';
 import {chartDignities} from './planetary-dignity.js';
+import {additionalStrengths} from './planetary-strength.js';
 
 const badge=tag=>`<span class="dignity-tag">${tag}</span>`;
 const tags=values=>values.length?values.map(badge).join(''):'<span class="muted">Other sign</span>';
@@ -16,4 +17,15 @@ export function renderDignity(chart,root=document.querySelector('#planetary-stre
 }
 export function setDignityUnknown(value,root=document.querySelector('#planetary-strength')){
  root.querySelector('#dignity-unknown').hidden=!value;
+}
+
+// The existing dignity table stays separate from other Shadbala components.
+export function renderAdditionalStrengths(chart,midheaven,root=document.querySelector('#planetary-strength')){
+ const strengthCell=(value,label)=>`<div class="dignity-value"><span class="mono">${value.toFixed(2)} / 60</span><meter min="0" max="60" value="${value}" aria-label="${label}"></meter></div>`;
+ const angleLabel=angle=>`<span>${SIGNS[Math.floor(angle/30)]}</span> <span class="mono">${(Math.floor((angle%30)*100)/100).toFixed(2)}°</span>`;
+ const axes={1:'Ascendant (Lagna)',4:'IC (Nadir)',7:'Descendant',10:'MC (Midheaven)'};
+ root.querySelector('#additional-strength-rows').innerHTML=additionalStrengths(chart,midheaven).map(row=>`<tr><th scope="row">${row.name}</th>
+ <td>${strengthCell(row.digBala,'Dig Bala')}</td>
+ <td><span>${axes[row.house]}</span><br>${angleLabel(row.peak)}</td>
+ <td>${strengthCell(row.naisargikaBala,'Naisargika Bala')}</td></tr>`).join('');
 }

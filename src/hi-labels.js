@@ -1,5 +1,25 @@
 // English source copy and its Hindi translation. Brand and profile names retain their spelling.
 export const labels = `
+Compare D1 and D9 sign dignity and the classical Uchcha, Dig and Naisargika Bala components.|D1 और D9 की राशि स्थिति तथा शास्त्रीय उच्च, दिग् और नैसर्गिक बल की तुलना करें।
+Birth time is unknown. Exact degrees, Navamsha placements and directional strength may change after calibration.|जन्म समय अज्ञात है। समय मिलाने पर ग्रहों के अंश, नवांश और दिग् बल बदल सकते हैं।
+Directional and natural strength|दिग् बल और नैसर्गिक बल
+Dig Bala responds to the exact birth angles. Naisargika Bala is a fixed traditional value for each of the seven classical planets.|दिग् बल जन्मकाल के सटीक कोणों पर निर्भर है। सात शास्त्रीय ग्रहों का नैसर्गिक बल एक निश्चित पारंपरिक मान है।
+Directional and natural strength table|दिग् और नैसर्गिक बल की तालिका
+Dig Bala (Virupas)|दिग् बल (विरूप)
+Dig Bala|दिग् बल
+Naisargika Bala (Virupas)|नैसर्गिक बल (विरूप)
+Naisargika Bala|नैसर्गिक बल
+Exact maximum at|अधिकतम बल का सटीक बिंदु
+Ascendant (Lagna)|लग्न
+IC (Nadir)|पाताल बिंदु (IC)
+Descendant|अस्त बिंदु
+MC (Midheaven)|मध्य आकाश (MC)
+These are separate traditional components, not total Shadbala, a ranking of beneficence, or prediction probabilities.|ये अलग-अलग पारंपरिक बल हैं, पूरा षड्बल, शुभता की रैंकिंग या भविष्यवाणी की संभावना नहीं।
+Dig Bala is the shortest zodiac distance from the direction of zero strength, divided by three. Sun and Mars peak at MC (10th midpoint), Moon and Venus at IC (4th midpoint), Mercury and Jupiter at Lagna (1st midpoint), and Saturn at Descendant (7th midpoint). Zero is exactly opposite. These are the actual angular points of the Sripati chart, independent of the chosen Chalit display method.|शून्य बल की दिशा से राशि चक्र की न्यूनतम कोणीय दूरी को तीन से भाग देने पर दिग् बल मिलता है। सूर्य और मंगल का अधिकतम बल MC (दशम भाव मध्य), चंद्र और शुक्र का IC (चतुर्थ भाव मध्य), बुध और गुरु का लग्न, तथा शनि का अस्त बिंदु (सप्तम भाव मध्य) है। ठीक विपरीत बिंदु पर बल शून्य है। ये श्रीपति कुंडली के सटीक कोण हैं, चुनी हुई चलित प्रदर्शन पद्धति से स्वतंत्र।
+Naisargika Bala assigns 60/7 Virupas multiplied by ranks 1 to 7 in the order Saturn, Mars, Mercury, Jupiter, Venus, Moon, Sun. Rahu and Ketu have no assigned values in these two components.|नैसर्गिक बल में 60/7 विरूप को क्रमशः 1 से 7 से गुणा किया जाता है: शनि, मंगल, बुध, गुरु, शुक्र, चंद्र और सूर्य। इन दोनों बलों में राहु और केतु का मान निर्धारित नहीं है।
+BPHS 27.7–8|बृहत् पाराशर होरा शास्त्र 27.7–8
+BPHS 27.14|बृहत् पाराशर होरा शास्त्र 27.14
+
 House lords & Graha Drishti|भाव स्वामी और ग्रह दृष्टि
 Trace any D1 house, its ruler, occupants and incoming full planetary aspects.|D1 के किसी भी भाव, उसके स्वामी, स्थित ग्रहों और पड़ने वाली पूर्ण ग्रह दृष्टियों को देखें।
 Birth time is unknown. House signs and their rulers may change after calibration.|जन्म समय अज्ञात है। समय मिलाने पर भाव की राशियाँ और स्वामी बदल सकते हैं।
