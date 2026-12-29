@@ -437,6 +437,15 @@ Match percentage is the share of fitting events with Strong or Super Strong sign
 Match|मेल
 Below threshold|सीमा से नीचे
 Use more dated events when possible. One or two events can match many birth times.|संभव हो तो अधिक दिनांक वाली घटनाएँ जोड़ें। एक या दो घटनाएँ कई जन्म समयों से मेल खा सकती हैं।
+How specific is the match?|मेल कितना सटीक समय बताता है?
+Highest event match|सबसे अधिक घटना मेल
+Minutes at highest score|सबसे अधिक मेल वाले मिनट
+Minutes at best rank|सर्वोच्च रैंक वाले मिनट
+Ranges at best rank|सर्वोच्च रैंक वाले खंड
+Many minutes can share a high score. Mid signals break ties in the ranking. These counts describe the search, not the probability of your birth time.|कई मिनटों का मेल प्रतिशत समान हो सकता है। समान अंक होने पर मध्यम संकेतों से रैंक तय होती है। ये खोज के आँकड़े हैं, आपके जन्म समय की संभावना नहीं।
+Sampled minutes|जाँचे गए मिनट
+Share of birth day|जन्म दिन का अनुपात
+Show score distribution|मेल अंकों का वितरण देखें
 Candidate birth time ranges|संभावित जन्म समय खंड
 Showing the five highest-ranked ranges; more ranges also meet the threshold.|पाँच सर्वोच्च समय खंड दिखाए जा रहे हैं; अन्य खंड भी सीमा पार करते हैं।
 Each candidate time is the midpoint of its range, not a verified birth minute.|प्रत्येक सुझाया समय उस खंड का मध्यबिंदु है, सत्यापित जन्म मिनट नहीं।

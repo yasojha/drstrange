@@ -183,8 +183,25 @@ export function calibrateEvents(input,astronomy,{months,holdout=[],asOf=new Date
   }
   if((minute+1)%30===0||minute===end)onProgress(minute+1,checked);
  }
- const alternatives=windows.sort((a,b)=>b.strong-a.strong||b.moderate-a.moderate||a.first-b.first)
-  .map(item=>{
+ // Count all sampled minutes, not just range midpoints or the first page.
+ // The same percentage can cover many disconnected times, even across Lagnas.
+ windows.sort((a,b)=>b.strong-a.strong||b.moderate-a.moderate||a.first-b.first);
+ const distribution=new Map();
+ const highest=windows[0];
+ const bestRank={minutes:0,ranges:0};
+ for(const window of windows){
+  const minutes=window.last-window.first+1;
+  distribution.set(window.strong,(distribution.get(window.strong)??0)+minutes);
+  if(window.strong===highest.strong&&window.moderate===highest.moderate){
+   bestRank.minutes+=minutes;
+   bestRank.ranges++;
+  }
+ }
+ const coverage={
+  scores:[...distribution].sort(([a],[b])=>b-a).map(([strong,minutes])=>({strong,minutes})),
+  bestRank
+ };
+ const alternatives=windows.map(item=>{
    const time=localTimeAtMinute(Math.floor((item.first+item.last)/2));
    return {...evaluate({...input,time},astronomy,events),time,
     first:localTimeAtMinute(item.first),last:localTimeAtMinute(item.last)};
@@ -200,7 +217,7 @@ export function calibrateEvents(input,astronomy,{months,holdout=[],asOf=new Date
    candidate[key]={matches,strong,moderate};
   }
  }
- return {alternatives,yearOnlySearch,hasBroad:broadEvents.length>0,fitCount:events.length,hasHoldout:validationEvents.length>0,checked,first:localTimeAtMinute(start),last:localTimeAtMinute(end)};
+ return {alternatives,coverage,yearOnlySearch,hasBroad:broadEvents.length>0,fitCount:events.length,hasHoldout:validationEvents.length>0,checked,first:localTimeAtMinute(start),last:localTimeAtMinute(end)};
 }
 
 // Blind review forecasts only the selected event class in a predeclared list

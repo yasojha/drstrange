@@ -106,6 +106,7 @@ test('real astronomical engine scans the full day and retains unmatched time ran
  assert.equal(result.last,'23:59');
  assert.ok(result.alternatives.length>=12);
  assert.ok(result.alternatives.every(item=>item.strong===0&&item.matches[0].level===null));
+ assert.deepEqual(result.coverage,{scores:[{strong:0,minutes:1440}],bestRank:{minutes:1440,ranges:result.alternatives.length}});
 });
 test('year-only events are not used to inflate month-based ranks',()=>{
  const months={marriage:'2019-08'};
@@ -126,4 +127,32 @@ test('year-only fitting is distinguished from exact-month matching',()=>{
  assert.equal(result.alternatives[0].matches[0].yearOnly,true);
  assert.throws(()=>search(input,{months:{graduation:'1989'}}),/birth month/);
  assert.throws(()=>search(input,{months:{graduation:'2027'}}),/already started/);
+});
+
+test('coverage counts every minute rather than equally weighting unequal ranges',()=>{
+ const months={marriage:'2019-08',children:'2021-09',promotion:'2015-01'};
+ const result=search(input,{months});
+ assert.deepEqual(result.coverage,{
+  scores:[{strong:3,minutes:360},{strong:1,minutes:360},{strong:0,minutes:720}],
+  bestRank:{minutes:360,ranges:3}
+ });
+ assert.deepEqual(search(input,{months:{...months,graduation:'2012'}}).coverage,result.coverage);
+ assert.deepEqual(search(input,{months:{...months,relocation:'2020-03'},holdout:['relocation']}).coverage,result.coverage);
+});
+
+test('coverage distinguishes identical scores from the best rank and includes endpoints',()=>{
+ const minutesOf=time=>Number(time.slice(0,2))*60+Number(time.slice(3));
+ const evaluate=(birth,_astronomy,events)=>{
+  const minute=minutesOf(birth.time);
+  const levels=minute===0||minute===1439?['Strong','Mid']:minute<40?['Strong',null]:[null,null];
+  const matches=events.map((event,index)=>({...event,level:levels[index],window:null}));
+  return {ascSign:0,matches,strong:levels.filter(l=>l==='Strong').length,moderate:levels.filter(l=>l==='Mid').length};
+ };
+ const result=calibrateEvents(input,astronomy,{months:{marriage:'2019-08',children:'2021-09'},asOf},evaluate);
+ assert.deepEqual(result.coverage,{
+  scores:[{strong:1,minutes:41},{strong:0,minutes:1399}],
+  bestRank:{minutes:2,ranges:2}
+ });
+ assert.deepEqual(result.alternatives.slice(0,2).map(row=>row.time),['00:00','23:59']);
+ assert.equal(result.coverage.scores.reduce((sum,row)=>sum+row.minutes,0),result.checked);
 });

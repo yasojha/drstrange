@@ -199,12 +199,62 @@ export function setupEventCalibration(birthForm,applyTime,setUnknown){
   details.append(element('summary',title),list);
   return details;
  }
- function show({alternatives,checked,first,last,yearOnlySearch,hasBroad,fitCount,hasHoldout},input){
+ function coverageSummary(coverage,checked,fitCount){
+  const section=element('section','','calibration-coverage');
+  section.append(element('h3','How specific is the match?'));
+  const top=coverage.scores[0];
+  const percent=({strong})=>Number(eventMatchScore(strong,fitCount).percentage.toFixed(1))+'%';
+  const share=minutes=>Number((100*minutes/checked).toFixed(1))+'%';
+  const stats=element('div','','calibration-coverage-stats');
+  for(const [label,value,note] of [
+   ['Highest event match',percent(top),top.strong+'/'+fitCount],
+   ['Minutes at highest score',top.minutes+'/'+checked,share(top.minutes)],
+   ['Minutes at best rank',coverage.bestRank.minutes+'/'+checked,share(coverage.bestRank.minutes)],
+   ['Ranges at best rank',String(coverage.bestRank.ranges),'']
+  ]){
+   const stat=element('div','','');
+   stat.append(element('span',label,'small'),element('strong',value));
+   if(note)stat.append(element('span',note,'small'));
+   stats.append(stat);
+  }
+  section.append(stats);
+  section.append(element('p','Many minutes can share a high score. Mid signals break ties in the ranking. These counts describe the search, not the probability of your birth time.','small'));
+  const details=element('details','','calibration-distribution');
+  const table=element('table','');
+  const head=table.createTHead().insertRow();
+  for(const label of ['Event match','Sampled minutes','Share of birth day']){
+   const cell=element('th',label);
+   cell.scope='col';
+   head.append(cell);
+  }
+  const body=table.createTBody();
+  for(const score of coverage.scores){
+   const row=body.insertRow();
+   const label=element('th',percent(score));
+   label.scope='row';
+   row.append(label,element('td',String(score.minutes)));
+   const cell=element('td',share(score.minutes));
+   const meter=element('meter','');
+   meter.min=0;
+   meter.max=checked;
+   meter.value=score.minutes;
+   meter.setAttribute('aria-label','Share of birth day');
+   cell.append(meter);
+   row.append(cell);
+  }
+  const wrapper=element('div','','table-scroll');
+  wrapper.append(table);
+  details.append(element('summary','Show score distribution'),wrapper);
+  section.append(details);
+  return section;
+ }
+ function show({alternatives,coverage,checked,first,last,yearOnlySearch,hasBroad,fitCount,hasHoldout},input){
   status.textContent=`Checked ${checked} birth times · ${first}–${last} local.`;
   if(yearOnlySearch)results.append(element('p','Only years are known. These are broad matches, not strong birth-time evidence.','small'));
   if(hasBroad)results.append(element('p','Year-only events are checked separately and do not increase the month-based score.','small'));
   if(fitCount<3)results.append(element('p','Use more dated events when possible. One or two events can match many birth times.','small'));
   if(hasHoldout)results.append(element('p','Reserved events do not affect the suggested times or their ranking. Their results are shown separately and do not verify a birth time.','small'));
+  results.append(coverageSummary(coverage,checked,fitCount));
   results.append(element('h3','Candidate birth time ranges'));
   results.append(element('p','Each candidate time is the midpoint of its range, not a verified birth minute. All percentages are available.','small'));
   let shown=0;
