@@ -24,8 +24,10 @@ access is blocked, encryption and versioning are enabled, and old bundles expire
 after 30 days. CodeDeploy targets instances tagged `VedimDeployment=production`
 and automatically rolls back failed deployments to the last successful revision.
 
-CodeDeploy installs into `/opt/vedim/app`. nginx serves the built frontend on
-port 80 and proxies `/api/` to the Node 24 API on `127.0.0.1:3001`. systemd runs
+CodeDeploy installs into `/opt/vedim/app`. An Application Load Balancer serves
+HTTPS with an ACM certificate in Sydney and forwards to Node 24 on port 3001.
+Node serves the built frontend and `/api/` on the same port. The instance security
+group accepts port 3001 only from the ALB security group. systemd runs
 the API as the `vedim` system user and restarts it on failure. The CodeDeploy
 hooks stop the API during installation, so this single-instance setup has a
 brief interruption during deployment. The first deployment has no earlier
@@ -44,15 +46,24 @@ Google sign-in also requires its OAuth client credentials and the canonical
 HTTPS origin. Guest functionality remains available while those are missing.
 See [DynamoDB configuration](dynamodb.md) for settings and verification commands.
 
-The initial endpoint uses HTTP on the EC2 public address. Configure a domain
-and HTTPS before enabling Google sign-in. The public address can change if the
-instance is stopped and started unless an Elastic IP is assigned.
+The canonical endpoint is `https://offplane.app`. The ALB redirects HTTP and
+`www.offplane.app` to that HTTPS origin. Route 53 aliases point to the ALB.
+There is no Nginx or CloudFront in the serving path. TLS terminates at the ALB,
+with HTTP over the VPC to Node. SSH access to the existing instance is unchanged.
+The ALB incurs hourly and capacity usage charges, plus public IPv4 charges.
+Resource identifiers are recorded in [alb-resources.json](alb-resources.json).
+
+Express trusts forwarded addresses from the VPC only, and uses the last untrusted
+address in the ALB-appended chain for account rate limits. Static HTML revalidates,
+hashed assets cache for a year, and API paths never fall through to static files.
+Register `https://offplane.app/api/auth/callback/google` on the Google OAuth client
+and set `APP_ORIGIN=https://offplane.app` in the private runtime JSON.
 
 Check the application and deployment revision with these commands.
 
 ```bash
-ssh vedim 'sudo systemctl status vedim nginx codedeploy-agent --no-pager'
-ssh vedim 'curl -fsS http://127.0.0.1/api/health'
+ssh vedim 'sudo systemctl status vedim codedeploy-agent --no-pager'
+ssh vedim 'curl -fsS http://127.0.0.1:3001/api/health'
 ssh vedim 'cat /opt/vedim/app/dist/deployment.json'
 ssh vedim 'sudo journalctl -u vedim -n 100 --no-pager'
 ```

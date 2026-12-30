@@ -1,0 +1,13 @@
+{
+  "certificateArn": "arn:aws:acm:ap-southeast-2:694501496270:certificate/79318806-621e-4dba-8e99-80a8941f55c8",
+  "securityGroupId": "sg-0e57f8e6a712d2f58",
+  "loadBalancerArn": "arn:aws:elasticloadbalancing:ap-southeast-2:694501496270:loadbalancer/app/offplane-alb/df92fa7af017d429",
+  "dnsName": "offplane-alb-630234317.ap-southeast-2.elb.amazonaws.com",
+  "hostedZoneId": "Z1GM3OXH4ZPM65",
+  "targetGroupArn": "arn:aws:elasticloadbalancing:ap-southeast-2:694501496270:targetgroup/offplane-node/cda055e11359864a",
+  "httpsListenerArn": "arn:aws:elasticloadbalancing:ap-southeast-2:694501496270:listener/app/offplane-alb/df92fa7af017d429/6101fe2308ea1b43",
+  "region": "ap-southeast-2",
+  "instanceId": "i-00cadfa4a3b3e2b3e",
+  "instanceSecurityGroupId": "sg-0f6e59cfe75ef4363",
+  "domain": "offplane.app"
+}
