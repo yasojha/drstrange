@@ -1,5 +1,72 @@
 // English source copy and its Hindi translation. Brand and profile names retain their spelling.
 export const labels = `
+Birth perspective|जन्म का आकाश
+A LITTLE DISTANCE. A DIFFERENT PERSPECTIVE.|थोड़ी दूरी। एक अलग दृष्टिकोण।
+Your moment.|आपका पल।
+In the bigger picture.|ब्रह्मांड के संदर्भ में।
+Travel from our galaxy to the sky above your birthplace.|हमारी आकाशगंगा से अपने जन्मस्थान के आकाश तक जाएँ।
+Then explore the chart, one layer at a time.|फिर कुंडली की हर परत को देखें।
+Same moment.|वही पल।
+Different frames of reference.|संदर्भ के अलग केंद्र।
+Set your birth details|अपना जन्म विवरण भरें
+01 / A CHANGE OF PERSPECTIVE|01 / दृष्टिकोण का बदलाव
+From the galaxy to your horizon.|आकाशगंगा से आपके क्षितिज तक।
+Milky Way|आकाशगंगा
+Solar System|सौर मंडल
+Earth|पृथ्वी
+Birthplace|जन्मस्थान
+Your sky|आपका आकाश
+Choose a perspective|दृष्टिकोण चुनें
+3D view controls|3D दृश्य के नियंत्रण
+Interactive 3D journey from the Milky Way to the birth sky|आकाशगंगा से जन्म के आकाश तक की इंटरैक्टिव 3D यात्रा
+Play journey|यात्रा शुरू करें
+Pause journey|यात्रा रोकें
+Previous perspective|पिछला दृष्टिकोण
+Next perspective|अगला दृष्टिकोण
+Next perspective →|अगला दृष्टिकोण →
+Reset view|दृश्य रीसेट करें
+Zoom in|पास जाएँ
+Zoom out|दूर जाएँ
+Explore a world|ग्रह या खगोलीय पिंड चुनें
+Look closer ↗|पास से देखें ↗
+Animate orbits|ग्रहों की परिक्रमा देखें
+Pause & return to birth|रोकें और जन्म के पल पर लौटें
+Positions, scale & sources|स्थितियाँ, पैमाना और स्रोत
+World|खगोलीय पिंड
+Altitude|क्षितिज से ऊँचाई
+Azimuth from north|उत्तर से दिशा का कोण
+Birth horizon|जन्म का क्षितिज
+Above horizon|क्षितिज के ऊपर
+Below horizon|क्षितिज के नीचे
+Example|उदाहरण
+Birth snapshot|जन्म का पल
+Time-lapse|समय की तेज़ झलक
+30 days / second|30 दिन प्रति सेकंड
+Galaxy overview|आकाशगंगा का दृश्य
+schematic|सांकेतिक
+Start a little further out.|थोड़ा और दूर से शुरू करें।
+Our Solar System lives in the Orion Arm, away from the bright centre of the Milky Way.|हमारा सौर मंडल आकाशगंगा के चमकीले केंद्र से दूर ओरायन भुजा में है।
+One star. Eight wandering worlds.|एक तारा। आठ परिक्रमा करते ग्रह।
+The Sun becomes our reference point. Follow the planets around it, then find the small blue world we call home.|अब सूर्य हमारा संदर्भ केंद्र है। उसके चारों ओर ग्रहों को देखें, फिर अपने छोटे नीले घर, पृथ्वी को खोजें।
+A world turning toward your moment.|आपके जन्म के पल पर घूमती पृथ्वी।
+Day and night follow the Sun at the selected birth time. The marker locates your birthplace on the globe.|चुने गए जन्म समय पर सूर्य के अनुसार दिन और रात दिखते हैं। निशान पृथ्वी पर आपका जन्मस्थान बताता है।
+Somewhere on that surface, you.|इसी सतह पर कहीं, आप।
+Stand at the selected latitude and longitude. The ground beneath you defines a new horizon.|चुने गए अक्षांश और देशांतर पर खड़े हों। आपके नीचे की ज़मीन एक नया क्षितिज तय करती है।
+The same worlds. Your point of view.|वही ग्रह। आपका दृष्टिकोण।
+Look outward from the birthplace at the birth time. The horizon separates the worlds above you from those below.|जन्म के समय जन्मस्थान से बाहर देखें। क्षितिज ऊपर और नीचे के खगोलीय पिंडों को अलग करता है।
+Drag to explore. Use + and − to change the distance.|दृश्य घुमाने के लिए खींचें। दूरी बदलने के लिए + और − दबाएँ।
+Drag left or right to look around. Choose a planet to face it.|चारों ओर देखने के लिए बाएँ या दाएँ खींचें। किसी ग्रह की ओर देखने के लिए उसे चुनें।
+A possible sky, until time is known.|समय ज्ञात होने तक एक संभावित आकाश।
+This is the local sky at noon. Set a birth time in Profiles to see the actual birth horizon.|यह दोपहर का स्थानीय आकाश है। जन्म का वास्तविक क्षितिज देखने के लिए प्रोफ़ाइल में जन्म समय भरें।
+Birth time unknown · noon preview|जन्म समय अज्ञात · दोपहर का पूर्वावलोकन
+Birth time is unknown. This is a noon preview; the birth horizon cannot be determined yet. Set a birth time in Profiles to see your sky.|जन्म समय अज्ञात है। यह दोपहर का पूर्वावलोकन है; जन्म का क्षितिज अभी तय नहीं किया जा सकता। अपना आकाश देखने के लिए प्रोफ़ाइल में जन्म समय भरें।
+Galactic centre|आकाशगंगा का केंद्र
+Our Sun · Orion Arm|हमारा सूर्य · ओरायन भुजा
+Orbital positions at birth · distances compressed|जन्म के समय ग्रहों की स्थितियाँ · दूरियाँ संक्षिप्त
+Earth at birth · local sunlight|जन्म के समय पृथ्वी · स्थानीय धूप
+Observer and horizon · figures enlarged|दर्शक और क्षितिज · आकृतियाँ बड़ी की गई हैं
+Local horizon at birth · planet sizes enlarged|जन्म का स्थानीय क्षितिज · ग्रहों का आकार बढ़ाया गया है
+
 Life signals|जीवन के संकेत
 
 YOUR WORKSPACE|आपका कार्यक्षेत्र

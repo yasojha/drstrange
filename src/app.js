@@ -8,6 +8,7 @@ import {startLifeHistory,clearLifeHistory} from './history-view.js';
 import {resetFamilyCounts,renderFamilyCheck} from './family-view.js';
 import {setupBirthTimeDial} from './birth-time-dial.js';
 import {setupWidgets} from './widgets.js';
+import {setupBirthSky} from './birth-sky-view.js';
 import {setupEventCalibration} from './event-calibration-view.js';
 import {renderChartProfile} from './chart-profile-view.js';
 import {renderBlindReplay,setReplayUnknown} from './blind-replay-view.js';
@@ -20,6 +21,7 @@ import {setupHouseContext} from './house-context-view.js';
 const $=s=>document.querySelector(s),form=$('#birth-form');
 let chart,example=true,selected=1;
 const widgets=setupWidgets();
+const birthSky=setupBirthSky();
 const vargaView=setupDivisionalView($('#divisional-charts'));
 const bhavaView=setupBhavaView($('#bhav-chalit'));
 const houseContext=setupHouseContext($('#house-lords'));
@@ -83,6 +85,7 @@ function update(isExample,{date,time,preview=false}={}){
  if(forecastError&&!preview)throw Error(forecastError);
  chart=next;
  example=isExample;
+ birthSky.update({...input,unknownTime},window.Astronomy,isExample);
  if(!preview)selected=1;
  if(time!==undefined){
   const changed=form.elements.date.value!==input.date||form.elements.time.value!==input.time;

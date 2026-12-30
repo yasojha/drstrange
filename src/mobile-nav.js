@@ -2,7 +2,7 @@
 export const MOBILE_NAV_QUERY = '(max-width: 1200px)';
 
 export const navigationGroups = [
- ['Your workspace', [['profile-section','Profiles','user'],['kundali-output','Your kundali','chart'],['insight-dashboard','Life signals','timeline'],['life-section','Your timeline','timeline']]],
+ ['Your workspace', [['birth-universe','Birth perspective','globe'],['profile-section','Profiles','user'],['kundali-output','Your kundali','chart'],['insight-dashboard','Life signals','timeline'],['life-section','Your timeline','timeline']]],
  ['Explore', [['time-machine','Time machine','clock'],['astrocartography','Astrocartography','globe'],['prasna.html','Prasna Kundali','spark']]],
  ['Chart insights', [['appearance','Appearance cues','user'],['mind-map','Mind map','spark'],['house-lords','House lords','chart'],['planetary-strength','Planetary strength','spark'],['divisional-charts','Divisional charts','chart'],['bhav-chalit','Bhav Chalit','chart']]],
  ['Birth time & research', [['birth-time-dial','Birth time dial','clock'],['event-calibration','Event Calibration','clock'],['family-check','Family count check','user'],['blind-replay','Blind Replay','timeline']]],

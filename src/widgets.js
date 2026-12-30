@@ -1,6 +1,7 @@
 // Collapse panels independently without destroying chart controls or state.
 const key='v-dimensions.collapsed-widgets';
 const definitions=[
+ ['#birth-universe','.universe-heading','Birth perspective'],
  ['.birth-card','.profile-heading, h2','Profiles & birth details'],['#birth-time-dial','.birth-time-heading','Birth time dial'],
  ['#event-calibration','.birth-time-heading','Event Calibration'],['#blind-replay','.reading-heading','Blind Replay'],['#appearance','.profile-panel-heading','Appearance cues'],
  ['#mind-map','.profile-panel-heading','Mind map'],['#kundali-output','.card-heading','Kundali'],['#house-lords','.card-heading','House lords & Graha Drishti'],['#planetary-strength','.card-heading','Planetary dignity & strength'],['#divisional-charts','.card-heading','Divisional kundalis'],['#bhav-chalit','.card-heading','Bhav Chalit'],
