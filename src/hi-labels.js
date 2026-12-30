@@ -909,4 +909,13 @@ Prasna and lost items|प्रश्न कुंडली और खोई ह
 The chart gives symbolic clues to explore. Start with the last confirmed sighting. Establishing a theft, identifying someone, or verifying recovery requires real-world evidence.|कुंडली खोज के लिए प्रतीकात्मक संकेत देती है। खोज उस जगह से शुरू करें जहाँ चीज़ आख़िरी बार पक्के तौर पर दिखी थी। चोरी की पुष्टि, किसी व्यक्ति की पहचान या चीज़ वापस मिलने की पुष्टि के लिए वास्तविक सबूत चाहिए।
 Privacy|गोपनीयता
 Guest calculations stay in your browser. Only profiles you explicitly save or import are sent to your account. Downloaded reports can include dates and chart positions, so review a file before sharing it.|अतिथि गणना ब्राउज़र में रहती है। केवल आपकी सहेजी या आयात की गई प्रोफ़ाइल आपके खाते में भेजी जाती हैं। डाउनलोड की गई रिपोर्ट में तिथियाँ और ग्रहों की स्थितियाँ हो सकती हैं। फ़ाइल साझा करने से पहले उसे देख लें।
+Open profiles|प्रोफ़ाइल खोलें
+Quick navigation|त्वरित नेविगेशन
+Bottom navigation|नीचे का नेविगेशन
+Sky|आकाश
+Timeline|समयरेखा
+Profile|प्रोफ़ाइल
+Calculate kundali|कुंडली बनाएँ
+Explore your birth chart, sky and life timeline.|अपनी जन्म कुंडली, आकाश और जीवन समयरेखा देखें।
+BIRTH PERSPECTIVE|जन्म का परिप्रेक्ष्य
 `;

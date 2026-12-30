@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {createAccountClient,safeReturnPath} from '../src/account-client.js';
+import {createAccountClient,safeReturnPath,accountDisplayName,renderAccountLinks} from '../src/account-client.js';
 import {createProfileClient,sortProfilesByUpdatedAt} from '../src/profile-client.js';
 test('profile selector orders updated profiles first and preserves equal-time profiles',()=>{
  const profiles=[
@@ -31,4 +31,15 @@ test('guest account page starts fail-closed, profile CTA is visible and controls
  assert.match(sign,/id="account-submit"[^>]*disabled/);
  assert.match(home,/id="cloud-profile-controls" hidden/);
  assert.match(home,/signin\.html\?returnTo=/);
+});
+
+test('account links display the verified first name, or fall back safely',()=>{
+ assert.equal(accountDisplayName({firstName:'Yash',name:'Yash Ojha'}),'Yash');
+ assert.equal(accountDisplayName({name:'  Aarti Ojha  '}),'Aarti');
+ assert.equal(accountDisplayName({email:'private@example.test'}),'My account');
+ assert.equal(accountDisplayName(null),'Sign in');
+ const link={textContent:'',attributes:new Map(),setAttribute(key,value){this.attributes.set(key,value);},removeAttribute(key){this.attributes.delete(key);}};
+ const doc={querySelectorAll:()=>[link]};
+ renderAccountLinks(doc,{firstName:'Yash'});assert.equal(link.textContent,'Yash');assert.equal(link.attributes.get('aria-label'),'My account');assert.ok(link.attributes.has('data-i18n-skip'));
+ renderAccountLinks(doc,null);assert.equal(link.textContent,'Sign in');assert.ok(!link.attributes.has('data-i18n-skip'));
 });

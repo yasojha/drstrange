@@ -1,5 +1,5 @@
 import {captureProfile,readProfiles} from './profiles.js';
-import {createAccountClient} from './account-client.js';
+import {readAccountSession,renderAccountLinks} from './account-client.js';
 import {createProfileClient,sortProfilesByUpdatedAt} from './profile-client.js';
 // Coordinates are city centres, not hospital-level positions.
 export const places = [
@@ -46,7 +46,7 @@ export function setupLocations(form, onProfileSelected) {
  const details=$('#birth-details'), editButton=$('#edit-birth-details');
  const deleteButton=$('#delete-profile'), locationButton=$('#use-current-location');
  let locationRequest=0;
- const account=createAccountClient(), repository=createProfileClient();
+ const repository=createProfileClient();
  let saved=new Map(), signedIn=false, busy=false;
  const saveButton=$('#save-my-details'), guest=$('#profile-guest'), cloud=$('#cloud-profile-controls');
  const notice=$('#profile-account-status'), accountLink=$('#profile-account-link'), importButton=$('#import-local-profiles');
@@ -69,14 +69,13 @@ export function setupLocations(form, onProfileSelected) {
   notice.textContent=message||'';refresh('');
  }
  async function reload(){
-  const session=await account.session();
+  const session=await readAccountSession();
+  renderAccountLinks(document,session.user);
   if(!session.ready||!session.user){ markGuest(session.ready?'':'Account services are not available yet.');return; }
   const profiles=await repository.list();
   saved=new Map(profiles.map(profile=>[profile.id,profile]));
   signedIn=true;guest.hidden=true;cloud.hidden=false;
-  accountLink.textContent='My account';
   accountLink.href='./signin.html';
-  for(const link of document.querySelectorAll('[data-account-link]'))link.textContent='My account';
   try{importButton.hidden=!Object.keys(readProfiles(localStorage)).length;}catch{importButton.hidden=true;}
   refresh('');
  }

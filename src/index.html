@@ -1,13 +1,20 @@
 <!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0a1020"><meta name="description" content="Discover your North Indian kundali and explore thoughtful, plain-language Vedic astrology readings."><title>Offplane · Kundali and life timeline</title><link rel="stylesheet" href="styles.css"></head><body>
-<header><a class="brand" href="#"><span>Offplane</span></a><div class="header-actions"><nav aria-label="Main navigation"><a href="#chart-section">Your kundali</a><a href="#time-machine">Time machine</a><a href="#blind-replay">Blind Replay</a><a href="#astrocartography">Astrocartography</a><a href="#life-section">Your timeline</a><a class="prasna-tab" href="prasna.html">Prasna Kundali</a><a href="./#profile-section">Profiles</a><a href="./signin.html" data-account-link>Sign in</a></nav><div class="language-switch" role="group" aria-label="Language">
+<header><a class="brand" href="#"><span>Offplane</span></a><div class="header-actions"><nav aria-label="Main navigation"><a href="#chart-section">Your kundali</a><a href="#time-machine">Time machine</a><a href="#blind-replay">Blind Replay</a><a href="#astrocartography">Astrocartography</a><a href="#life-section">Your timeline</a><a class="prasna-tab" href="prasna.html">Prasna Kundali</a><a href="./#profile-section">Open profiles</a><a href="./signin.html" data-account-link>Sign in</a></nav><div class="language-switch" role="group" aria-label="Language">
     <button type="button" data-language="en" lang="en" aria-label="English" aria-pressed="true">EN</button>
     <span aria-hidden="true">|</span>
     <button type="button" data-language="hi" lang="hi" aria-label="हिन्दी" aria-pressed="false">HI</button>
   </div></div></header>
-<main><section class="intro observatory-intro"><div><p class="eyebrow">A LITTLE DISTANCE. A DIFFERENT PERSPECTIVE.</p><h1>Your moment.<br><em>In the bigger picture.</em></h1><p class="intro-copy">Travel from our galaxy to the sky above your birthplace.<br>Then explore the chart, one layer at a time.</p></div><div class="observatory-intro-note"><span>OFFPLANE / OBSERVATORY</span><p>Same moment.<br>Different frames of reference.</p><a class="intro-link" href="#profile-section">Set your birth details <span>↗</span></a></div></section>
+<main><section class="intro observatory-intro"><div><h1>Your kundali<span class="intro-divider">.</span></h1><p class="intro-copy">Explore your birth chart, sky and life timeline.</p></div><a class="intro-link workspace-profile-shortcut" href="#profile-section">Open profiles</a></section>
+
+
+
+<section class="birth-card profile-workspace" id="profile-section" aria-labelledby="profile-heading"><div class="profile-heading"><div><h2 id="profile-heading">Profiles &amp; birth details</h2><p class="muted profile-description">Choose a saved profile or enter birth details for a new chart.</p><p class="workspace-active-profile" id="workspace-active-profile" hidden data-i18n-skip></p></div><button type="button" id="edit-birth-details" class="profile-edit-button" hidden>Edit profile</button></div><form id="birth-form"><div class="profile-controls"><div id="profile-guest" class="profile-auth-prompt"><strong>Save your birth profiles</strong><p>Sign in to keep multiple birth profiles private and available on any device.</p><a class="primary profile-signin-link" href="./signin.html?returnTo=%2F%23profile-section">Sign in or create an account</a><p class="small">You can calculate a kundali as a guest.</p><p id="profile-account-status" class="small" role="status"></p></div><div id="cloud-profile-controls" hidden><div class="profile-account-actions"><a href="./signin.html" id="profile-account-link">My account</a><button type="button" id="import-local-profiles" class="text-button" hidden>Import browser profiles</button></div><label>Profiles<select id="profile-select"><option value="">Enter details manually</option></select></label><label>Profile name<input id="profile-name" maxlength="60" placeholder="e.g. My chart" autocomplete="off"></label><div class="profile-save-actions"><button type="button" id="save-my-details" class="profile-save-button">Save profile</button><button type="button" id="delete-profile" class="text-button profile-delete-button">Delete profile</button></div><p class="small">Your saved birth profiles are private to your account.</p></div></div><div id="profile-summary" class="profile-summary" hidden><p class="eyebrow">Selected profile</p><h3 id="profile-summary-name"></h3><dl><div><dt>Date of birth</dt><dd id="profile-summary-date"></dd></div><div><dt>Time of birth</dt><dd id="profile-summary-time"></dd></div><div><dt>Place of birth</dt><dd id="profile-summary-place"></dd></div></dl><p class="small">Use Edit profile to change these birth details.</p></div><p id="location-status" class="small" role="status" aria-live="polite">City presets use approximate city centre coordinates.</p><fieldset id="birth-details" class="birth-details"><legend>Birth details</legend><label>Your name <span>optional</span><input name="name" placeholder="What should we call you?" maxlength="60" autocomplete="given-name"></label><label>Gender <span>optional</span><select name="gender"><option value="">Not specified</option><option value="male">Male</option><option value="female">Female</option></select></label><div class="form-row"><label>Date of birth<input type="date" name="date" min="1900-01-01" max="2100-12-31" required value="1990-01-01"></label><label>Time of birth<input type="time" name="time" required value="12:00"></label></div><label class="birth-unknown-time"><input type="checkbox" id="form-unknown-time"><span>I don’t know my birth time</span></label><p id="form-unknown-hint" class="small" hidden>Birth time is unknown. Use Event Calibration to find candidate times; the chart is only a preview.</p><label>Country<input value="India (city presets)" data-i18n-value readonly aria-label="Country for city presets"></label><label>State / union territory<select id="birth-state"><option value="">All available states</option></select></label><label>City / place of birth<select name="city" id="city"></select></label><p class="small">Choose a state to narrow the city list. For an unlisted city or another country, choose “Other place”.</p><button type="button" id="use-current-location" class="text-button">Use current location ⌖</button><details id="location-details"><summary>Coordinates & time zone</summary><div class="form-row"><label>Latitude<input type="number" step="any" name="lat" required min="-65" max="65" value="28.6139"></label><label>Longitude<input type="number" step="any" name="lon" required min="-180" max="180" value="77.2090"></label></div><label>UTC offset at birth<input type="number" name="offset" step="0.25" min="-12" max="14" required value="5.5"></label><p class="small">East/north are positive. Use the offset on your birth date, including daylight saving or historical time changes. Indian presets use today’s +5:30 offset.</p></details></fieldset><div class="forecast-inputs"><h3>Chart settings</h3><label>Ten-year outlook starts<input type="date" name="forecastStart" id="forecast-start" required min="1900-01-01" max="2099-12-31"></label><label>Location for return charts<select name="returnLocation" id="return-location"><option value="birth">Same as birthplace</option><option value="custom">I live somewhere else</option></select></label><div id="return-coordinates" hidden><div class="form-row"><label>Current latitude<input type="number" step="any" name="returnLat" min="-65" max="65"></label><label>Current longitude<input type="number" step="any" name="returnLon" min="-180" max="180"></label></div></div><p class="small">Use your current or expected home. The same location is assumed across the ten-year horizon.</p></div><button class="primary" type="submit">Calculate kundali <span>↗</span></button><p id="form-error" class="error" role="alert"></p></form><p class="privacy">◈ Guest calculations stay in this browser. Saved profiles require your account.</p></section>
+<section class="workspace" id="chart-section" aria-label="Your kundali">
+<div class="chart-column">
+<div class="chart-card" id="kundali-output"><div class="card-heading"><div><h2 id="chart-title" tabindex="-1">A moment, mapped.</h2></div><span class="pill">NORTH INDIAN</span></div><p id="chart-subtitle" class="muted">Example chart · 1 January 1990, 12:00 · New Delhi</p><div class="chart-wrap" id="chart"></div><div class="chart-stats" id="chart-stats"></div><div class="chart-footer"><span>Tap a house to explore it</span><button id="download" class="text-button">Download chart ↓</button></div><div id="house-detail" class="house-detail" aria-live="polite"></div><details class="placements"><summary>Explore planetary placements</summary><div class="table-scroll"><table><thead><tr><th>Planet</th><th>Sign</th><th>Degree</th><th>House</th></tr></thead><tbody id="planet-table"></tbody></table></div></details></div>
 <section id="birth-universe" class="birth-universe" aria-labelledby="universe-heading">
  <div class="universe-heading">
-  <div><p class="eyebrow">01 / A CHANGE OF PERSPECTIVE</p><h2 id="universe-heading">From the galaxy to your horizon.</h2></div>
+  <div><p class="eyebrow">BIRTH PERSPECTIVE</p><h2 id="universe-heading">From the galaxy to your horizon.</h2></div>
   <p id="universe-context" class="universe-context">Your birth moment, seen at a different scale.</p>
  </div>
  <div class="universe-stops" role="group" aria-label="Choose a perspective">
@@ -44,9 +51,187 @@
 </section>
 
 
-<section class="birth-card profile-workspace" id="profile-section" aria-labelledby="profile-heading"><div class="profile-heading"><div><p class="eyebrow">YOUR WORKSPACE</p><h2 id="profile-heading">Profiles &amp; birth details</h2><p class="muted">Choose a saved profile or enter birth details for a new chart.</p></div><button type="button" id="edit-birth-details" class="profile-edit-button" hidden>Edit profile</button></div><form id="birth-form"><div class="profile-controls"><div id="profile-guest" class="profile-auth-prompt"><strong>Save your birth profiles</strong><p>Sign in to keep multiple birth profiles private and available on any device.</p><a class="primary profile-signin-link" href="./signin.html?returnTo=%2F%23profile-section">Sign in or create an account</a><p class="small">You can calculate a kundali as a guest.</p><p id="profile-account-status" class="small" role="status"></p></div><div id="cloud-profile-controls" hidden><div class="profile-account-actions"><a href="./signin.html" id="profile-account-link">My account</a><button type="button" id="import-local-profiles" class="text-button" hidden>Import browser profiles</button></div><label>Profiles<select id="profile-select"><option value="">Enter details manually</option></select></label><label>Profile name<input id="profile-name" maxlength="60" placeholder="e.g. My chart" autocomplete="off"></label><div class="profile-save-actions"><button type="button" id="save-my-details" class="profile-save-button">Save profile</button><button type="button" id="delete-profile" class="text-button profile-delete-button">Delete profile</button></div><p class="small">Your saved birth profiles are private to your account.</p></div></div><div id="profile-summary" class="profile-summary" hidden><p class="eyebrow">Selected profile</p><h3 id="profile-summary-name"></h3><dl><div><dt>Date of birth</dt><dd id="profile-summary-date"></dd></div><div><dt>Time of birth</dt><dd id="profile-summary-time"></dd></div><div><dt>Place of birth</dt><dd id="profile-summary-place"></dd></div></dl><p class="small">Use Edit profile to change these birth details.</p></div><p id="location-status" class="small" role="status" aria-live="polite">City presets use approximate city centre coordinates.</p><fieldset id="birth-details" class="birth-details"><legend>Birth details</legend><label>Your name <span>optional</span><input name="name" placeholder="What should we call you?" maxlength="60" autocomplete="given-name"></label><label>Gender <span>optional</span><select name="gender"><option value="">Not specified</option><option value="male">Male</option><option value="female">Female</option></select></label><div class="form-row"><label>Date of birth<input type="date" name="date" min="1900-01-01" max="2100-12-31" required value="1990-01-01"></label><label>Time of birth<input type="time" name="time" required value="12:00"></label></div><label class="birth-unknown-time"><input type="checkbox" id="form-unknown-time"><span>I don’t know my birth time</span></label><p id="form-unknown-hint" class="small" hidden>Birth time is unknown. Use Event Calibration to find candidate times; the chart is only a preview.</p><label>Country<input value="India (city presets)" data-i18n-value readonly aria-label="Country for city presets"></label><label>State / union territory<select id="birth-state"><option value="">All available states</option></select></label><label>City / place of birth<select name="city" id="city"></select></label><p class="small">Choose a state to narrow the city list. For an unlisted city or another country, choose “Other place”.</p><button type="button" id="use-current-location" class="text-button">Use current location ⌖</button><details id="location-details"><summary>Coordinates & time zone</summary><div class="form-row"><label>Latitude<input type="number" step="any" name="lat" required min="-65" max="65" value="28.6139"></label><label>Longitude<input type="number" step="any" name="lon" required min="-180" max="180" value="77.2090"></label></div><label>UTC offset at birth<input type="number" name="offset" step="0.25" min="-12" max="14" required value="5.5"></label><p class="small">East/north are positive. Use the offset on your birth date, including daylight saving or historical time changes. Indian presets use today’s +5:30 offset.</p></details></fieldset><div class="forecast-inputs"><h3>Chart settings</h3><label>Ten-year outlook starts<input type="date" name="forecastStart" id="forecast-start" required min="1900-01-01" max="2099-12-31"></label><label>Location for return charts<select name="returnLocation" id="return-location"><option value="birth">Same as birthplace</option><option value="custom">I live somewhere else</option></select></label><div id="return-coordinates" hidden><div class="form-row"><label>Current latitude<input type="number" step="any" name="returnLat" min="-65" max="65"></label><label>Current longitude<input type="number" step="any" name="returnLon" min="-180" max="180"></label></div></div><p class="small">Use your current or expected home. The same location is assumed across the ten-year horizon.</p></div><button class="primary" type="submit">Show my life & next ten years <span>↗</span></button><p id="form-error" class="error" role="alert"></p></form><p class="privacy">◈ Guest calculations stay in this browser. Saved profiles require your account.</p></section>
-<section class="workspace" id="chart-section" aria-label="Your kundali">
-<div class="chart-column">
+
+
+<section id="appearance" class="profile-panel" aria-labelledby="appearance-title" hidden>
+ <div class="profile-panel-heading">
+  <h2 id="appearance-title">Appearance cues</h2>
+  <p id="appearance-placement" class="profile-placement"></p>
+ </div>
+ <div class="appearance-layout">
+  <div id="appearance-figure" class="appearance-figure" role="group" aria-label="Explore the appearance illustration">
+   <span class="figure-target" aria-hidden="true"></span>
+   <div class="figure-body" aria-hidden="true">
+    <span class="figure-torso"></span><span class="figure-neck"></span>
+    <span class="figure-face"><span class="figure-hair"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="figure-brows"></span><span class="figure-eyes"></span><span class="figure-nose"></span><span class="figure-mouth"></span></span>
+   </div>
+   <div id="dental-figure" class="dental-figure" hidden>
+    <div class="dental-mouth" aria-hidden="true">
+     <div class="dental-row dental-upper"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+     <div class="dental-row dental-lower"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+    <span id="dental-figure-caption" class="dental-figure-caption"></span>
+   </div>
+   <div id="mark-map" class="mark-map" aria-hidden="true" hidden>
+    <div class="mark-model">
+     <span class="mark-torso"></span><span class="mark-head"></span>
+     <span class="mark-arm left"></span><span class="mark-arm right"></span>
+     <span class="mark-leg left"></span><span class="mark-leg right"></span>
+     <span class="mark-dot"></span>
+    </div>
+    <span class="mark-view"></span>
+   </div>
+   <button type="button" class="appearance-point point-face" data-appearance="face" aria-pressed="true">Face</button>
+   <button type="button" class="appearance-point point-hair" data-appearance="hair" aria-pressed="false">Hair</button>
+   <button type="button" class="appearance-point point-eyes" data-appearance="eyes" aria-pressed="false">Eyes</button>
+   <button type="button" class="appearance-point point-build" data-appearance="build" aria-pressed="false">Body</button>
+   <button type="button" class="appearance-point point-teeth" data-appearance="teeth" aria-pressed="false">Teeth</button>
+   <button type="button" class="appearance-point point-marks" data-appearance="marks" aria-pressed="false">Moles &amp; marks</button>
+  </div>
+  <div class="profile-detail appearance-detail" aria-live="polite">
+   <p id="appearance-feature" class="profile-detail-label"></p>
+   <h3 id="appearance-cue"></h3>
+   <p id="appearance-shape"></p>
+   <p id="appearance-description"></p>
+   <p id="appearance-source" class="profile-placement"></p>
+   <div id="appearance-hair-evidence" class="cue-evidence" hidden><p class="dental-heading">Matching traditional hair passages</p><ul id="hair-evidence-list"></ul></div>
+   <div id="appearance-dental" hidden>
+    <dl class="dental-positions">
+     <div><dt>Ruler of house 2</dt><dd id="dental-ruler"></dd></div>
+     <div><dt>Planets in house 2</dt><dd id="dental-occupants"></dd></div>
+     <div><dt>Full aspects to house 2</dt><dd id="dental-aspects"></dd></div>
+    </dl>
+    <div id="dental-motifs" hidden>
+     <p class="dental-heading">Matching traditional dental passages</p>
+     <ul id="dental-motifs-list"></ul>
+    </div>
+    <p id="dental-no-shape" class="small" hidden>No specific tooth shape cue matches the selected rules.</p>
+   </div>
+  </div>
+ </div>
+ <details class="profile-method">
+  <summary>Appearance sources</summary>
+  <p>Hair and dental illustrations are traditional interpretive cues, not measurements or verified physical predictions. Eyebrows use a neutral outline.</p>
+  <p>The rising-sign cues draw on <a href="https://vedicpupil.in/library/books/phaladipika/chapter-9">Phaladipika, chapter 9</a>. Planetary cues use the ruler of the rising Navamsha, described in Phaladipika <a href="https://www.wisdomlib.org/hinduism/book/phaladeepika-by-mantreswara-text-and-translation/d/doc1621574.html">chapter 2</a> and <a href="https://www.wisdomlib.org/hinduism/book/phaladeepika-by-mantreswara-text-and-translation/ocr/1621570/200">chapter 16</a>. Verse 16.1 also allows the strongest planet; this app uses only the Navamsha-ruler route. Body-mark regions follow <a href="https://www.wisdomlib.org/hinduism/book/phaladeepika-by-mantreswara-text-and-translation/ocr/1621570/58">Phaladipika 2.32</a>. The Moon’s Nakshatra cues draw on <a href="https://www.wisdomlib.org/hinduism/book/brihat-samhita/d/doc229365.html">Brihat Samhita, chapter 101</a>. Teeth and smile symbols come from the <a href="https://www.wisdomlib.org/hinduism/book/brihat-samhita/d/doc229369.html">Nakshatra body map in chapter 105</a>. The hair and teeth views check <a href="https://www.wisdomlib.org/hinduism/book/brihat-jataka-by-varahamihira-sanskrit-english/d/doc1501876.html">Brihat Jataka 23.15</a> using <a href="https://www.wisdomlib.org/hinduism/book/brihat-jataka-by-varahamihira-sanskrit-english/d/doc1501588.html">the malefic definitions in 2.5</a> and <a href="https://www.siva.sh/brihat-jataka/2/13">full aspects in 2.13</a> at whole-sign resolution. Partial aspects and node aspects are not used. The larger-teeth rule is sourced to <a href="https://www.ebharatisampat.in/pdfs/1735816195.pdf#page=105">Jataka Tattva 3.324</a>.</p>
+ </details>
+</section>
+<section id="mind-map" class="profile-panel mind-panel" aria-labelledby="mind-title" hidden>
+ <div class="profile-panel-heading">
+  <h2 id="mind-title">Mind map</h2>
+  <p id="mind-placement" class="profile-placement"></p>
+ </div>
+ <div class="mind-map" role="group" aria-label="Explore four personality tendencies">
+  <div class="mind-center"><span id="mind-code"></span><strong id="mind-archetype"></strong><small>Chart archetype</small></div>
+  <button type="button" class="mind-branch" data-mind="energy" aria-pressed="false"><span>Social energy</span><strong></strong></button>
+  <button type="button" class="mind-branch" data-mind="attention" aria-pressed="true"><span>Thought process</span><strong></strong></button>
+  <button type="button" class="mind-branch" data-mind="decision" aria-pressed="false"><span>Decision style</span><strong></strong></button>
+  <button type="button" class="mind-branch" data-mind="rhythm" aria-pressed="false"><span>Working rhythm</span><strong></strong></button>
+ </div>
+ <p id="mind-description" class="mind-description"></p>
+ <div class="profile-detail mind-detail" aria-live="polite">
+  <p id="mind-feature" class="profile-detail-label"></p>
+  <h3 id="mind-tendency"></h3>
+  <p id="mind-explanation"></p>
+  <div id="mind-axis" class="mind-axis"><span></span><span></span></div>
+  <p id="mind-influences" class="profile-placement"></p>
+ </div>
+ <section class="personality-scales" aria-labelledby="personality-scores-title">
+  <h3 id="personality-scores-title">Personality scores</h3>
+  <p class="reading-note">These interpretive scores use weighted placements from your birth chart.</p>
+  <div id="personality-scores"></div>
+ </section>
+ <div class="profile-detail nakshatra-detail">
+  <p id="mind-nakshatra" class="profile-detail-label"></p>
+  <p id="mind-nakshatra-cue"></p>
+  <p id="mind-nakshatra-source" class="profile-placement"></p>
+ </div>
+ <details class="profile-method">
+  <summary>See all 16 chart archetypes</summary>
+  <ul id="mind-types" class="mind-types"></ul>
+  <p>The type combines four chart tendencies.</p>
+ </details>
+</section>
+
+
+<section class="chart-card house-context-panel" id="house-lords" aria-labelledby="house-context-heading">
+ <div class="card-heading"><div><h2 id="house-context-heading">House lords &amp; Graha Drishti</h2><p class="muted">Trace any D1 house, its ruler, occupants and incoming full planetary aspects.</p></div></div>
+ <p class="small" id="house-context-unknown" hidden>Birth time is unknown. House signs and their rulers may change after calibration.</p>
+ <div class="house-context-controls">
+  <label>Explore house<select id="house-context-select"><option value="1">House 1</option><option value="2">House 2</option><option value="3">House 3</option><option value="4">House 4</option><option value="5">House 5</option><option value="6">House 6</option><option value="7">House 7</option><option value="8">House 8</option><option value="9">House 9</option><option value="10">House 10</option><option value="11">House 11</option><option value="12">House 12</option></select></label>
+  <div class="house-context-shortcuts"><button type="button" class="text-button" data-context-house="4">Mother · House 4</button><button type="button" class="text-button" data-context-house="9">Father · House 9</button></div>
+ </div>
+ <dl class="house-context-details">
+  <div><dt>House sign</dt><dd id="house-context-sign"></dd></div>
+  <div><dt>House ruler placement</dt><dd id="house-context-ruler"></dd></div>
+  <div><dt>Occupants</dt><dd id="house-context-occupants"></dd></div>
+  <div><dt>Full aspects to house</dt><dd id="house-context-aspects"></dd></div>
+  <div><dt>Planets sharing the ruler’s sign</dt><dd id="house-context-companions"></dd></div>
+  <div><dt>Full aspects to ruler’s sign</dt><dd id="house-context-ruler-aspects"></dd></div>
+ </dl>
+ <section id="parent-context" class="house-context-parent" hidden>
+  <h3 id="parent-context-title"></h3>
+  <p class="small">Compare the traditional parent significator and D1 house ruler in the separate D12 chart.</p>
+  <dl class="house-context-details">
+   <div><dt>D1 parent significator</dt><dd id="parent-context-karaka"></dd></div>
+   <div><dt>Parent significator in D12</dt><dd id="parent-context-d12-karaka"></dd></div>
+   <div><dt>D1 house ruler in D12</dt><dd id="parent-context-d12-ruler"></dd></div>
+  </dl>
+  <p class="small">D12 houses are counted from the D12 Lagna. These are traditional reference points, not predictions about a parent's circumstances.</p>
+ </section>
+ <details class="placements"><summary>All 12 house lords and aspects</summary>
+  <div class="table-scroll" tabindex="0" aria-label="House lords and aspects table"><table><thead><tr><th>House</th><th>Sign</th><th>Ruler</th><th>Ruler’s house</th><th>Occupants</th><th>Incoming full aspects</th></tr></thead><tbody id="house-context-rows"></tbody></table></div>
+ </details>
+ <details class="placements"><summary>How are these relationships calculated?</summary>
+  <p class="small">Count from the aspecting planet’s sign (itself is 1). All seven classical planets fully aspect the 7th sign; Mars also the 4th and 8th, Jupiter the 5th and 9th, Saturn the 3rd and 10th. The number beside each planet is that counted distance.</p>
+  <p class="small">This is full whole-sign Graha Drishti only. No partial or exact-degree aspects, Jaimini aspects, or Rahu and Ketu aspects are assigned. Same-sign occupants are listed separately; sharing a sign does not mean exact conjunction. The house ruler is not necessarily its occupant.</p>
+  <p class="small">Sign lordship: <a href="https://www.wisdomlib.org/hinduism/book/phaladeepika-by-mantreswara-text-and-translation/d/doc1621573.html">Phaladipika 1.6</a>. Full aspects: <a href="https://www.siva.sh/brihat-jataka/2/13">Brihat Jataka 2.13</a> · <a href="https://www.siva.sh/brihat-parashara-hora-shastra/26">BPHS 26.3–4</a>. Parent references: <a href="https://www.wisdomlib.org/hinduism/book/phaladeepika-by-mantreswara-text-and-translation/d/doc1621587.html">Phaladipika 15.21, 25–26</a>. D12: <a href="https://www.siva.sh/brihat-parashara-hora-shastra/7/1-5">BPHS 7.2–3</a>.</p>
+ </details>
+</section>
+
+<section class="chart-card dignity-panel" id="planetary-strength" aria-labelledby="dignity-heading">
+ <div class="card-heading"><div><h2 id="dignity-heading">Planetary dignity &amp; strength</h2><p class="muted">Compare D1 and D9 sign dignity, and the classical degree-based Uchcha Bala.</p></div></div>
+ <p class="small" id="dignity-unknown" hidden>Birth time is unknown. Exact degrees and Navamsha placements may change after calibration.</p>
+ <div class="table-scroll" tabindex="0" aria-label="Planetary dignity and Uchcha Bala table"><table><thead><tr><th>Planet</th><th>D1 dignity</th><th>D9 dignity</th><th>Uchcha Bala (Virupas)</th><th>Exact exaltation point</th></tr></thead><tbody id="dignity-rows"></tbody></table></div>
+ <details class="placements"><summary>How is planetary strength calculated?</summary>
+ <p class="small">Uchcha Bala is the shortest angular distance from the exact debilitation point, divided by three. It is 0 at exact debilitation and 60 at exact exaltation, measured in Virupas, not percent.</p>
+ <p class="small">Exaltation and debilitation signs, own signs and Moolatrikona portions are separate indicators. They may overlap. Moolatrikona ranges follow Phaladipika 1.7, with the start included and the end excluded. D9 shows sign dignity only; Vargottama means the same sign in D1 and D9.</p>
+ <p class="small">Rahu and Ketu have no assigned dignity or Uchcha Bala in this seven-planet convention. Other sign does not mean neutral or weak. Uchcha Bala is only one part of Shadbala, not total strength or the probability of a prediction.</p>
+ <p class="small">Method references: <a href="https://www.wisdomlib.org/hinduism/book/phaladeepika-by-mantreswara-text-and-translation/d/doc1621573.html">Phaladipika 1.6–7</a> · <a href="https://www.siva.sh/brihat-parashara-hora-shastra/27/">Brihat Parashara Hora Shastra 27.1–2</a>.</p>
+ </details>
+</section>
+
+<section class="chart-card bhava-panel" id="bhav-chalit" aria-labelledby="bhava-heading">
+ <div class="card-heading"><div><h2 id="bhava-heading">Bhav Chalit</h2><p class="muted">See which planets occupy different houses when exact birth angles determine the house boundaries.</p></div></div>
+ <p id="bhava-unknown" class="small" hidden>Birth time is unknown. House assignments are only a preview and may change after calibration.</p>
+ <label>House method<select id="bhava-method"><option value="sripati">Sripati (unequal houses)</option><option value="equal">Equal-centred (30° houses)</option></select></label>
+ <p class="small" id="bhava-method-note"></p>
+ <div class="chart-wrap" id="bhava-chart"></div>
+ <p class="small">Numbers are house numbers, not zodiac signs. Highlighted houses receive planets shifted from D1.</p>
+ <p class="bhava-count"><strong id="bhava-count"></strong> <span>of 9 planets shift houses</span></p>
+ <div class="table-scroll"><table><thead><tr><th>Planet</th><th>Natal sign</th><th>D1 house</th><th>Chalit house</th><th>Change</th><th>Distance to nearest boundary</th></tr></thead><tbody id="bhava-positions"></tbody></table></div>
+ <details class="placements"><summary>House boundaries and midpoints</summary><div class="table-scroll"><table><thead><tr><th>House</th><th>Start (Sandhi)</th><th>Centre (Madhya)</th><th>End (Sandhi)</th></tr></thead><tbody id="bhava-houses"></tbody></table></div><p class="small">Boundary intervals include the start and exclude the end. Angles are displayed to the minute; calculations use full precision.</p></details>
+ <p class="small">Only house placement changes. Planetary signs, degrees, Nakshatra, Lagna and Dasha remain the same. Existing forecasts still use their original whole-sign rules.</p>
+ <p class="small">Method references: <a href="https://www.ebharatisampat.in/pdfs/ebharati-pdf-1621321809Sripatipadhati.pdf#page=175">Sripati Paddhati, chapter I summary</a> · <a href="https://www.astro.com/swisseph/swisseph.htm">Swiss Ephemeris house systems</a>. Traditional interpretations are not validated predictions.</p>
+</section>
+<section class="chart-card varga-panel" id="divisional-charts" aria-labelledby="varga-heading">
+ <div class="card-heading"><div><h2 id="varga-heading">Divisional kundalis</h2><p class="muted">Explore traditional chart divisions from the same birth longitude and time.</p></div></div>
+ <p class="small" id="varga-unknown" hidden>Birth time is unknown. These charts are previews; even a few minutes can change a divisional Lagna.</p>
+ <label>Chart division<select id="varga-select">
+  <option value="7">D7 · Saptamsha</option><option value="9" selected>D9 · Navamsha</option><option value="10">D10 · Dashamsha</option><option value="12">D12 · Dwadashamsha</option>
+ </select></label>
+ <h3 id="varga-title"></h3><p class="muted" id="varga-theme"></p>
+ <div class="chart-wrap" id="varga-chart"></div>
+ <dl class="varga-sensitivity">
+  <div><dt>5 minutes earlier</dt><dd id="varga-before"></dd></div>
+  <div><dt>Divisional Lagna</dt><dd id="varga-lagna"></dd></div>
+  <div><dt>5 minutes later</dt><dd id="varga-after"></dd></div>
+ </dl>
+ <p class="small">The earlier and later Lagna samples illustrate sensitivity to birth time, not confidence or a verified time range.</p>
+ <details class="placements" open><summary>Divisional planetary placements</summary><div class="table-scroll"><table><thead><tr><th>Planet</th><th>Natal sign</th><th>Sign portion</th><th>Divisional sign</th><th>House</th></tr></thead><tbody id="varga-placements"></tbody></table></div></details>
+ <details class="placements"><summary>Compare all divisions</summary><div class="table-scroll"><table><thead><tr><th>Placement</th><th>D1</th><th>D7</th><th>D9</th><th>D10</th><th>D12</th></tr></thead><tbody id="varga-comparison"></tbody></table></div></details>
+ <p class="small">Traditional Parashari mapping: <a id="varga-source" href="https://www.siva.sh/brihat-parashara-hora-shastra/6/11-15">BPHS 6.12</a>. Themes: <a href="https://www.siva.sh/brihat-parashara-hora-shastra/7/1-5">BPHS 7.2–3</a>. Chart placements are not independent predictions. Existing forecast scores are unchanged.</p>
+</section>
+
 <section id="birth-time-dial" class="birth-time-panel" aria-labelledby="birth-time-title">
  <div class="birth-time-heading">
   <div>
@@ -172,185 +357,6 @@
   <p class="small">The review stays in this tab. Downloading the review includes the chart and observations; only share it if you intend to.</p>
  </div>
 </section>
-<section id="appearance" class="profile-panel" aria-labelledby="appearance-title" hidden>
- <div class="profile-panel-heading">
-  <h2 id="appearance-title">Appearance cues</h2>
-  <p id="appearance-placement" class="profile-placement"></p>
- </div>
- <div class="appearance-layout">
-  <div id="appearance-figure" class="appearance-figure" role="group" aria-label="Explore the appearance illustration">
-   <span class="figure-target" aria-hidden="true"></span>
-   <div class="figure-body" aria-hidden="true">
-    <span class="figure-torso"></span><span class="figure-neck"></span>
-    <span class="figure-face"><span class="figure-hair"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="figure-brows"></span><span class="figure-eyes"></span><span class="figure-nose"></span><span class="figure-mouth"></span></span>
-   </div>
-   <div id="dental-figure" class="dental-figure" hidden>
-    <div class="dental-mouth" aria-hidden="true">
-     <div class="dental-row dental-upper"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-     <div class="dental-row dental-lower"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-    </div>
-    <span id="dental-figure-caption" class="dental-figure-caption"></span>
-   </div>
-   <div id="mark-map" class="mark-map" aria-hidden="true" hidden>
-    <div class="mark-model">
-     <span class="mark-torso"></span><span class="mark-head"></span>
-     <span class="mark-arm left"></span><span class="mark-arm right"></span>
-     <span class="mark-leg left"></span><span class="mark-leg right"></span>
-     <span class="mark-dot"></span>
-    </div>
-    <span class="mark-view"></span>
-   </div>
-   <button type="button" class="appearance-point point-face" data-appearance="face" aria-pressed="true">Face</button>
-   <button type="button" class="appearance-point point-hair" data-appearance="hair" aria-pressed="false">Hair</button>
-   <button type="button" class="appearance-point point-eyes" data-appearance="eyes" aria-pressed="false">Eyes</button>
-   <button type="button" class="appearance-point point-build" data-appearance="build" aria-pressed="false">Body</button>
-   <button type="button" class="appearance-point point-teeth" data-appearance="teeth" aria-pressed="false">Teeth</button>
-   <button type="button" class="appearance-point point-marks" data-appearance="marks" aria-pressed="false">Moles &amp; marks</button>
-  </div>
-  <div class="profile-detail appearance-detail" aria-live="polite">
-   <p id="appearance-feature" class="profile-detail-label"></p>
-   <h3 id="appearance-cue"></h3>
-   <p id="appearance-shape"></p>
-   <p id="appearance-description"></p>
-   <p id="appearance-source" class="profile-placement"></p>
-   <div id="appearance-hair-evidence" class="cue-evidence" hidden><p class="dental-heading">Matching traditional hair passages</p><ul id="hair-evidence-list"></ul></div>
-   <div id="appearance-dental" hidden>
-    <dl class="dental-positions">
-     <div><dt>Ruler of house 2</dt><dd id="dental-ruler"></dd></div>
-     <div><dt>Planets in house 2</dt><dd id="dental-occupants"></dd></div>
-     <div><dt>Full aspects to house 2</dt><dd id="dental-aspects"></dd></div>
-    </dl>
-    <div id="dental-motifs" hidden>
-     <p class="dental-heading">Matching traditional dental passages</p>
-     <ul id="dental-motifs-list"></ul>
-    </div>
-    <p id="dental-no-shape" class="small" hidden>No specific tooth shape cue matches the selected rules.</p>
-   </div>
-  </div>
- </div>
- <details class="profile-method">
-  <summary>Appearance sources</summary>
-  <p>Hair and dental illustrations are traditional interpretive cues, not measurements or verified physical predictions. Eyebrows use a neutral outline.</p>
-  <p>The rising-sign cues draw on <a href="https://vedicpupil.in/library/books/phaladipika/chapter-9">Phaladipika, chapter 9</a>. Planetary cues use the ruler of the rising Navamsha, described in Phaladipika <a href="https://www.wisdomlib.org/hinduism/book/phaladeepika-by-mantreswara-text-and-translation/d/doc1621574.html">chapter 2</a> and <a href="https://www.wisdomlib.org/hinduism/book/phaladeepika-by-mantreswara-text-and-translation/ocr/1621570/200">chapter 16</a>. Verse 16.1 also allows the strongest planet; this app uses only the Navamsha-ruler route. Body-mark regions follow <a href="https://www.wisdomlib.org/hinduism/book/phaladeepika-by-mantreswara-text-and-translation/ocr/1621570/58">Phaladipika 2.32</a>. The Moon’s Nakshatra cues draw on <a href="https://www.wisdomlib.org/hinduism/book/brihat-samhita/d/doc229365.html">Brihat Samhita, chapter 101</a>. Teeth and smile symbols come from the <a href="https://www.wisdomlib.org/hinduism/book/brihat-samhita/d/doc229369.html">Nakshatra body map in chapter 105</a>. The hair and teeth views check <a href="https://www.wisdomlib.org/hinduism/book/brihat-jataka-by-varahamihira-sanskrit-english/d/doc1501876.html">Brihat Jataka 23.15</a> using <a href="https://www.wisdomlib.org/hinduism/book/brihat-jataka-by-varahamihira-sanskrit-english/d/doc1501588.html">the malefic definitions in 2.5</a> and <a href="https://www.siva.sh/brihat-jataka/2/13">full aspects in 2.13</a> at whole-sign resolution. Partial aspects and node aspects are not used. The larger-teeth rule is sourced to <a href="https://www.ebharatisampat.in/pdfs/1735816195.pdf#page=105">Jataka Tattva 3.324</a>.</p>
- </details>
-</section>
-<section id="mind-map" class="profile-panel mind-panel" aria-labelledby="mind-title" hidden>
- <div class="profile-panel-heading">
-  <h2 id="mind-title">Mind map</h2>
-  <p id="mind-placement" class="profile-placement"></p>
- </div>
- <div class="mind-map" role="group" aria-label="Explore four personality tendencies">
-  <div class="mind-center"><span id="mind-code"></span><strong id="mind-archetype"></strong><small>Chart archetype</small></div>
-  <button type="button" class="mind-branch" data-mind="energy" aria-pressed="false"><span>Social energy</span><strong></strong></button>
-  <button type="button" class="mind-branch" data-mind="attention" aria-pressed="true"><span>Thought process</span><strong></strong></button>
-  <button type="button" class="mind-branch" data-mind="decision" aria-pressed="false"><span>Decision style</span><strong></strong></button>
-  <button type="button" class="mind-branch" data-mind="rhythm" aria-pressed="false"><span>Working rhythm</span><strong></strong></button>
- </div>
- <p id="mind-description" class="mind-description"></p>
- <div class="profile-detail mind-detail" aria-live="polite">
-  <p id="mind-feature" class="profile-detail-label"></p>
-  <h3 id="mind-tendency"></h3>
-  <p id="mind-explanation"></p>
-  <div id="mind-axis" class="mind-axis"><span></span><span></span></div>
-  <p id="mind-influences" class="profile-placement"></p>
- </div>
- <section class="personality-scales" aria-labelledby="personality-scores-title">
-  <h3 id="personality-scores-title">Personality scores</h3>
-  <p class="reading-note">These interpretive scores use weighted placements from your birth chart.</p>
-  <div id="personality-scores"></div>
- </section>
- <div class="profile-detail nakshatra-detail">
-  <p id="mind-nakshatra" class="profile-detail-label"></p>
-  <p id="mind-nakshatra-cue"></p>
-  <p id="mind-nakshatra-source" class="profile-placement"></p>
- </div>
- <details class="profile-method">
-  <summary>See all 16 chart archetypes</summary>
-  <ul id="mind-types" class="mind-types"></ul>
-  <p>The type combines four chart tendencies.</p>
- </details>
-</section>
-<div class="chart-card" id="kundali-output"><div class="card-heading"><div><h2 id="chart-title" tabindex="-1">A moment, mapped.</h2></div><span class="pill">NORTH INDIAN</span></div><p id="chart-subtitle" class="muted">Example chart · 1 January 1990, 12:00 · New Delhi</p><div class="chart-wrap" id="chart"></div><div class="chart-stats" id="chart-stats"></div><div class="chart-footer"><span>Tap a house to explore it</span><button id="download" class="text-button">Download chart ↓</button></div><div id="house-detail" class="house-detail" aria-live="polite"></div><details class="placements"><summary>Explore planetary placements</summary><div class="table-scroll"><table><thead><tr><th>Planet</th><th>Sign</th><th>Degree</th><th>House</th></tr></thead><tbody id="planet-table"></tbody></table></div></details></div>
-
-<section class="chart-card house-context-panel" id="house-lords" aria-labelledby="house-context-heading">
- <div class="card-heading"><div><h2 id="house-context-heading">House lords &amp; Graha Drishti</h2><p class="muted">Trace any D1 house, its ruler, occupants and incoming full planetary aspects.</p></div></div>
- <p class="small" id="house-context-unknown" hidden>Birth time is unknown. House signs and their rulers may change after calibration.</p>
- <div class="house-context-controls">
-  <label>Explore house<select id="house-context-select"><option value="1">House 1</option><option value="2">House 2</option><option value="3">House 3</option><option value="4">House 4</option><option value="5">House 5</option><option value="6">House 6</option><option value="7">House 7</option><option value="8">House 8</option><option value="9">House 9</option><option value="10">House 10</option><option value="11">House 11</option><option value="12">House 12</option></select></label>
-  <div class="house-context-shortcuts"><button type="button" class="text-button" data-context-house="4">Mother · House 4</button><button type="button" class="text-button" data-context-house="9">Father · House 9</button></div>
- </div>
- <dl class="house-context-details">
-  <div><dt>House sign</dt><dd id="house-context-sign"></dd></div>
-  <div><dt>House ruler placement</dt><dd id="house-context-ruler"></dd></div>
-  <div><dt>Occupants</dt><dd id="house-context-occupants"></dd></div>
-  <div><dt>Full aspects to house</dt><dd id="house-context-aspects"></dd></div>
-  <div><dt>Planets sharing the ruler’s sign</dt><dd id="house-context-companions"></dd></div>
-  <div><dt>Full aspects to ruler’s sign</dt><dd id="house-context-ruler-aspects"></dd></div>
- </dl>
- <section id="parent-context" class="house-context-parent" hidden>
-  <h3 id="parent-context-title"></h3>
-  <p class="small">Compare the traditional parent significator and D1 house ruler in the separate D12 chart.</p>
-  <dl class="house-context-details">
-   <div><dt>D1 parent significator</dt><dd id="parent-context-karaka"></dd></div>
-   <div><dt>Parent significator in D12</dt><dd id="parent-context-d12-karaka"></dd></div>
-   <div><dt>D1 house ruler in D12</dt><dd id="parent-context-d12-ruler"></dd></div>
-  </dl>
-  <p class="small">D12 houses are counted from the D12 Lagna. These are traditional reference points, not predictions about a parent's circumstances.</p>
- </section>
- <details class="placements"><summary>All 12 house lords and aspects</summary>
-  <div class="table-scroll" tabindex="0" aria-label="House lords and aspects table"><table><thead><tr><th>House</th><th>Sign</th><th>Ruler</th><th>Ruler’s house</th><th>Occupants</th><th>Incoming full aspects</th></tr></thead><tbody id="house-context-rows"></tbody></table></div>
- </details>
- <details class="placements"><summary>How are these relationships calculated?</summary>
-  <p class="small">Count from the aspecting planet’s sign (itself is 1). All seven classical planets fully aspect the 7th sign; Mars also the 4th and 8th, Jupiter the 5th and 9th, Saturn the 3rd and 10th. The number beside each planet is that counted distance.</p>
-  <p class="small">This is full whole-sign Graha Drishti only. No partial or exact-degree aspects, Jaimini aspects, or Rahu and Ketu aspects are assigned. Same-sign occupants are listed separately; sharing a sign does not mean exact conjunction. The house ruler is not necessarily its occupant.</p>
-  <p class="small">Sign lordship: <a href="https://www.wisdomlib.org/hinduism/book/phaladeepika-by-mantreswara-text-and-translation/d/doc1621573.html">Phaladipika 1.6</a>. Full aspects: <a href="https://www.siva.sh/brihat-jataka/2/13">Brihat Jataka 2.13</a> · <a href="https://www.siva.sh/brihat-parashara-hora-shastra/26">BPHS 26.3–4</a>. Parent references: <a href="https://www.wisdomlib.org/hinduism/book/phaladeepika-by-mantreswara-text-and-translation/d/doc1621587.html">Phaladipika 15.21, 25–26</a>. D12: <a href="https://www.siva.sh/brihat-parashara-hora-shastra/7/1-5">BPHS 7.2–3</a>.</p>
- </details>
-</section>
-
-<section class="chart-card dignity-panel" id="planetary-strength" aria-labelledby="dignity-heading">
- <div class="card-heading"><div><h2 id="dignity-heading">Planetary dignity &amp; strength</h2><p class="muted">Compare D1 and D9 sign dignity, and the classical degree-based Uchcha Bala.</p></div></div>
- <p class="small" id="dignity-unknown" hidden>Birth time is unknown. Exact degrees and Navamsha placements may change after calibration.</p>
- <div class="table-scroll" tabindex="0" aria-label="Planetary dignity and Uchcha Bala table"><table><thead><tr><th>Planet</th><th>D1 dignity</th><th>D9 dignity</th><th>Uchcha Bala (Virupas)</th><th>Exact exaltation point</th></tr></thead><tbody id="dignity-rows"></tbody></table></div>
- <details class="placements"><summary>How is planetary strength calculated?</summary>
- <p class="small">Uchcha Bala is the shortest angular distance from the exact debilitation point, divided by three. It is 0 at exact debilitation and 60 at exact exaltation, measured in Virupas, not percent.</p>
- <p class="small">Exaltation and debilitation signs, own signs and Moolatrikona portions are separate indicators. They may overlap. Moolatrikona ranges follow Phaladipika 1.7, with the start included and the end excluded. D9 shows sign dignity only; Vargottama means the same sign in D1 and D9.</p>
- <p class="small">Rahu and Ketu have no assigned dignity or Uchcha Bala in this seven-planet convention. Other sign does not mean neutral or weak. Uchcha Bala is only one part of Shadbala, not total strength or the probability of a prediction.</p>
- <p class="small">Method references: <a href="https://www.wisdomlib.org/hinduism/book/phaladeepika-by-mantreswara-text-and-translation/d/doc1621573.html">Phaladipika 1.6–7</a> · <a href="https://www.siva.sh/brihat-parashara-hora-shastra/27/">Brihat Parashara Hora Shastra 27.1–2</a>.</p>
- </details>
-</section>
-
-<section class="chart-card bhava-panel" id="bhav-chalit" aria-labelledby="bhava-heading">
- <div class="card-heading"><div><h2 id="bhava-heading">Bhav Chalit</h2><p class="muted">See which planets occupy different houses when exact birth angles determine the house boundaries.</p></div></div>
- <p id="bhava-unknown" class="small" hidden>Birth time is unknown. House assignments are only a preview and may change after calibration.</p>
- <label>House method<select id="bhava-method"><option value="sripati">Sripati (unequal houses)</option><option value="equal">Equal-centred (30° houses)</option></select></label>
- <p class="small" id="bhava-method-note"></p>
- <div class="chart-wrap" id="bhava-chart"></div>
- <p class="small">Numbers are house numbers, not zodiac signs. Highlighted houses receive planets shifted from D1.</p>
- <p class="bhava-count"><strong id="bhava-count"></strong> <span>of 9 planets shift houses</span></p>
- <div class="table-scroll"><table><thead><tr><th>Planet</th><th>Natal sign</th><th>D1 house</th><th>Chalit house</th><th>Change</th><th>Distance to nearest boundary</th></tr></thead><tbody id="bhava-positions"></tbody></table></div>
- <details class="placements"><summary>House boundaries and midpoints</summary><div class="table-scroll"><table><thead><tr><th>House</th><th>Start (Sandhi)</th><th>Centre (Madhya)</th><th>End (Sandhi)</th></tr></thead><tbody id="bhava-houses"></tbody></table></div><p class="small">Boundary intervals include the start and exclude the end. Angles are displayed to the minute; calculations use full precision.</p></details>
- <p class="small">Only house placement changes. Planetary signs, degrees, Nakshatra, Lagna and Dasha remain the same. Existing forecasts still use their original whole-sign rules.</p>
- <p class="small">Method references: <a href="https://www.ebharatisampat.in/pdfs/ebharati-pdf-1621321809Sripatipadhati.pdf#page=175">Sripati Paddhati, chapter I summary</a> · <a href="https://www.astro.com/swisseph/swisseph.htm">Swiss Ephemeris house systems</a>. Traditional interpretations are not validated predictions.</p>
-</section>
-<section class="chart-card varga-panel" id="divisional-charts" aria-labelledby="varga-heading">
- <div class="card-heading"><div><h2 id="varga-heading">Divisional kundalis</h2><p class="muted">Explore traditional chart divisions from the same birth longitude and time.</p></div></div>
- <p class="small" id="varga-unknown" hidden>Birth time is unknown. These charts are previews; even a few minutes can change a divisional Lagna.</p>
- <label>Chart division<select id="varga-select">
-  <option value="7">D7 · Saptamsha</option><option value="9" selected>D9 · Navamsha</option><option value="10">D10 · Dashamsha</option><option value="12">D12 · Dwadashamsha</option>
- </select></label>
- <h3 id="varga-title"></h3><p class="muted" id="varga-theme"></p>
- <div class="chart-wrap" id="varga-chart"></div>
- <dl class="varga-sensitivity">
-  <div><dt>5 minutes earlier</dt><dd id="varga-before"></dd></div>
-  <div><dt>Divisional Lagna</dt><dd id="varga-lagna"></dd></div>
-  <div><dt>5 minutes later</dt><dd id="varga-after"></dd></div>
- </dl>
- <p class="small">The earlier and later Lagna samples illustrate sensitivity to birth time, not confidence or a verified time range.</p>
- <details class="placements" open><summary>Divisional planetary placements</summary><div class="table-scroll"><table><thead><tr><th>Planet</th><th>Natal sign</th><th>Sign portion</th><th>Divisional sign</th><th>House</th></tr></thead><tbody id="varga-placements"></tbody></table></div></details>
- <details class="placements"><summary>Compare all divisions</summary><div class="table-scroll"><table><thead><tr><th>Placement</th><th>D1</th><th>D7</th><th>D9</th><th>D10</th><th>D12</th></tr></thead><tbody id="varga-comparison"></tbody></table></div></details>
- <p class="small">Traditional Parashari mapping: <a id="varga-source" href="https://www.siva.sh/brihat-parashara-hora-shastra/6/11-15">BPHS 6.12</a>. Themes: <a href="https://www.siva.sh/brihat-parashara-hora-shastra/7/1-5">BPHS 7.2–3</a>. Chart placements are not independent predictions. Existing forecast scores are unchanged.</p>
-</section>
-
 </div></section>
 <section id="time-machine" class="time-machine" aria-labelledby="machine-title" hidden>
  <div class="reading-heading"><div><p class="eyebrow">KUNDALI · DASHA · GOCHAR</p><h2 id="machine-title">Kundali time machine</h2><p class="muted">Travel from birth to ten years ahead. Rotate the chart and explore your changing planetary periods and monthly themes.</p></div></div>
