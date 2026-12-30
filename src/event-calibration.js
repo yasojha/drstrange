@@ -171,10 +171,19 @@ export function calibrateEvents(input,astronomy,{months,holdout=[],asOf=new Date
  if(!events.length)throw Error('Keep at least one event for fitting.');
  const start=0,end=BIRTH_DAY_LENGTH/MINUTE-1,checked=end+1;
  const windows=[];
+ // Count event-level coverage before condensing identical ranges. This is
+ // specificity of the existing fit, never an event weight or a probability.
+ const eventCoverage=new Map(events.map(({type,label,month,yearOnly})=>[type,{type,label,month,yearOnly,strong:0,mid:0,unmatched:0}]));
  let window;
  for(let minute=start;minute<=end;minute++){
   const time=localTimeAtMinute(minute);
   const result=evaluate({...input,time},astronomy,events);
+  for(const match of result.matches){
+   const counts=eventCoverage.get(match.type);
+   if(isHighSignal(match.level))counts.strong++;
+   else if(match.level==='Mid')counts.mid++;
+   else counts.unmatched++;
+  }
   const signature=[result.ascSign,...result.matches.map(event=>event.level)].join('/');
   if(window?.signature===signature)window.last=minute;
   else{
@@ -199,7 +208,7 @@ export function calibrateEvents(input,astronomy,{months,holdout=[],asOf=new Date
  }
  const coverage={
   scores:[...distribution].sort(([a],[b])=>b-a).map(([strong,minutes])=>({strong,minutes})),
-  bestRank
+  bestRank,events:[...eventCoverage.values()]
  };
  const alternatives=windows.map(item=>{
    const time=localTimeAtMinute(Math.floor((item.first+item.last)/2));

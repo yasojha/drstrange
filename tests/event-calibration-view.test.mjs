@@ -36,6 +36,11 @@ test('calibration results expose all-minute coverage separately from paginated c
   assert.deepEqual([...coverage.querySelectorAll('.calibration-coverage-stats strong')].map(node=>node.textContent),['100%','360/1440','360/1440','3']);
   assert.deepEqual([...coverage.querySelectorAll('tbody tr')].map(row=>[...row.cells].map(cell=>cell.textContent)),[['100%','360','25%'],['0%','1080','75%']]);
   assert.deepEqual([...coverage.querySelectorAll('meter')].map(m=>[m.value,m.max]),[[360,1440],[1080,1440]]);
+  const eventRow=$('.calibration-event-coverage-row');
+  assert.match(eventRow.textContent,/Marriage/);
+  assert.match(eventRow.textContent,/August 2019/);
+  assert.deepEqual([...eventRow.querySelectorAll('.calibration-event-counts strong')].map(node=>node.textContent),['360/1440','0/1440','1080/1440']);
+  assert.deepEqual([...eventRow.querySelectorAll('.calibration-event-strip span')].map(node=>node.style.flexGrow),['360','0','1080']);
   const plot=$('.calibration-time-plot');
   const bars=[...plot.querySelectorAll('rect')];
   assert.equal(bars.length,12);

@@ -444,6 +444,9 @@ Other ranks|अन्य रैंक
 Best rank|सर्वोच्च रैंक
 Inspect birth time|जन्म समय की जाँच करें
 Inspect selected range|चुने हुए समय खंड की जाँच
+How much does each event narrow the search?|हर घटना समय खोज को कितना सीमित करती है?
+An event that strongly matches many minutes is less selective under these rules. An event with no strong matches cannot narrow the day using strong signals. This is not evidence of predictive accuracy.|इन नियमों के अनुसार जिस घटना का प्रबल मेल अधिक मिनटों से है, वह समय को कम सीमित करती है। जिस घटना का प्रबल मेल नहीं है, वह प्रबल संकेतों से दिन को सीमित नहीं कर सकती। यह भविष्यवाणी की सटीकता का प्रमाण नहीं है।
+Year-only fitting is broader than month-based fitting.|केवल साल के आधार पर मिलान, महीने के आधार पर मिलान से व्यापक है।
 How specific is the match?|मेल कितना सटीक समय बताता है?
 Highest event match|सबसे अधिक घटना मेल
 Minutes at highest score|सबसे अधिक मेल वाले मिनट

@@ -319,6 +319,33 @@ export function setupEventCalibration(birthForm,applyTime,setUnknown){
   wrapper.append(table);
   details.append(element('summary','Show score distribution'),wrapper);
   section.append(details);
+  const events=element('details','','calibration-event-coverage');
+  events.append(element('summary','How much does each event narrow the search?'));
+  events.append(element('p','An event that strongly matches many minutes is less selective under these rules. An event with no strong matches cannot narrow the day using strong signals. This is not evidence of predictive accuracy.','small'));
+  if(coverage.events.some(event=>event.yearOnly))events.append(element('p','Year-only fitting is broader than month-based fitting.','small'));
+  const list=element('div','','calibration-event-coverage-list');
+  for(const event of coverage.events){
+   const row=element('div','','calibration-event-coverage-row');
+   const header=element('div','','calibration-match-heading');
+   header.append(element('strong',event.label),element('span',event.yearOnly?event.month:monthFormat.format(new Date(event.month+'-01T12:00Z')),'small'));
+   row.append(header);
+   const strip=element('div','','calibration-event-strip');
+   strip.setAttribute('aria-hidden','true');
+   const counts=element('div','','calibration-event-counts');
+   for(const [key,label] of [['strong','Strong matches'],['mid','Mid signals'],['unmatched','No matching signal']]){
+    const segment=element('span','');
+    segment.dataset.level=key;
+    segment.style.flexGrow=String(event[key]);
+    strip.append(segment);
+    const stat=element('div','');
+    stat.append(element('span',label,'small'),element('strong',`${event[key]}/${checked}`),element('span',share(event[key]),'small'));
+    counts.append(stat);
+   }
+   row.append(strip,counts);
+   list.append(row);
+  }
+  events.append(list);
+  section.append(events);
   return section;
  }
  function show({alternatives,coverage,checked,first,last,yearOnlySearch,hasBroad,fitCount,hasHoldout},input){

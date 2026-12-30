@@ -979,3 +979,14 @@ body.mobile-nav-open{overflow:hidden}
 .calibration-inspect-summary{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 12px;margin-bottom:8px}
 .calibration-inspect-summary strong{color:var(--accent)}
 .calibration-inspected-card:not(:empty){margin-top:10px}
+
+.calibration-event-coverage summary{color:var(--accent)}
+.calibration-event-coverage-list{display:grid;gap:8px}
+.calibration-event-coverage-row{border:1px solid var(--line);border-radius:7px;padding:8px;min-width:0}
+.calibration-event-strip{display:flex;height:8px;border-radius:4px;overflow:hidden;margin:8px 0}
+.calibration-event-strip span{flex-basis:0;min-width:0;background:var(--muted);opacity:.65}
+.calibration-event-strip [data-level="strong"]{background:var(--positive);opacity:1}
+.calibration-event-strip [data-level="mid"]{background:var(--warning);opacity:1}
+.calibration-event-counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.calibration-event-counts>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.calibration-event-counts strong{font-size:.85rem;overflow-wrap:anywhere}
