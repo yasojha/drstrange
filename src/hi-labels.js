@@ -1,5 +1,29 @@
 // English source copy and its Hindi translation. Brand and profile names retain their spelling.
 export const labels = `
+Life signals|जीवन के संकेत
+
+YOUR WORKSPACE|आपका कार्यक्षेत्र
+
+Selected profile|चुनी गई प्रोफ़ाइल
+Place of birth|जन्म स्थान
+Use Edit profile to change these birth details.|जन्म विवरण बदलने के लिए प्रोफ़ाइल बदलें चुनें।
+
+Your workspace|आपका कार्यक्षेत्र
+Explore|खोजें
+Chart insights|कुंडली की जानकारी
+Birth time & research|जन्म समय और शोध
+Workspace navigation|कार्यक्षेत्र नेविगेशन
+House lords|भाव स्वामी
+Planetary strength|ग्रह बल
+Divisional charts|वर्ग कुंडलियाँ
+Profiles & birth details|प्रोफ़ाइल और जन्म विवरण
+Choose a saved profile or enter birth details for a new chart.|सहेजी गई प्रोफ़ाइल चुनें या नई कुंडली के लिए जन्म विवरण दर्ज करें।
+Edit profile|प्रोफ़ाइल बदलें
+Save profile|प्रोफ़ाइल सहेजें
+Delete profile|प्रोफ़ाइल हटाएँ
+Chart settings|कुंडली की सेटिंग
+Calculate a kundali to open this section.|यह अनुभाग खोलने के लिए कुंडली बनाएँ।
+
 House lords & Graha Drishti|भाव स्वामी और ग्रह दृष्टि
 Trace any D1 house, its ruler, occupants and incoming full planetary aspects.|D1 के किसी भी भाव, उसके स्वामी, स्थित ग्रहों और पड़ने वाली पूर्ण ग्रह दृष्टियों को देखें।
 Birth time is unknown. House signs and their rulers may change after calibration.|जन्म समय अज्ञात है। समय मिलाने पर भाव की राशियाँ और स्वामी बदल सकते हैं।
