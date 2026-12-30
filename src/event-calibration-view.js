@@ -1,4 +1,5 @@
 import {SIGNS} from './engine.js';
+import {localTimeAtMinute} from './birth-day.js';
 import {calibrationEvents,eventMatchScore} from './event-calibration.js';
 
 const fields=['date','lat','lon','offset'];
@@ -199,6 +200,78 @@ export function setupEventCalibration(birthForm,applyTime,setUnknown){
   details.append(element('summary',title),list);
   return details;
  }
+ // Use the complete existing minute ranges in chronological order. The dial
+ // inspects the same result set; it never re-runs fitting or changes the chart.
+ function timeExplorer(alternatives,checked,fitCount,input,yearOnlySearch){
+  const minute=time=>Number(time.slice(0,2))*60+Number(time.slice(3));
+  const ranges=[...alternatives].sort((a,b)=>a.first.localeCompare(b.first))
+   .map(candidate=>({candidate,start:minute(candidate.first),end:minute(candidate.last)+1}));
+  const top=alternatives[0];
+  const box=element('section','','calibration-time-explorer');
+  box.append(element('h4','Birth-time match timeline'));
+  box.append(element('p','Explore the score at any minute of the birth date. Move the dial to inspect a range; the chart is unchanged until you choose a time.','small'));
+  const ns='http://www.w3.org/2000/svg';
+  const plot=document.createElementNS(ns,'svg');
+  plot.setAttribute('viewBox',`0 0 ${checked} 100`);
+  plot.setAttribute('preserveAspectRatio','none');
+  plot.setAttribute('aria-hidden','true');
+  plot.classList.add('calibration-time-plot');
+  for(const {candidate,start,end} of ranges){
+   const height=100*candidate.strong/fitCount;
+   const bar=document.createElementNS(ns,'rect');
+   bar.setAttribute('x',String(start));
+   bar.setAttribute('width',String(end-start));
+   bar.setAttribute('y',String(100-Math.max(2,height)));
+   bar.setAttribute('height',String(Math.max(2,height)));
+   bar.dataset.best=String(candidate.strong===top.strong&&candidate.moderate===top.moderate);
+   plot.append(bar);
+  }
+  const marker=document.createElementNS(ns,'line');
+  marker.setAttribute('y1','0');
+  marker.setAttribute('y2','100');
+  marker.classList.add('calibration-time-marker');
+  plot.append(marker);
+  const axis=element('div','','calibration-time-axis small');
+  axis.append(...['00:00','06:00','12:00','18:00','24:00'].map(time=>element('span',time)));
+  const legend=element('div','','calibration-time-legend small');
+  legend.append(element('span','Other ranks'),element('span','Best rank'));
+  const dial=document.createElement('input');
+  dial.type='range';
+  dial.id='calibration-inspect-minute';
+  dial.min='0';
+  dial.max=String(checked-1);
+  dial.step='1';
+  dial.value=String(minute(top.time));
+  const label=element('label','Inspect birth time');
+  label.htmlFor=dial.id;
+  const summary=element('div','','calibration-inspect-summary');
+  summary.setAttribute('aria-live','polite');
+  const inspect=element('button','Inspect selected range','text-button');
+  inspect.type='button';
+  const details=element('div','','calibration-inspected-card');
+  let selected;
+  function update(){
+   const m=Number(dial.value);
+   const {candidate}=ranges.find(range=>m>=range.start&&m<range.end);
+   const time=localTimeAtMinute(m);
+   const score=eventMatchScore(candidate.strong,fitCount).percentage;
+   marker.setAttribute('x1',String(m+.5));
+   marker.setAttribute('x2',String(m+.5));
+   dial.setAttribute('aria-valuetext',`${time} · ${Number(score.toFixed(1))}%`);
+   summary.replaceChildren(
+    element('strong',`${time} · ${Number(score.toFixed(1))}%`),
+    element('span',`${candidate.first}–${candidate.last}`,'mono'),
+    element('span',`${SIGNS[candidate.ascSign]} Lagna`,'small')
+   );
+   if(candidate!==selected)details.replaceChildren();
+   selected=candidate;
+  }
+  dial.addEventListener('input',update);
+  inspect.addEventListener('click',()=>details.replaceChildren(candidateCard(selected,Number(input.offset),yearOnlySearch)));
+  box.append(element('p','Bar height: match score (0–100%)','small'),plot,axis,legend,label,dial,summary,inspect,details);
+  update();
+  return box;
+ }
  function coverageSummary(coverage,checked,fitCount){
   const section=element('section','','calibration-coverage');
   section.append(element('h3','How specific is the match?'));
@@ -255,6 +328,7 @@ export function setupEventCalibration(birthForm,applyTime,setUnknown){
   if(fitCount<3)results.append(element('p','Use more dated events when possible. One or two events can match many birth times.','small'));
   if(hasHoldout)results.append(element('p','Reserved events do not affect the suggested times or their ranking. Their results are shown separately and do not verify a birth time.','small'));
   results.append(coverageSummary(coverage,checked,fitCount));
+  results.append(timeExplorer(alternatives,checked,fitCount,input,yearOnlySearch));
   results.append(element('h3','Candidate birth time ranges'));
   results.append(element('p','Each candidate time is the midpoint of its range, not a verified birth minute. All percentages are available.','small'));
   let shown=0;

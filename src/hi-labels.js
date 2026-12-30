@@ -437,6 +437,13 @@ Match percentage is the share of fitting events with Strong or Super Strong sign
 Match|मेल
 Below threshold|सीमा से नीचे
 Use more dated events when possible. One or two events can match many birth times.|संभव हो तो अधिक दिनांक वाली घटनाएँ जोड़ें। एक या दो घटनाएँ कई जन्म समयों से मेल खा सकती हैं।
+Birth-time match timeline|जन्म समय मेल की समयरेखा
+Explore the score at any minute of the birth date. Move the dial to inspect a range; the chart is unchanged until you choose a time.|जन्म दिन के किसी भी मिनट का मेल देखें। खंड देखने के लिए डायल चलाएँ; समय चुनने तक कुंडली नहीं बदलती।
+Bar height: match score (0–100%)|बार की ऊँचाई: मेल प्रतिशत (0–100%)
+Other ranks|अन्य रैंक
+Best rank|सर्वोच्च रैंक
+Inspect birth time|जन्म समय की जाँच करें
+Inspect selected range|चुने हुए समय खंड की जाँच
 How specific is the match?|मेल कितना सटीक समय बताता है?
 Highest event match|सबसे अधिक घटना मेल
 Minutes at highest score|सबसे अधिक मेल वाले मिनट
