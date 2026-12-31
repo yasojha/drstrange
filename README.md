@@ -279,3 +279,19 @@ Run `node --test tests/birth-sky.test.mjs` for timestamp, observer, heliocentric
 frame and coastline checks. Browser review also covers all five stops, Saturn
 inspection, orbit reset, profile updates, unknown time, reduced motion, Hindi
 planet selection, narrow layouts and the WebGL fallback.
+
+
+### Divisional chart conventions
+
+D3 (Drekkana) divides every natal sign into three 10° intervals, mapped to
+the first, fifth and ninth signs counted from the natal sign
+([BPHS 6.8](https://www.siva.sh/brihat-parashara-hora-shastra/6/8)).
+D4 (Chaturthamsha) divides it into four 7.5° intervals, mapped to the
+first, fourth, seventh and tenth signs
+([BPHS 6.9](https://www.siva.sh/brihat-parashara-hora-shastra/6/9)).
+[BPHS 7.2](https://www.siva.sh/brihat-parashara-hora-shastra/7/2) associates
+these divisions with siblings and fortune respectively. The app calculates
+each divisional Lagna and whole-sign house independently from the birth
+longitudes, treats intervals as start-inclusive/end-exclusive, and compares
+all supported divisions. These are traditional mappings and do not add to
+or change event prediction or birth-time calibration scores.

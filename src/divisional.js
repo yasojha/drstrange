@@ -1,8 +1,10 @@
-// Parashari varga sign mappings: BPHS 6.10, 6.12–13 and 6.15.
+// Parashari varga sign mappings: BPHS 6.8–10, 6.12–13 and 6.15.
 // Whole-sign houses are recomputed from each division's own Lagna.
 import {moonPadaIndex,wrap} from './engine.js';
 
 export const VARGAS=Object.freeze([
+ {id:3,name:'D3 · Drekkana',theme:'Siblings and co-born relations',verse:'6/8',mapping:'Each 10° portion maps to the 1st, 5th or 9th sign from the natal sign.'},
+ {id:4,name:'D4 · Chaturthamsha',theme:'Fortune and prosperity',verse:'6/9',mapping:'Each 7.5° portion maps to the 1st, 4th, 7th or 10th sign from the natal sign.'},
  {id:7,name:'D7 · Saptamsha',theme:'Children and descendants',verse:'6/10'},
  {id:9,name:'D9 · Navamsha',theme:'Marriage and partnership',verse:'6/12'},
  {id:10,name:'D10 · Dashamsha',theme:'Career and position',verse:'6/13'},
@@ -20,7 +22,10 @@ export function vargaPlacement(longitude,division){
  if(segment<division-1&&angle>=boundary(segment+1))segment++;
  const shift=division===7?(natalSign%2)*6:division===9?[0,8,4][natalSign%3]:
   division===10?(natalSign%2)*8:0;
- return {sign:(natalSign+shift+segment)%12,segment:segment+1,natalSign};
+ // D3 follows the trinal signs (1st, 5th, 9th); D4 follows the
+ // angular signs (1st, 4th, 7th, 10th), counted from the natal sign.
+ const stride=division===3?4:division===4?3:1;
+ return {sign:(natalSign+shift+segment*stride)%12,segment:segment+1,natalSign};
 }
 
 export function divisionalChart(natal,division){

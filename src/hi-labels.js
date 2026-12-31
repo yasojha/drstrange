@@ -205,6 +205,12 @@ Divisional kundalis|वर्ग कुंडलियाँ
 Explore traditional chart divisions from the same birth longitude and time.|एक ही जन्मकाल और ग्रह देशांतर से पारंपरिक वर्ग कुंडलियाँ देखें।
 Birth time is unknown. These charts are previews; even a few minutes can change a divisional Lagna.|जन्म समय अज्ञात है। ये कुंडलियाँ केवल पूर्वावलोकन हैं; कुछ मिनटों में भी वर्ग लग्न बदल सकता है।
 Chart division|वर्ग कुंडली
+D3 · Drekkana|D3 · द्रेष्काण
+D4 · Chaturthamsha|D4 · चतुर्थांश
+Siblings and co-born relations|भाई-बहन और सहोदर संबंध
+Fortune and prosperity|भाग्य और समृद्धि
+Each 10° portion maps to the 1st, 5th or 9th sign from the natal sign.|हर 10° अंश जन्म राशि से पहली, पाँचवीं या नौवीं राशि में जाता है।
+Each 7.5° portion maps to the 1st, 4th, 7th or 10th sign from the natal sign.|हर 7.5° अंश जन्म राशि से पहली, चौथी, सातवीं या दसवीं राशि में जाता है।
 D7 · Saptamsha|D7 · सप्तमांश
 D9 · Navamsha|D9 · नवांश
 D10 · Dashamsha|D10 · दशमांश

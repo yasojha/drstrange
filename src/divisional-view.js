@@ -11,6 +11,9 @@ export function setupDivisionalView(root){
   const division=Number(select.value),meta=VARGAS.find(v=>v.id===division);
   const chart=charts.find(v=>v.division===division);
   find('#varga-theme').textContent=meta.theme;
+  const mapping=find('#varga-mapping');
+  mapping.textContent=meta.mapping??'';
+  mapping.hidden=!mapping.textContent;
   find('#varga-chart').innerHTML=northIndianChart(chart,{title:meta.name,label:meta.name});
   find('#varga-title').textContent=meta.name;
   find('#varga-lagna').textContent=SIGNS[chart.ascSign];

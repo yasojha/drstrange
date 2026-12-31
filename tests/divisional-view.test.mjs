@@ -5,7 +5,7 @@ import vm from 'node:vm';
 import {JSDOM} from 'jsdom';
 import {calculate,SIGNS} from '../src/engine.js';
 import {setupDivisionalView} from '../src/divisional-view.js';
-import {divisionalChart} from '../src/divisional.js';
+import {divisionalChart,VARGAS} from '../src/divisional.js';
 const ctx={Date};vm.createContext(ctx);vm.runInContext(fs.readFileSync(new URL('../src/vendor/astronomy.js',import.meta.url),'utf8'),ctx);
 const A=ctx.Astronomy,input={date:'1990-01-01',time:'12:00',offset:5.5,lat:28.6139,lon:77.209};
 test('divisional viewer responds to selection, birth-time change and unknown state',()=>{
@@ -18,10 +18,18 @@ test('divisional viewer responds to selection, birth-time change and unknown sta
  assert.equal(root.querySelector('#varga-lagna').textContent,SIGNS[divisionalChart(natal,9).ascSign]);
  assert.equal(root.querySelectorAll('#varga-placements tr').length,9);
  assert.equal(root.querySelectorAll('#varga-comparison tr').length,10);
- for(const id of [7,10,12]){
+ assert.deepEqual([...select.options].map(o=>Number(o.value)),VARGAS.map(v=>v.id));
+ const headings=[...root.querySelector('#varga-comparison').closest('table').querySelectorAll('thead th')].map(e=>e.textContent);
+ assert.deepEqual(headings,['Placement','D1',...VARGAS.map(v=>'D'+v.id)]);
+ const lagnaCells=[...root.querySelector('#varga-comparison tr').children].map(e=>e.textContent);
+ assert.deepEqual(lagnaCells,['Lagna',SIGNS[natal.ascSign],...VARGAS.map(v=>SIGNS[divisionalChart(natal,v.id).ascSign])]);
+ for(const id of [3,4,7,10,12]){
   select.value=String(id);select.dispatchEvent(new dom.window.Event('change'));
   assert.equal(root.querySelector('#varga-lagna').textContent,SIGNS[divisionalChart(natal,id).ascSign]);
   assert.equal(root.querySelectorAll('#varga-chart svg polygon').length,12);
+  const mapping=root.querySelector('#varga-mapping');
+  assert.equal(mapping.hidden,![3,4].includes(id));
+  assert.equal(root.querySelector('#varga-source').getAttribute('href'),'https://www.siva.sh/brihat-parashara-hora-shastra/'+VARGAS.find(v=>v.id===id).verse);
  }
  natal=calculate({...input,time:'12:20'},A);view.update(natal,input,A);
  assert.equal(select.value,'12');
