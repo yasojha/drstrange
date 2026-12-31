@@ -16,7 +16,8 @@ import {renderTimeMachine,setMachineUnknown} from './time-machine-view.js';
 import {renderAstrocartography} from './astrocartography-view.js';
 import {setupDivisionalView} from './divisional-view.js';
 import {setupBhavaView} from './bhava-view.js';
-import {renderDignity,setDignityUnknown} from './dignity-view.js';
+import {renderDignity,renderAdditionalStrengths,setDignityUnknown} from './dignity-view.js';
+import {siderealMidheaven} from './bhava.js';
 import {setupHouseContext} from './house-context-view.js';
 const $=s=>document.querySelector(s),form=$('#birth-form');
 let chart,example=true,selected=1;
@@ -107,6 +108,7 @@ function update(isExample,{date,time,preview=false}={}){
  vargaView.update(chart,input,window.Astronomy);
  bhavaView.update(chart,input,window.Astronomy);
  renderDignity(chart);
+ renderAdditionalStrengths(chart,siderealMidheaven(new Date(chart.date),Number(input.lon),window.Astronomy));
  houseContext.update(chart);
  renderAstrocartography(chart,input);
  renderTimeMachine(chart,input,window.Astronomy);

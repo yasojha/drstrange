@@ -1,4 +1,5 @@
 import {SIGNS} from './engine.js';
+import {localTimeAtMinute} from './birth-day.js';
 import {calibrationEvents,eventMatchScore} from './event-calibration.js';
 
 const fields=['date','lat','lon','offset'];
@@ -199,12 +200,162 @@ export function setupEventCalibration(birthForm,applyTime,setUnknown){
   details.append(element('summary',title),list);
   return details;
  }
- function show({alternatives,checked,first,last,yearOnlySearch,hasBroad,fitCount,hasHoldout},input){
+ // Use the complete existing minute ranges in chronological order. The dial
+ // inspects the same result set; it never re-runs fitting or changes the chart.
+ function timeExplorer(alternatives,checked,fitCount,input,yearOnlySearch){
+  const minute=time=>Number(time.slice(0,2))*60+Number(time.slice(3));
+  const ranges=[...alternatives].sort((a,b)=>a.first.localeCompare(b.first))
+   .map(candidate=>({candidate,start:minute(candidate.first),end:minute(candidate.last)+1}));
+  const top=alternatives[0];
+  const box=element('section','','calibration-time-explorer');
+  box.append(element('h4','Birth-time match timeline'));
+  box.append(element('p','Explore the score at any minute of the birth date. Move the dial to inspect a range; the chart is unchanged until you choose a time.','small'));
+  const ns='http://www.w3.org/2000/svg';
+  const plot=document.createElementNS(ns,'svg');
+  plot.setAttribute('viewBox',`0 0 ${checked} 100`);
+  plot.setAttribute('preserveAspectRatio','none');
+  plot.setAttribute('aria-hidden','true');
+  plot.classList.add('calibration-time-plot');
+  for(const {candidate,start,end} of ranges){
+   const height=100*candidate.strong/fitCount;
+   const bar=document.createElementNS(ns,'rect');
+   bar.setAttribute('x',String(start));
+   bar.setAttribute('width',String(end-start));
+   bar.setAttribute('y',String(100-Math.max(2,height)));
+   bar.setAttribute('height',String(Math.max(2,height)));
+   bar.dataset.best=String(candidate.strong===top.strong&&candidate.moderate===top.moderate);
+   plot.append(bar);
+  }
+  const marker=document.createElementNS(ns,'line');
+  marker.setAttribute('y1','0');
+  marker.setAttribute('y2','100');
+  marker.classList.add('calibration-time-marker');
+  plot.append(marker);
+  const axis=element('div','','calibration-time-axis small');
+  axis.append(...['00:00','06:00','12:00','18:00','24:00'].map(time=>element('span',time)));
+  const legend=element('div','','calibration-time-legend small');
+  legend.append(element('span','Other ranks'),element('span','Best rank'));
+  const dial=document.createElement('input');
+  dial.type='range';
+  dial.id='calibration-inspect-minute';
+  dial.min='0';
+  dial.max=String(checked-1);
+  dial.step='1';
+  dial.value=String(minute(top.time));
+  const label=element('label','Inspect birth time');
+  label.htmlFor=dial.id;
+  const summary=element('div','','calibration-inspect-summary');
+  summary.setAttribute('aria-live','polite');
+  const inspect=element('button','Inspect selected range','text-button');
+  inspect.type='button';
+  const details=element('div','','calibration-inspected-card');
+  let selected;
+  function update(){
+   const m=Number(dial.value);
+   const {candidate}=ranges.find(range=>m>=range.start&&m<range.end);
+   const time=localTimeAtMinute(m);
+   const score=eventMatchScore(candidate.strong,fitCount).percentage;
+   marker.setAttribute('x1',String(m+.5));
+   marker.setAttribute('x2',String(m+.5));
+   dial.setAttribute('aria-valuetext',`${time} · ${Number(score.toFixed(1))}%`);
+   summary.replaceChildren(
+    element('strong',`${time} · ${Number(score.toFixed(1))}%`),
+    element('span',`${candidate.first}–${candidate.last}`,'mono'),
+    element('span',`${SIGNS[candidate.ascSign]} Lagna`,'small')
+   );
+   if(candidate!==selected)details.replaceChildren();
+   selected=candidate;
+  }
+  dial.addEventListener('input',update);
+  inspect.addEventListener('click',()=>details.replaceChildren(candidateCard(selected,Number(input.offset),yearOnlySearch)));
+  box.append(element('p','Bar height: match score (0–100%)','small'),plot,axis,legend,label,dial,summary,inspect,details);
+  update();
+  return box;
+ }
+ function coverageSummary(coverage,checked,fitCount){
+  const section=element('section','','calibration-coverage');
+  section.append(element('h3','How specific is the match?'));
+  const top=coverage.scores[0];
+  const percent=({strong})=>Number(eventMatchScore(strong,fitCount).percentage.toFixed(1))+'%';
+  const share=minutes=>Number((100*minutes/checked).toFixed(1))+'%';
+  const stats=element('div','','calibration-coverage-stats');
+  for(const [label,value,note] of [
+   ['Highest event match',percent(top),top.strong+'/'+fitCount],
+   ['Minutes at highest score',top.minutes+'/'+checked,share(top.minutes)],
+   ['Minutes at best rank',coverage.bestRank.minutes+'/'+checked,share(coverage.bestRank.minutes)],
+   ['Ranges at best rank',String(coverage.bestRank.ranges),'']
+  ]){
+   const stat=element('div','','');
+   stat.append(element('span',label,'small'),element('strong',value));
+   if(note)stat.append(element('span',note,'small'));
+   stats.append(stat);
+  }
+  section.append(stats);
+  section.append(element('p','Many minutes can share a high score. Mid signals break ties in the ranking. These counts describe the search, not the probability of your birth time.','small'));
+  const details=element('details','','calibration-distribution');
+  const table=element('table','');
+  const head=table.createTHead().insertRow();
+  for(const label of ['Event match','Sampled minutes','Share of birth day']){
+   const cell=element('th',label);
+   cell.scope='col';
+   head.append(cell);
+  }
+  const body=table.createTBody();
+  for(const score of coverage.scores){
+   const row=body.insertRow();
+   const label=element('th',percent(score));
+   label.scope='row';
+   row.append(label,element('td',String(score.minutes)));
+   const cell=element('td',share(score.minutes));
+   const meter=element('meter','');
+   meter.min=0;
+   meter.max=checked;
+   meter.value=score.minutes;
+   meter.setAttribute('aria-label','Share of birth day');
+   cell.append(meter);
+   row.append(cell);
+  }
+  const wrapper=element('div','','table-scroll');
+  wrapper.append(table);
+  details.append(element('summary','Show score distribution'),wrapper);
+  section.append(details);
+  const events=element('details','','calibration-event-coverage');
+  events.append(element('summary','How much does each event narrow the search?'));
+  events.append(element('p','An event that strongly matches many minutes is less selective under these rules. An event with no strong matches cannot narrow the day using strong signals. This is not evidence of predictive accuracy.','small'));
+  if(coverage.events.some(event=>event.yearOnly))events.append(element('p','Year-only fitting is broader than month-based fitting.','small'));
+  const list=element('div','','calibration-event-coverage-list');
+  for(const event of coverage.events){
+   const row=element('div','','calibration-event-coverage-row');
+   const header=element('div','','calibration-match-heading');
+   header.append(element('strong',event.label),element('span',event.yearOnly?event.month:monthFormat.format(new Date(event.month+'-01T12:00Z')),'small'));
+   row.append(header);
+   const strip=element('div','','calibration-event-strip');
+   strip.setAttribute('aria-hidden','true');
+   const counts=element('div','','calibration-event-counts');
+   for(const [key,label] of [['strong','Strong matches'],['mid','Mid signals'],['unmatched','No matching signal']]){
+    const segment=element('span','');
+    segment.dataset.level=key;
+    segment.style.flexGrow=String(event[key]);
+    strip.append(segment);
+    const stat=element('div','');
+    stat.append(element('span',label,'small'),element('strong',`${event[key]}/${checked}`),element('span',share(event[key]),'small'));
+    counts.append(stat);
+   }
+   row.append(strip,counts);
+   list.append(row);
+  }
+  events.append(list);
+  section.append(events);
+  return section;
+ }
+ function show({alternatives,coverage,checked,first,last,yearOnlySearch,hasBroad,fitCount,hasHoldout},input){
   status.textContent=`Checked ${checked} birth times · ${first}–${last} local.`;
   if(yearOnlySearch)results.append(element('p','Only years are known. These are broad matches, not strong birth-time evidence.','small'));
   if(hasBroad)results.append(element('p','Year-only events are checked separately and do not increase the month-based score.','small'));
   if(fitCount<3)results.append(element('p','Use more dated events when possible. One or two events can match many birth times.','small'));
   if(hasHoldout)results.append(element('p','Reserved events do not affect the suggested times or their ranking. Their results are shown separately and do not verify a birth time.','small'));
+  results.append(coverageSummary(coverage,checked,fitCount));
+  results.append(timeExplorer(alternatives,checked,fitCount,input,yearOnlySearch));
   results.append(element('h3','Candidate birth time ranges'));
   results.append(element('p','Each candidate time is the midpoint of its range, not a verified birth minute. All percentages are available.','small'));
   let shown=0;
