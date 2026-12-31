@@ -44,8 +44,22 @@ export function accountDisplayName(user){
 export function renderAccountLinks(doc,user){
  const label=accountDisplayName(user);
  for(const link of doc.querySelectorAll('[data-account-link],#profile-account-link')){
-  link.textContent=label;
+  const iconOnly=!!user&&link.classList?.contains('header-account-link');
+  link.textContent=iconOnly?'':label;
   link.setAttribute('aria-label',user?'My account':'Sign in');
-  if(user&&label!=='My account')link.setAttribute('data-i18n-skip','');else link.removeAttribute('data-i18n-skip');
+  if(iconOnly){
+   link.setAttribute('data-account-icon','');
+   link.setAttribute('title','My account');
+   const svg=doc.createElementNS('http://www.w3.org/2000/svg','svg');
+   svg.setAttribute('viewBox','0 0 24 24');
+   svg.setAttribute('aria-hidden','true');
+   const path=doc.createElementNS(svg.namespaceURI,'path');
+   path.setAttribute('d','M20 21v-2a7 7 0 0 0-14 0v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8');
+   svg.append(path);link.append(svg);
+  }else{
+   link.removeAttribute('data-account-icon');
+   if(link.classList?.contains('header-account-link'))link.removeAttribute('title');
+  }
+  if(user&&!iconOnly&&label!=='My account')link.setAttribute('data-i18n-skip','');else link.removeAttribute('data-i18n-skip');
  }
 }

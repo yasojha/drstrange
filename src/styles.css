@@ -1452,3 +1452,26 @@ body.sidebar-ready[data-sidebar-mode=expanded]{--sidebar-width:248px}
  .workspace-overview #life-chart-panel{padding:8px}
  .workspace-overview .life-chart-heading{flex-wrap:wrap}
 }
+
+/* Keep the navigation control in the rail column, not after the rail gutter. */
+.sidebar-ready[data-sidebar-mode=minimised]:is(.workspace-started,:not(.single-card-workspace))>header{
+ margin-left:calc(-1 * var(--sidebar-width));
+ padding-left:calc((var(--sidebar-width) - 44px) / 2);
+}
+.sidebar-ready>header .header-account-link[data-account-icon]{
+ display:grid;place-items:center;width:44px;height:44px;max-width:none;padding:0;
+}
+.header-account-link[data-account-icon] svg{
+ width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;
+}
+@media(max-width:760px){
+ .sidebar-ready .mobile-nav-drawer{padding:max(10px,env(safe-area-inset-top)) 12px max(16px,env(safe-area-inset-bottom));overflow-x:hidden;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+ .sidebar-ready .mobile-nav-drawer .expanded-navigation{overflow:visible;overscroll-behavior:auto}
+ .sidebar-ready .mobile-nav-drawer .mobile-nav-heading{gap:8px;padding-bottom:8px}
+ .sidebar-ready .mobile-nav-drawer .mobile-nav-heading h2{font-size:20px;line-height:1.2}
+ .sidebar-ready .mobile-nav-drawer nav{padding:4px 0 8px;overscroll-behavior:auto}
+ .sidebar-ready .mobile-nav-drawer .sidebar-group{padding:0 0 6px}
+ .sidebar-ready .mobile-nav-drawer .sidebar-group-title{margin:8px 12px 4px;line-height:1.4}
+ .sidebar-ready .mobile-nav-drawer .drawer-preferences .sidebar-group-title{margin:0}
+ .sidebar-ready .mobile-nav-drawer nav a{min-height:44px;padding-block:8px}
+}

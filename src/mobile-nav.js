@@ -112,7 +112,7 @@ export function setupMobileNavigation(doc = document, media = window.matchMedia(
  toggleIcon.setAttribute('viewBox','0 0 24 24');toggleIcon.setAttribute('aria-hidden','true');
  const togglePath=doc.createElementNS(toggleIcon.namespaceURI,'path');toggleIcon.append(togglePath);toggle.append(toggleIcon);
  const top=doc.createElement('div');top.className='mobile-nav-heading';
- const title=doc.createElement('h2');title.id='mobile-navigation-title';title.textContent='Navigation';
+ const title=doc.createElement('h2');title.id='mobile-navigation-title';title.textContent='Offplane';
  top.append(title);
  const expanded=doc.createElement('div');expanded.className='expanded-navigation';expanded.append(top,nav);
  const language=actions.querySelector('.language-switch');
