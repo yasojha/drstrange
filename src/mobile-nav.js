@@ -2,16 +2,17 @@
 import {readAccountSession,renderAccountLinks} from './account-client.js';
 export const MOBILE_NAV_QUERY = '(max-width: 760px)';
 export const navigationGroups = [
- ['Your workspace', [['profile-section','Open profiles','user'],['life-section','Past and future calendar','calendar'],['unified-headlines','Big turning points','spark'],['insight-dashboard','Life signals','activity'],['maraka-panel','Maraka Windows','activity']]],
+ ['Your workspace', [['profile-section','Open profiles','user'],['workspace-overview','Overview','overview'],['unified-headlines','Big turning points','spark'],['life-section','Past and future calendar','calendar'],['insight-dashboard','Life signals','activity'],['maraka-panel','Maraka Windows','activity']]],
  ['Technical charts', [['kundali-output','Your kundali','chart'],['house-lords','House lords','house'],['planetary-strength','Planetary strength','activity'],['divisional-charts','Divisional charts','layers'],['bhav-chalit','Bhav Chalit','chart']]],
  ['Explore', [['birth-universe','Birth perspective','globe'],['appearance','Appearance cues','user'],['mind-map','Mind map','spark'],['time-machine','Time machine','clock'],['prasna.html','Prasna Kundali','spark']]],
  ['Birth time & research', [['birth-time-dial','Birth time dial','clock'],['event-calibration','Event Calibration','calendar'],['family-check','Family count check','users'],['blind-replay','Blind Replay','timeline']]],
  ['Locations', [['astrocartography','Astrocartography','map']]],
 ];
 export const RAIL_DESTINATIONS=Object.freeze(navigationGroups.flatMap(([,entries])=>entries.map(([id])=>id)));
-export const MOBILE_TABS=Object.freeze([['birth-universe','Sky'],['kundali-output','Kundali'],['life-section','Timeline'],['time-machine','Time machine'],['profile-section','Profile']]);
+export const MOBILE_TABS=Object.freeze([['birth-universe','Sky'],['kundali-output','Kundali'],['workspace-overview','Overview'],['time-machine','Time machine'],['profile-section','Profile']]);
 
 const paths = {
+ overview:'M3 3h8v8H3zM14 3h7v5h-7zM14 11h7v10h-7zM3 14h8v7H3z',
  calendar:'M3 5h18v16H3zM3 10h18M7 3v4M17 3v4M7 14h2M12 14h2M7 18h2M12 18h2',
  house:'M3 11l9-8 9 8M5 10v11h14V10M10 21v-7h4v7',
  layers:'m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5',
@@ -25,6 +26,13 @@ const paths = {
  map:'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15',
  spark: 'm12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z',
 };
+export const SIDEBAR_NEXT=Object.freeze({collapsed:'minimised',minimised:'expanded',expanded:'collapsed'});
+export const SIDEBAR_ICONS=Object.freeze({
+ collapsed:'M4 6h16M4 12h16M4 18h16',
+ minimised:'M3 4h18v16H3zM9 4v16m4-12 4 4-4 4',
+ expanded:'M6 6l12 12M18 6 6 18'
+});
+const SIDEBAR_LABELS={collapsed:'Show icon sidebar',minimised:'Expand sidebar',expanded:'Hide sidebar'};
 export function outsidePanel(rect, x, y) {
  return x < rect.left || x > rect.right || y < rect.top || y > rect.bottom;
 }
@@ -99,49 +107,47 @@ export function setupMobileNavigation(doc = document, media = window.matchMedia(
  dialog.setAttribute('aria-labelledby', 'mobile-navigation-title');
  sidebar.id='workspace-sidebar';
  const toggle = doc.createElement('button'); toggle.type = 'button'; toggle.className = 'mobile-nav-toggle';
- toggle.setAttribute('aria-label', 'Open navigation menu'); toggle.setAttribute('aria-controls', sidebar.id+' '+dialog.id); toggle.setAttribute('aria-expanded', 'false');
- for (let i = 0; i < 3; i++) { const line = doc.createElement('span'); line.setAttribute('aria-hidden', 'true'); toggle.append(line); }
- const top = doc.createElement('div'); top.className = 'mobile-nav-heading';
- const title = doc.createElement('h2'); title.id = 'mobile-navigation-title'; title.textContent = 'Navigation';
- const close = doc.createElement('button'); close.type = 'button'; close.className = 'mobile-nav-close'; close.setAttribute('aria-label', 'Close navigation menu'); close.textContent = '×';
- const modeActions=doc.createElement('div');modeActions.className='sidebar-mode-actions';
- const minimise=doc.createElement('button');minimise.type='button';minimise.textContent='Minimise sidebar';
- const hide=doc.createElement('button');hide.type='button';hide.textContent='Hide sidebar';
- modeActions.append(minimise,hide);
- top.append(title, close);
- const expanded=doc.createElement('div');expanded.className='expanded-navigation';expanded.append(top,modeActions,nav);
+ toggle.setAttribute('aria-controls', sidebar.id+' '+dialog.id);
+ const toggleIcon=doc.createElementNS('http://www.w3.org/2000/svg','svg');
+ toggleIcon.setAttribute('viewBox','0 0 24 24');toggleIcon.setAttribute('aria-hidden','true');
+ const togglePath=doc.createElementNS(toggleIcon.namespaceURI,'path');toggleIcon.append(togglePath);toggle.append(toggleIcon);
+ const top=doc.createElement('div');top.className='mobile-nav-heading';
+ const title=doc.createElement('h2');title.id='mobile-navigation-title';title.textContent='Navigation';
+ top.append(title);
+ const expanded=doc.createElement('div');expanded.className='expanded-navigation';expanded.append(top,nav);
  const language=actions.querySelector('.language-switch');
  if(language){const prefs=doc.createElement('div');prefs.className='drawer-preferences';const label=doc.createElement('p');label.className='sidebar-group-title';label.textContent='Language';prefs.append(label,language);expanded.append(prefs);}
- const railHide=doc.createElement('button');railHide.type='button';railHide.className='rail-hide';railHide.textContent='«';railHide.title='Hide sidebar';railHide.setAttribute('aria-label','Hide sidebar');rail.prepend(railHide);
  header.prepend(toggle);doc.body.append(dialog);
- header.classList.add('mobile-menu-ready'); doc.body.classList.add('sidebar-ready');
+ header.classList.add('mobile-menu-ready');doc.body.classList.add('sidebar-ready');
  let mode='minimised',base=mode;
  function setMode(next){
+  if(!(next in SIDEBAR_NEXT))return;
   if(next!=='expanded')base=next;
   mode=next;
   doc.body.dataset.sidebarMode=mode;
   doc.body.dataset.sidebarBase=base;
   toggle.setAttribute('aria-expanded',String(mode==='expanded'));
-  toggle.setAttribute('aria-label', mode==='expanded'?'Close navigation menu':'Open navigation menu');
+  toggle.setAttribute('aria-label',SIDEBAR_LABELS[mode]);
+  toggle.title=SIDEBAR_LABELS[mode];
+  togglePath.setAttribute('d',SIDEBAR_ICONS[mode]);
   rail.hidden=mode!=='minimised';
+  expanded.hidden=mode!=='expanded';
   if(media.matches&&mode==='expanded'){
+   // The same physical control moves into the modal, where it remains interactive.
+   top.prepend(toggle);
    dialog.append(expanded);
    if(!dialog.open)dialog.showModal();
    doc.body.classList.add('mobile-nav-open');
-   close.focus({preventScroll:true});
+   toggle.focus({preventScroll:true});
   }else{
    if(dialog.open)dialog.close();
+   header.prepend(toggle);
    doc.body.classList.remove('mobile-nav-open');
    sidebar.append(expanded);
   }
-  expanded.hidden=mode!=='expanded';
  }
  function dismiss(){setMode(base);toggle.focus({preventScroll:true});}
- toggle.addEventListener('click',()=>mode==='expanded'?dismiss():setMode('expanded'));
- close.addEventListener('click',dismiss);
- hide.addEventListener('click',()=>{setMode('collapsed');toggle.focus({preventScroll:true});});
- minimise.addEventListener('click',()=>{setMode('minimised');toggle.focus({preventScroll:true});});
- railHide.addEventListener('click',()=>{setMode('collapsed');toggle.focus({preventScroll:true});});
+ toggle.addEventListener('click',()=>{setMode(SIDEBAR_NEXT[mode]);toggle.focus({preventScroll:true});});
  dialog.addEventListener('cancel',event=>{event.preventDefault();dismiss();});
  dialog.addEventListener('close',()=>{if(mode==='expanded'&&media.matches&&!dialog.open)dismiss();});
  dialog.addEventListener('click',event=>{
@@ -176,11 +182,11 @@ export function setupMobileNavigation(doc = document, media = window.matchMedia(
   }
  }
  for(const container of [nav,rail,bottom])container.addEventListener('click',navigate);
- media.addEventListener('change',()=>setMode(mode==='expanded'?base:mode));
+ media.addEventListener('change',()=>setMode(mode));
  const allLinks=[...nav.querySelectorAll('a[data-destination]'),...rail.querySelectorAll('a'),...bottom.querySelectorAll('a')];
  function setActive(current) {
   const destination=current?.dataset.destination;
-  const primary={'life-chart-panel':'life-section','unified-headlines':'life-section','maraka-panel':'life-section','appearance':'kundali-output','mind-map':'kundali-output','house-lords':'kundali-output','planetary-strength':'kundali-output','divisional-charts':'kundali-output','bhav-chalit':'kundali-output','insight-dashboard':'life-section','birth-time-dial':'profile-section','event-calibration':'profile-section','family-check':'profile-section','blind-replay':'life-section','astrocartography':'time-machine'};
+  const primary={'life-chart-panel':'workspace-overview','life-section':'workspace-overview','unified-headlines':'workspace-overview','maraka-panel':'workspace-overview','appearance':'kundali-output','mind-map':'kundali-output','house-lords':'kundali-output','planetary-strength':'kundali-output','divisional-charts':'kundali-output','bhav-chalit':'kundali-output','insight-dashboard':'workspace-overview','birth-time-dial':'profile-section','event-calibration':'profile-section','family-check':'profile-section','blind-replay':'workspace-overview','astrocartography':'time-machine'};
   for (const link of allLinks) {
    if(link.getAttribute('aria-current')==='page')continue;
    if (destination&&(link.dataset.destination===destination||(bottom.contains(link)&&link.dataset.destination===primary[destination]))) link.setAttribute('aria-current', 'location'); else link.removeAttribute('aria-current');
@@ -190,7 +196,7 @@ export function setupMobileNavigation(doc = document, media = window.matchMedia(
  function updateCurrent() {
   scheduled = false;
   if(doc.body.classList.contains('single-card-workspace')){
-   const selected=sectionLinks.find(({link})=>link.dataset.destination===doc.body.dataset.workspaceView);
+   const selected=sectionLinks.find(({link})=>link.dataset.destination===(doc.body.dataset.workspaceSection||doc.body.dataset.workspaceView));
    for(const link of allLinks)link.removeAttribute('aria-disabled');
    setActive(selected?.link);
    return;

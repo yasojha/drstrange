@@ -87,7 +87,7 @@ export function setupLocations(form, onProfileSelected, {restoreId,onSession=()=
   accountLink.href='./signin.html';
   try{importButton.hidden=!Object.keys(readProfiles(localStorage)).length;}catch{importButton.hidden=true;}
   refresh('');
-  if(restoreId&&saved.has(restoreId)&&!form.elements.date.value){selector.value='cloud:'+restoreId;applySelectedProfile();}
+  if(restoreId&&saved.has(restoreId)&&!form.elements.date.value){selector.value='cloud:'+restoreId;applySelectedProfile({restoring:true});}
  }
  selector.addEventListener('change',applySelectedProfile);
  function editBirthDetails(){
@@ -144,7 +144,7 @@ export function setupLocations(form, onProfileSelected, {restoreId,onSession=()=
   saveButton.hidden=locked;
   form.dispatchEvent(new Event('birthdetailschange'));
  }
- function applySelectedProfile(){
+ function applySelectedProfile({restoring=false}={}){
   ++locationRequest;
   locationButton.disabled=false;
   lockDetails(false);
@@ -176,7 +176,7 @@ export function setupLocations(form, onProfileSelected, {restoreId,onSession=()=
   }
   lockDetails(true);
   status.textContent=`Loaded “${name}”. Birth details are locked.`;
-  onProfileSelected();
+  onProfileSelected({restoring});
  }
  deleteButton.addEventListener('click',async()=>{
   if(!signedIn||busy||!selector.value.startsWith('cloud:'))return;

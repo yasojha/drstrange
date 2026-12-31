@@ -7,7 +7,7 @@ import {northIndianChart} from './kundali-chart.ts';
 import {startLifeHistory,clearLifeHistory} from './history-view.js';
 import {resetFamilyCounts,renderFamilyCheck} from './family-view.js';
 import {setupBirthTimeDial} from './birth-time-dial.js';
-import {setupWorkspaceView,readLastChart,writeLastChart} from './workspace-view.js';
+import {setupWorkspaceView,readLastChart,writeLastChart,workspaceDestination,workspaceCard} from './workspace-view.js';
 import {createViewportWidgets} from './viewport-widgets.js';
 import {setupWidgets,birthAdjustmentWidgets} from './widgets.js';
 import {setupBirthSky} from './birth-sky-view.js';
@@ -28,7 +28,7 @@ const previous=readLastChart(storage);
 const initialHash=location.hash;
 const workspace=setupWorkspaceView();
 let pendingHistory=null;
-const historyDestinations=new Set(['life-section','insight-dashboard','maraka-panel','unified-headlines']);
+const historyDestinations=new Set(['workspace-overview','maraka-panel']);
 function ensureHistory(){
  if(!pendingHistory||!historyDestinations.has(workspace.active))return;
  const {input,isExample,location,delay,error}=pendingHistory;
@@ -163,8 +163,8 @@ function calculateFromForm(openOutput=false,restore=false){
   $('#form-error').textContent='';
   if(!unknownTime&&form.elements.time.value)collapseBirthAdjusters();
   if(openOutput||!workspace.started){
-   const requested=restore?document.getElementById(initialHash.slice(1)):null;
-   const destination=requested?.hasAttribute('data-workspace-card')?requested.id:unknownTime?'event-calibration':'kundali-output';
+   const requested=restore?workspaceDestination(initialHash.slice(1)):null;
+   const destination=requested&&document.getElementById(workspaceCard(requested))?.hasAttribute('data-workspace-card')?requested:unknownTime?'event-calibration':'workspace-overview';
    workspace.start(destination);
   }
   return true;
@@ -177,11 +177,11 @@ form.addEventListener('submit',event=>{
  event.preventDefault();
  calculateFromForm(true);
 });
-const editBirthDetails=setupLocations(form,()=>{
+const editBirthDetails=setupLocations(form,({restoring=false}={})=>{
  setUnknown(initialUnknown.checked);
  if(form.reportValidity()){
   resetFamilyCounts();
-  calculateFromForm(true,!workspace.started);
+  calculateFromForm(true,restoring);
  }
 },{
  restoreId:previous?.kind==='profile'?previous.id:undefined,

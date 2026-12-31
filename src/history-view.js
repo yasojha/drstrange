@@ -30,14 +30,15 @@ function renderSelectedHistory(){
  if(!report)return;
  const id=document.body.dataset.workspaceView;
  if(renderedViews.has(id))return;
- if(id==='life-section')render();
- else if(id==='insight-dashboard'){renderDashboard();showHistoryReady(id);}
- else if(id==='unified-headlines'){renderHeadlines();showHistoryReady(id);}
- else if(id==='maraka-panel'){
+ if(id==='workspace-overview'){
+  // The three panels share the same worker report and render exactly once per chart.
+  renderHeadlines();showHistoryReady('unified-headlines');
+  renderDashboard();showHistoryReady('insight-dashboard');
+  render();
+ }else if(id==='maraka-panel'){
   if(futureReport?.maraka){renderMaraka(futureReport.maraka);showHistoryReady(id);}
   else{historyStatus.get(id).textContent='No qualifying activation';}
- }
- else return;
+ }else return;
  renderedViews.add(id);
 }
 document.addEventListener('workspace:viewchange',renderSelectedHistory);
@@ -322,7 +323,7 @@ function renderHeadlines(){
  if(!futureReport)return;
  $('#forecast-range').textContent=`${date(futureReport.from)} – ${date(new Date(+futureReport.to-1))}`;
  $('#reading-note').textContent=`${isExample?'Example profile · ':''}Highest-ranked turning-point candidates.`;
- $('#headlines').innerHTML=futureReport.headlines.length?futureReport.headlines.map((event,i)=>`<article class="headline"><span class="headline-number">${String(i+1).padStart(2,'0')}</span><div><div class="headline-meta">${flagBadge(event)} ${signalBadge(calendarSignal(event))}<span>${escape(event.label)}</span></div><h3>${escape(event.title)}</h3><p>${escape(event.detail)}</p><p class="kp-status">KP timing (partial): ${escape(event.kp.status)}</p></div><span class="headline-date">${escape(range(event))}</span></article>`).join(''):'<p class="empty">No major turning point cleared the current signal threshold. The ten-year span is still shown below.</p>';
+ $('#headlines').innerHTML=futureReport.headlines.length?futureReport.headlines.map((event,i)=>`<article class="headline"><span class="headline-number">${String(i+1).padStart(2,'0')}</span><div><div class="headline-meta">${flagBadge(event)} ${signalBadge(calendarSignal(event))}<span>${escape(event.label)}</span></div><h3>${escape(event.title)}</h3><details class="overview-turning-detail"><summary>View evidence</summary><p>${escape(event.detail)}</p><p class="kp-status">KP timing (partial): ${escape(event.kp.status)}</p></details></div><span class="headline-date">${escape(range(event))}</span></article>`).join(''):'<p class="empty">No major turning point cleared the current signal threshold. The ten-year span is still shown below.</p>';
 }
 function renderFuture(event,related){
  const detail=$('#future-detail');detail.hidden=false;

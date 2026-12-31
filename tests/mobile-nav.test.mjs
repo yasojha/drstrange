@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readFileSync} from 'node:fs';
-import {MOBILE_NAV_QUERY,outsidePanel,navigationGroups,setupMobileNavigation,RAIL_DESTINATIONS,MOBILE_TABS} from '../src/mobile-nav.js';
+import {MOBILE_NAV_QUERY,outsidePanel,navigationGroups,setupMobileNavigation,RAIL_DESTINATIONS,MOBILE_TABS,SIDEBAR_ICONS,SIDEBAR_NEXT} from '../src/mobile-nav.js';
 import {JSDOM} from 'jsdom';
 import {translateText} from '../src/i18n.js';
 import {setupWorkspaceView} from '../src/workspace-view.js';
@@ -22,7 +22,7 @@ test('backdrop dismissal detects outside panel without closing on drawer whitesp
  assert.equal(outsidePanel(rect,389,839),false);
 });
 test('menu labels are available in Hindi',()=>{
- for(const label of ['Navigation','Open navigation menu','Close navigation menu','Open profiles','Quick navigation','Bottom navigation','Sky','Timeline','Profile']){
+ for(const label of ['Navigation','Open navigation menu','Close navigation menu','Open profiles','Quick navigation','Bottom navigation','Sky','Timeline','Profile','Overview','Show icon sidebar','Expand sidebar','Hide sidebar']){
   assert.notEqual(translateText(label,'hi'),label);
  }
 });
@@ -68,6 +68,8 @@ test('one full drawer and both quick navigation surfaces use the same destinatio
   assert.equal(ui.dialog.open,true);
   assert.equal(ui.dialog.contains(nav),true);
   assert.equal(ui.toggle.getAttribute('aria-expanded'),'true');
+  assert.equal(ui.dialog.contains(ui.toggle),true);
+  assert.equal(ui.toggle.querySelector('path').getAttribute('d'),SIDEBAR_ICONS.expanded);
   nav.querySelector('a[href="#kundali-output"]').click();
   assert.equal(ui.dialog.open,false);
   assert.equal(ui.sidebar.contains(nav),true);
@@ -77,16 +79,21 @@ test('one full drawer and both quick navigation surfaces use the same destinatio
   ui.bottom.querySelector('[data-destination="profile-section"]').click();
   assert.equal(window.location.hash,'#profile-section');
   assert.equal(ui.bottom.lastElementChild.getAttribute('aria-current'),'location');
-  ui.setMode('minimised');assert.equal(ui.rail.hidden,false);assert.equal(ui.dialog.open,false);
+  assert.equal(ui.mode,'minimised');assert.equal(ui.rail.hidden,false);
+  assert.equal(ui.toggle.querySelector('path').getAttribute('d'),SIDEBAR_ICONS.minimised);
   ui.toggle.click();assert.equal(ui.dialog.open,true);
+  ui.toggle.click();assert.equal(ui.mode,'collapsed');assert.equal(ui.dialog.open,false);
+  assert.equal(ui.rail.hidden,true);assert.equal(doc.querySelector('header').contains(ui.toggle),true);
+  assert.equal(ui.toggle.querySelector('path').getAttribute('d'),SIDEBAR_ICONS.collapsed);
+  ui.toggle.click();assert.equal(ui.mode,'minimised');
+  ui.toggle.click();assert.equal(ui.mode,'expanded');
   media.matches=false;change({matches:false});
-  assert.equal(ui.mode,'minimised');
-  assert.equal(ui.dialog.open,false);
-  assert.equal(ui.sidebar.contains(nav),true);
-  ui.toggle.click();assert.equal(ui.mode,'expanded');assert.equal(ui.dialog.open,false);
+  assert.equal(ui.mode,'expanded');assert.equal(ui.dialog.open,false);
   assert.equal(ui.sidebar.contains(nav),true);assert.equal(ui.rail.hidden,true);
-  ui.sidebar.querySelector('.sidebar-mode-actions button:last-child').click();
-  assert.equal(ui.mode,'collapsed');assert.equal(ui.toggle.getAttribute('aria-expanded'),'false');
+  assert.equal(doc.querySelector('header').contains(ui.toggle),true);
+  ui.toggle.click();assert.equal(ui.mode,'collapsed');assert.equal(ui.toggle.getAttribute('aria-expanded'),'false');
+  assert.equal(doc.querySelector('.sidebar-mode-actions,.rail-hide,.mobile-nav-close'),null);
+  assert.deepEqual(Object.values(SIDEBAR_NEXT),['minimised','expanded','collapsed']);
   assert.equal(setupMobileNavigation(doc,media),undefined);
  }finally{dom.window.close();}
 });
@@ -118,11 +125,18 @@ test('single-card workspace starts at landing, only displays selected card and s
  assert.equal(ui.show('time-machine'),false);
  doc.querySelector('[data-workspace-open="details"]').click();
  assert.deepEqual(visible(),['profile-section']);
- ui.start('kundali-output');
- assert.deepEqual(visible(),['kundali-output']);
+ ui.start();
+ assert.deepEqual(visible(),['workspace-overview']);
+ const overview=doc.getElementById('workspace-overview');
+ for(const id of ['unified-headlines','insight-dashboard','life-section']){
+  const section=doc.getElementById(id);
+  assert.ok(overview.contains(section));assert.equal(section.hasAttribute('data-workspace-card'),false);
+ }
+ doc.querySelector('[data-overview-link]').click();assert.deepEqual(visible(),['kundali-output']);
  assert.equal(doc.body.classList.contains('workspace-started'),true);
  doc.dispatchEvent(new window.CustomEvent('workspace:navigate',{cancelable:true,detail:{destination:'life-section'}}));
- assert.deepEqual(visible(),['life-section']);
+ assert.deepEqual(visible(),['workspace-overview']);
+ assert.equal(doc.body.dataset.workspaceSection,'life-section');
  ui.show('astrocartography');assert.deepEqual(visible(),['astrocartography']);
  dom.window.close();
 });

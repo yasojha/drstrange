@@ -1404,3 +1404,51 @@ body.sidebar-ready[data-sidebar-mode=expanded]{--sidebar-width:248px}
 .single-card-workspace .history-waiting>.history-card-status{display:block;min-height:50px}
 .single-card-workspace .history-waiting>:not(.widget-toggle):not(.widget-heading):not(.reading-heading):not(.history-card-status){display:none!important}
 .single-card-workspace .chart-column:has(>[data-workspace-card]:not(.workspace-inactive)){min-height:0}
+
+/* One navigation control, with a distinct icon for each next action. */
+.sidebar-ready .mobile-nav-toggle svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sidebar-ready .mobile-nav-drawer .mobile-nav-heading{justify-content:flex-start;gap:12px}
+.sidebar-ready .mobile-nav-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* The overview is one navigation destination, with three immediately accessible panels. */
+.workspace-overview .overview-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 14px}
+.workspace-overview .overview-heading h2{font-size:clamp(25px,3vw,34px);font-weight:550;margin:0}
+.workspace-overview .overview-heading a{font-size:12px;white-space:nowrap}
+.workspace-overview .overview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+.workspace-overview .overview-grid>:is(.unified-headlines,.insight-dashboard,.life-section){min-width:0;margin:0;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);scroll-margin-top:76px}
+.workspace-overview #life-section{grid-column:1/-1;padding:14px}
+.workspace-overview .overview-grid>.collapsible-widget>.widget-toggle,.workspace-overview #life-chart-panel>.widget-toggle{display:none}
+.workspace-overview .overview-grid .widget-heading{padding-right:0}
+.workspace-overview .reading-heading{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;padding:0}
+.workspace-overview .reading-heading h2{font:550 clamp(17px,2vw,23px)/1.25 var(--body);margin:0}
+.workspace-overview .reading-heading>p,.workspace-overview .reading-note{font-size:11px;line-height:1.5;margin:5px 0}
+.workspace-overview .headline-list{margin-top:9px;max-height:264px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.workspace-overview .headline{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;padding:10px 0;align-items:start}
+.workspace-overview .headline-number{display:none}
+.workspace-overview .headline-meta{gap:4px 7px}
+.workspace-overview .headline h3{font:550 15px/1.3 var(--body);margin:5px 0 3px}
+.workspace-overview .headline-date{padding:0;margin:0;text-align:right;white-space:normal;max-width:100px;line-height:1.4}
+.workspace-overview .overview-turning-detail summary,.workspace-overview .overview-graph-details summary{font-size:12px;color:var(--accent);cursor:pointer}
+.workspace-overview .overview-turning-detail p{line-height:1.5;margin:5px 0}
+.workspace-overview .dashboard-pills{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0}
+.workspace-overview .dashboard-pill{min-height:0;min-width:0;padding:9px;gap:4px;border-radius:7px;background:var(--field);overflow-wrap:anywhere}
+.workspace-overview .dashboard-pill strong{font:550 19px/1.25 var(--body)}
+.workspace-overview .dashboard-pill small{line-height:1.35;font-size:10px}
+.workspace-overview .overview-graph-details{border-top:1px solid var(--line);padding-top:9px}
+.workspace-overview .dashboard-graphs{grid-template-columns:minmax(0,1fr);margin-top:10px}
+.workspace-overview #life-chart-panel{margin-top:8px;padding:12px;min-width:0}
+.workspace-overview .life-chart-heading{padding-right:0}
+.workspace-overview .life-chart-heading h3{font-size:17px}
+.workspace-overview #life-timeline{max-height:min(56vh,540px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;margin-top:10px}
+@media(max-width:1020px){.workspace-overview .dashboard-pills{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){
+ .workspace-overview .overview-grid{grid-template-columns:minmax(0,1fr)}
+ .workspace-overview .overview-grid>:is(.unified-headlines,.insight-dashboard,.life-section){padding:10px}
+ .workspace-overview .headline-list{max-height:208px}
+ .workspace-overview .headline h3{font-size:14px}
+ .workspace-overview .headline-date{max-width:76px}
+ .workspace-overview .dashboard-pills{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .workspace-overview .dashboard-pill strong{font-size:17px}
+ .workspace-overview #life-chart-panel{padding:8px}
+ .workspace-overview .life-chart-heading{flex-wrap:wrap}
+}
