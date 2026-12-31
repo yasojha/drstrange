@@ -3,6 +3,15 @@ import {readings, prasnaReadings, profileReadings, timelineReadings} from './hi-
 
 const hindi = new Map([labels, readings, prasnaReadings, profileReadings, timelineReadings]
  .join('\n').trim().split(/\n+/).map(line => line.split('|')));
+for(const [source,translation] of [
+ ['Explore your kundali.','अपनी कुंडली देखें।'],['Start with your birth date, time and place, or open a saved profile.','अपनी जन्म तिथि, समय और स्थान दर्ज करें, या सहेजी गई प्रोफ़ाइल खोलें।'],
+ ['Enter birth details','जन्म विवरण दर्ज करें'],['Name','नाम'],
+ ['Technical charts','तकनीकी कुंडलियाँ'],['Locations','स्थान'],
+ ['Minimise sidebar','साइडबार छोटा करें'],['Hide sidebar','साइडबार छिपाएँ'],
+ ['Guest chart','अतिथि कुंडली'],['optional for guest charts','अतिथि कुंडली के लिए वैकल्पिक'],
+ ['Updating chart…','कुंडली अपडेट हो रही है…'],
+ ['Could not refresh this widget. Recalculate to retry.','इस अनुभाग को अपडेट नहीं कर सके। दोबारा गणना करें।']
+])hindi.set(source,translation);
 const monthNames = 'January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec';
 const dateMonth = new RegExp(String.raw`\b(\d{1,2}\s+)(${monthNames})(?=\s+\d{4}\b)`, 'g');
 const patterns = [

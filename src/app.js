@@ -7,6 +7,8 @@ import {northIndianChart} from './kundali-chart.ts';
 import {startLifeHistory,clearLifeHistory} from './history-view.js';
 import {resetFamilyCounts,renderFamilyCheck} from './family-view.js';
 import {setupBirthTimeDial} from './birth-time-dial.js';
+import {setupWorkspaceView,readLastChart,writeLastChart} from './workspace-view.js';
+import {createViewportWidgets} from './viewport-widgets.js';
 import {setupWidgets,birthAdjustmentWidgets} from './widgets.js';
 import {setupBirthSky} from './birth-sky-view.js';
 import {setupEventCalibration} from './event-calibration-view.js';
@@ -20,9 +22,33 @@ import {renderDignity,renderAdditionalStrengths,setDignityUnknown} from './digni
 import {siderealMidheaven} from './bhava.js';
 import {setupHouseContext} from './house-context-view.js';
 const $=s=>document.querySelector(s),form=$('#birth-form');
-let chart,example=true,selected=1;
+let chart,example=false,selected=1;
+let storage;try{storage=localStorage;}catch{}
+const previous=readLastChart(storage);
+const initialHash=location.hash;
+const workspace=setupWorkspaceView();
+let pendingHistory=null;
+const historyDestinations=new Set(['life-section','insight-dashboard','maraka-panel','unified-headlines']);
+function ensureHistory(){
+ if(!pendingHistory||!historyDestinations.has(workspace.active))return;
+ const {input,isExample,location,delay,error}=pendingHistory;
+ pendingHistory=null;
+ if(error)clearLifeHistory(error);else startLifeHistory(input,isExample,location,delay);
+}
+document.addEventListener('workspace:viewchange',ensureHistory);
 const widgets=setupWidgets();
-function collapseBirthAdjusters(){for(const id of birthAdjustmentWidgets)widgets.set(id,true,false);}
+const viewport=createViewportWidgets();
+const refreshKundali=viewport.register(['kundali-output']);
+const refreshHouse=viewport.register(['house-lords']);
+const refreshFamily=viewport.register(['family-check']);
+const refreshSky=viewport.register(['birth-universe']);
+const refreshProfile=viewport.register(['appearance','mind-map']);
+const refreshVargas=viewport.register(['divisional-charts']);
+const refreshBhava=viewport.register(['bhav-chalit']);
+const refreshDignity=viewport.register(['planetary-strength']);
+const refreshMachine=viewport.register(['time-machine']);
+const refreshMap=viewport.register(['astrocartography']);
+function collapseBirthAdjusters(){for(const id of birthAdjustmentWidgets)if(workspace.active!==id)widgets.set(id,true,false);}
 const birthSky=setupBirthSky();
 const vargaView=setupDivisionalView($('#divisional-charts'));
 const bhavaView=setupBhavaView($('#bhav-chalit'));
@@ -34,15 +60,7 @@ function setUnknown(value){
  unknownTime=value;
  initialUnknown.checked=dialUnknown.checked=value;
  $('#form-unknown-hint').hidden=$('#birth-unknown-hint').hidden=!value;
- const dial=$('#birth-time-dial'),calibration=$('#event-calibration');
- if(changed){
-  if(value){
-   $('#kundali-output').before(calibration,dial);
-   widgets.set('birth-time-dial',true);
-   widgets.set('event-calibration',false);
-   if($('#pin-birth-dial').getAttribute('aria-pressed')==='true')$('#unpin-birth-dial').click();
-  }else $('#blind-replay').before(dial,calibration);
- }
+ if(changed&&value&&$('#pin-birth-dial').getAttribute('aria-pressed')==='true')$('#unpin-birth-dial').click();
  form.elements.time.required=!value;
  form.elements.time.readOnly=value;
  // A time value may remain for chart previews, but calibration never uses it.
@@ -87,7 +105,7 @@ function update(isExample,{date,time,preview=false}={}){
  if(forecastError&&!preview)throw Error(forecastError);
  chart=next;
  example=isExample;
- birthSky.update({...input,unknownTime},window.Astronomy,isExample);
+ refreshSky(()=>birthSky.update({...input,unknownTime},window.Astronomy,isExample));
  if(!preview)selected=1;
  if(time!==undefined){
   const changed=form.elements.date.value!==input.date||form.elements.time.value!==input.time;
@@ -101,22 +119,33 @@ function update(isExample,{date,time,preview=false}={}){
  const birthDate=new Date(input.date+'T12:00:00Z').toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
  const birthplace=input.city==='custom'?`${input.lat}°, ${input.lon}°`:sourceText($('#city').selectedOptions[0]);
  $('#chart-subtitle').textContent=`${isExample?'Example chart · ':''}${birthDate}, ${input.time} · ${birthplace}`;
- const activeProfile=$('#workspace-active-profile');activeProfile.hidden=isExample;activeProfile.textContent=`${input.name.trim()?input.name.trim()+' · ':''}${birthDate} · ${unknownTime?'Unknown':input.time} · ${birthplace}`;
+ const activeProfile=$('#workspace-active-profile'),profileSelect=$('#profile-select');
+ const profileLabel=profileSelect.value?sourceText(profileSelect.selectedOptions[0]):input.name.trim();
+ activeProfile.textContent=isExample?'Example chart':profileLabel||'Guest chart';
+ activeProfile.toggleAttribute('data-i18n-skip',!isExample&&!!profileLabel);
+ activeProfile.title=profileLabel||'Open profiles';
  const moon=chart.planets.find(p=>p.name==='Moon');$('#chart-stats').innerHTML=[['RISING SIGN',SIGNS[chart.ascSign]],['MOON SIGN',SIGNS[moon.sign]],['BIRTH STAR',chart.nakshatra]].map(([k,v])=>`<div class="stat"><span>${k}</span><strong>${v}</strong></div>`).join('');
  $('#planet-table').innerHTML=chart.planets.map(p=>`<tr><td>${p.name}</td><td>${SIGNS[p.sign]}</td><td>${p.degree.toFixed(2)}°</td><td>${p.house}</td></tr>`).join('');
- drawChart();showHouse();renderChartProfile(chart);
- vargaView.update(chart,input,window.Astronomy);
- bhavaView.update(chart,input,window.Astronomy);
- renderDignity(chart);
- renderAdditionalStrengths(chart,siderealMidheaven(new Date(chart.date),Number(input.lon),window.Astronomy));
- houseContext.update(chart);
- renderAstrocartography(chart,input);
- renderTimeMachine(chart,input,window.Astronomy);
+ refreshKundali(()=>{drawChart();showHouse();});
+ refreshProfile(()=>renderChartProfile(next));
+ refreshVargas(()=>vargaView.update(next,input,window.Astronomy));
+ refreshBhava(()=>bhavaView.update(next,input,window.Astronomy));
+ refreshDignity(()=>{
+  renderDignity(next);
+  renderAdditionalStrengths(next,siderealMidheaven(new Date(next.date),Number(input.lon),window.Astronomy));
+ });
+ refreshHouse(()=>houseContext.update(next));
+ refreshMap(()=>renderAstrocartography(next,input));
+ refreshMachine(()=>renderTimeMachine(next,input,window.Astronomy));
  renderBlindReplay(input);
  const entered=captureProfile(form);
- renderFamilyCheck(chart,input,candidate=>applyFamilyTime(candidate,entered),time!==undefined&&!preview);
- if(forecastError)clearLifeHistory(forecastError);
- else startLifeHistory(input,isExample,location,preview?220:0);
+ refreshFamily(()=>renderFamilyCheck(next,input,candidate=>applyFamilyTime(candidate,entered),time!==undefined&&!preview));
+ const wasPending=!!pendingHistory;
+ pendingHistory={input,isExample,location,delay:preview?220:0,error:forecastError};
+ if(!historyDestinations.has(workspace.active)){if(!wasPending)clearLifeHistory(forecastError||'Calculating your timeline…');}
+ else ensureHistory();
+ const profileId=$('#profile-select').value.slice(6);
+ writeLastChart(storage,profileId?{kind:'profile',id:profileId}:{kind:'guest',birth:captureProfile(form),forecastStart:input.forecastStart});
 }
 function applyFamilyTime(candidate,baseline){
  const current=captureProfile(form);
@@ -128,15 +157,20 @@ function applyFamilyTime(candidate,baseline){
  $('#form-error').textContent='';
 }
 $('#return-location').addEventListener('change',()=>{const custom=$('#return-location').value==='custom';$('#return-coordinates').hidden=!custom;form.elements.returnLat.required=custom;form.elements.returnLon.required=custom;});
-function calculateFromForm(scrollToChart=false){
+function calculateFromForm(openOutput=false,restore=false){
  try{
   update(false);
   $('#form-error').textContent='';
-  if(!unknownTime&&form.elements.time.value){collapseBirthAdjusters();if(scrollToChart)widgets.set('profile-section',true,false);}
-  if(scrollToChart&&unknownTime){widgets.set('event-calibration',false);$('#event-calibration').scrollIntoView({behavior:'smooth',block:'start'});}
-  else if(scrollToChart){widgets.set('kundali-output',false,false);$('#kundali-output').scrollIntoView({behavior:'smooth',block:'start'});}
+  if(!unknownTime&&form.elements.time.value)collapseBirthAdjusters();
+  if(openOutput||!workspace.started){
+   const requested=restore?document.getElementById(initialHash.slice(1)):null;
+   const destination=requested?.hasAttribute('data-workspace-card')?requested.id:unknownTime?'event-calibration':'kundali-output';
+   workspace.start(destination);
+  }
+  return true;
  }catch(error){
   $('#form-error').textContent=error.message;
+  return false;
  }
 }
 form.addEventListener('submit',event=>{
@@ -147,15 +181,22 @@ const editBirthDetails=setupLocations(form,()=>{
  setUnknown(initialUnknown.checked);
  if(form.reportValidity()){
   resetFamilyCounts();
-  calculateFromForm();
+  calculateFromForm(true,!workspace.started);
+ }
+},{
+ restoreId:previous?.kind==='profile'?previous.id:undefined,
+ onSession:user=>{
+  $('#landing-signin').hidden=!!user;
+  $('#landing-profiles').hidden=!user;
+ },
+ onProfileChange:id=>{
+  if(id)writeLastChart(storage,{kind:'profile',id});
+  else writeLastChart(storage,null);
  }
 });
-const exampleBirth=captureProfile(form);
 function useDialTime(time){
  try{
-  const entered=captureProfile(form);
-  const isExample=example&&birthFields.every(field=>field==='time'||entered[field]===exampleBirth[field]);
-  update(isExample,{time,preview:true});
+  update(false,{time,preview:true});
   $('#form-error').textContent='';
  }catch(error){return error.message;}
 }
@@ -165,11 +206,19 @@ const refreshEventCalibration=setupEventCalibration(form,time=>{
  if(wasUnknown)setUnknown(false);
  const message=useDialTime(time);
  if(message&&wasUnknown)setUnknown(true);
- if(!message){resetBirthTimeDial();collapseBirthAdjusters();widgets.set('kundali-output',false,false);$('#kundali-output').scrollIntoView({behavior:'smooth',block:'start'});$('#chart-title').focus({preventScroll:true});}
+ if(!message){resetBirthTimeDial();collapseBirthAdjusters();workspace.start('kundali-output');$('#chart-title').focus({preventScroll:true});}
  return message;
 },setUnknown);
 form.addEventListener('change',event=>{
  if(event.target.id==='profile-select')setUnknown(initialUnknown.checked);
 });
 $('#download').addEventListener('click',()=>{const svg=$('#chart svg').cloneNode(true);svg.querySelectorAll('[tabindex]').forEach(n=>n.removeAttribute('tabindex'));const style=document.createElementNS('http://www.w3.org/2000/svg','style');style.textContent='.cell{fill:#faf8ef;stroke:#aaa88c;stroke-width:1.2}.sign-label{font:11px sans-serif;fill:#7f846f}.planet-label{font:600 12px sans-serif;fill:#3b503d}.asc-label{font:9px sans-serif;fill:#ae633f}';svg.prepend(style);const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml'}));const a=document.createElement('a');a.href=url;a.download='vedik-kundali.svg';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
-try{update(true);}catch(e){$('#form-error').textContent='The chart engine could not load. Please refresh the page.';console.error(e);}
+if(previous?.kind==='guest'){
+ try{
+  editBirthDetails.restoreGuest(previous.birth);
+  if(previous.forecastStart)form.elements.forecastStart.value=previous.forecastStart;
+  setUnknown(initialUnknown.checked);
+  if(form.checkValidity())calculateFromForm(true,true);
+  else workspace.show('profile-section',{history:false,focus:false});
+ }catch{workspace.show('profile-section',{history:false,focus:false});}
+}

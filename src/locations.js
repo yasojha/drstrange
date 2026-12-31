@@ -24,7 +24,7 @@ export const places = [
  ['Patna','Patna','Bihar',25.5941,85.1376],
  ['Kochi','Kochi','Kerala',9.9312,76.2673]
 ];
-export function setupLocations(form, onProfileSelected) {
+export function setupLocations(form, onProfileSelected, {restoreId,onSession=()=>{},onProfileChange=()=>{}}={}) {
  const $=s=>document.querySelector(s), city=$('#city'), state=$('#birth-state'), status=$('#location-status');
  for(const name of [...new Set(places.map(p=>p[2]))].sort()) state.add(new Option(name,name));
  function render(preferred='') {
@@ -42,12 +42,19 @@ export function setupLocations(form, onProfileSelected) {
  state.addEventListener('change',()=>{render();select();});
  city.addEventListener('change',select);
  for(const key of ['lat','lon'])form.elements[key].addEventListener('input',()=>{city.value='custom';status.textContent='Custom birthplace coordinates. Check the UTC offset at birth.';});
- const selector=$('#profile-select'),profileName=$('#profile-name');
+ const selector=$('#profile-select');
  const details=$('#birth-details'), editButton=$('#edit-birth-details');
  const deleteButton=$('#delete-profile'), locationButton=$('#use-current-location');
  let locationRequest=0;
  const repository=createProfileClient();
  let saved=new Map(), signedIn=false, busy=false;
+ function selectedProfile(){return saved.get(selector.value.slice(6));}
+ function updateHeader(){
+  const profile=selectedProfile(), header=$('#workspace-active-profile');
+  if(!header)return;
+  header.textContent=profile?.label||form.elements.name.value.trim()||'Guest chart';
+  header.toggleAttribute('data-i18n-skip',!!(profile?.label||form.elements.name.value.trim()));
+ }
  const saveButton=$('#save-my-details'), guest=$('#profile-guest'), cloud=$('#cloud-profile-controls');
  const notice=$('#profile-account-status'), accountLink=$('#profile-account-link'), importButton=$('#import-local-profiles');
  function refresh(preferred=selector.value) {
@@ -60,12 +67,14 @@ export function setupLocations(form, onProfileSelected) {
   const selected=selector.value.startsWith('cloud:');
   saveButton.disabled=busy||!signedIn;
   deleteButton.disabled=busy||!signedIn||!selected;
+  deleteButton.hidden=!selected;
+  editButton.disabled=busy;
   selector.disabled=busy;
   importButton.disabled=busy||!signedIn;
  }
  function setBusy(value){busy=value;updateProfileButtons();}
  function markGuest(message){
-  signedIn=false;saved.clear();guest.hidden=false;cloud.hidden=true;
+  signedIn=false;saved.clear();guest.hidden=false;cloud.hidden=true;onSession(null);
   notice.textContent=message||'';refresh('');
  }
  async function reload(){
@@ -74,10 +83,11 @@ export function setupLocations(form, onProfileSelected) {
   if(!session.ready||!session.user){ markGuest(session.ready?'':'Account services are not available yet.');return; }
   const profiles=await repository.list();
   saved=new Map(profiles.map(profile=>[profile.id,profile]));
-  signedIn=true;guest.hidden=true;cloud.hidden=false;
+  signedIn=true;guest.hidden=true;cloud.hidden=false;onSession(session.user);
   accountLink.href='./signin.html';
   try{importButton.hidden=!Object.keys(readProfiles(localStorage)).length;}catch{importButton.hidden=true;}
   refresh('');
+  if(restoreId&&saved.has(restoreId)&&!form.elements.date.value){selector.value='cloud:'+restoreId;applySelectedProfile();}
  }
  selector.addEventListener('change',applySelectedProfile);
  function editBirthDetails(){
@@ -92,14 +102,15 @@ export function setupLocations(form, onProfileSelected) {
  refresh();reload().catch(()=>markGuest('Account services are not available yet.'));
  saveButton.addEventListener('click',async()=>{
   if(!signedIn||busy||!form.reportValidity())return;
-  const label=profileName.value.trim()||form.elements.name.value.trim()||selector.selectedOptions[0]?.textContent;
-  if(!label||(!profileName.value.trim()&&!form.elements.name.value.trim()&&!selector.value)){status.textContent='Give this profile a name.';return;}
+  const current=selectedProfile(),name=form.elements.name.value.trim();
+  const label=current&&name===(current.birth.name||'').trim()?current.label:name||current?.label;
+  if(!label){status.textContent='Give this profile a name.';form.elements.name.focus();return;}
   const input={label,birth:captureProfile(form)};
   const id=selector.value.startsWith('cloud:')?selector.value.slice(6):null;
   setBusy(true);
   try{
    const result=id?await repository.update(id,input):await repository.create(input);
-   saved.set(result.id,result);refresh('cloud:'+result.id);profileName.value=result.label;lockDetails(true);status.textContent='Profile saved to your account.';
+   saved.set(result.id,result);refresh('cloud:'+result.id);lockDetails(true);updateHeader();onProfileChange(result.id);status.textContent='Profile saved to your account.';
   }catch(error){status.textContent=error.message;}
   finally{setBusy(false);}
  });
@@ -122,11 +133,9 @@ export function setupLocations(form, onProfileSelected) {
  function lockDetails(locked){
   details.disabled=locked;
   details.hidden=locked;
-  profileName.readOnly=locked;
   const summary=$('#profile-summary');
   summary.hidden=!locked;
   if(locked){
-   $('#profile-summary-name').textContent=profileName.value||form.elements.name.value||'Selected profile';
    $('#profile-summary-date').textContent=new Date(form.elements.date.value+'T12:00:00Z').toLocaleDateString(document.documentElement.lang==='hi'?'hi-IN':'en-IN',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
    $('#profile-summary-time').textContent=$('#form-unknown-time').checked?'Unknown':form.elements.time.value;
    $('#profile-summary-place').textContent=city.value==='custom'?`${form.elements.lat.value}°, ${form.elements.lon.value}°`:city.selectedOptions[0]?.textContent||'';
@@ -142,7 +151,7 @@ export function setupLocations(form, onProfileSelected) {
   updateProfileButtons();
   if(!selector.value){
    $('#form-unknown-time').checked=false;
-   profileName.value='';
+   updateHeader();onProfileChange(null);
    status.textContent='You can edit the birth details below.';
    return;
   }
@@ -160,7 +169,7 @@ export function setupLocations(form, onProfileSelected) {
   form.elements.returnLocation.value=profile.returnLocation==='custom'?'custom':'birth';
   $('#return-location').dispatchEvent(new Event('change'));
   $('#location-details').open=!place;
-  profileName.value=name;
+  updateHeader();
   if([...details.elements].some(control=>control.validity&&!control.validity.valid)){
    status.textContent=`Loaded “${name}”. Complete the birth details below.`;
    return;
@@ -174,7 +183,7 @@ export function setupLocations(form, onProfileSelected) {
   const id=selector.value.slice(6);
   if(!confirm('Delete this saved profile from your account?'))return;
   setBusy(true);
-  try{await repository.remove(id);saved.delete(id);refresh('');profileName.value='';lockDetails(false);status.textContent='Profile deleted from your account.';}
+  try{await repository.remove(id);saved.delete(id);refresh('');lockDetails(false);updateHeader();onProfileChange(null);status.textContent='Profile deleted from your account.';}
   catch(error){status.textContent=error.message;}
   finally{setBusy(false);}
  });
@@ -191,5 +200,15 @@ export function setupLocations(form, onProfileSelected) {
    status.textContent=`Current position selected (approximately ${Math.round(accuracy)} m accuracy). Use it only if this is your birthplace. Check the UTC offset at birth; GPS does not provide historical time zones.`;
   },error=>{if(request!==locationRequest)return;locationButton.disabled=false;status.textContent=error.code===1?'Location permission was denied. Select a city or enter coordinates instead.':'Could not get your location. Select a city or enter coordinates instead.';},{enableHighAccuracy:true,timeout:15000,maximumAge:0});
  });
+ editBirthDetails.restoreGuest=(birth)=>{
+  const place=places.find(p=>p[0]===birth.city);
+  state.value=place?.[2]||'';render(place?.[0]||'custom');
+  for(const key of ['name','gender','date','time','lat','lon','offset','returnLat','returnLon'])form.elements[key].value=birth[key]??'';
+  $('#form-unknown-time').checked=birth.unknownTime===true;
+  form.elements.returnLocation.value=birth.returnLocation==='custom'?'custom':'birth';
+  $('#return-location').dispatchEvent(new Event('change'));
+  $('#location-details').open=!place;
+  lockDetails(false);
+ };
  return editBirthDetails;
 }

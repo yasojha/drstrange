@@ -13,6 +13,34 @@ let worker=null,report=null,futureReport=null,windowsReport=null,reviews={},sele
 let periods=[],selectedYear=null;
 let drawerTimer=null,drawerScroll=0;
 let calculationTimer=null;
+const separateHistoryCards=['insight-dashboard','unified-headlines','maraka-panel'];
+const historyStatus=new Map();
+for(const id of separateHistoryCards){
+ const card=$('#'+id),status=document.createElement('p');
+ status.className='history-card-status muted';status.setAttribute('role','status');card.append(status);historyStatus.set(id,status);
+}
+function showHistoryWaiting(message){
+ for(const [id,status] of historyStatus){
+  const card=$('#'+id);card.hidden=false;card.classList.add('history-waiting');status.textContent=message;
+ }
+}
+function showHistoryReady(id){const card=$('#'+id);card.classList.remove('history-waiting');card.hidden=false;}
+let renderedViews=new Set();
+function renderSelectedHistory(){
+ if(!report)return;
+ const id=document.body.dataset.workspaceView;
+ if(renderedViews.has(id))return;
+ if(id==='life-section')render();
+ else if(id==='insight-dashboard'){renderDashboard();showHistoryReady(id);}
+ else if(id==='unified-headlines'){renderHeadlines();showHistoryReady(id);}
+ else if(id==='maraka-panel'){
+  if(futureReport?.maraka){renderMaraka(futureReport.maraka);showHistoryReady(id);}
+  else{historyStatus.get(id).textContent='No qualifying activation';}
+ }
+ else return;
+ renderedViews.add(id);
+}
+document.addEventListener('workspace:viewchange',renderSelectedHistory);
 const eventFilters=$('#calendar-event-filters');
 const filterSummary=eventFilters.querySelector('summary');
 const filterButtons=[...eventFilters.querySelectorAll('[data-calendar-filter]')];
@@ -27,13 +55,13 @@ export function clearLifeHistory(message){
  dismissPreview();
  clearTimeout(calculationTimer);
  worker?.terminate();worker=null;report=null;futureReport=null;windowsReport=null;periods=[];reviews={};selected=null;selectedYear=null;identity=null;
- $('#headlines').innerHTML='';$('#forecast-range').textContent='';$('#insight-dashboard').hidden=true;
+ $('#headlines').innerHTML='';$('#forecast-range').textContent='';renderedViews.clear();showHistoryWaiting(message);
  $('#life-content').hidden=true;$('#life-export').disabled=true;
  showError(message);
 }
 export function startLifeHistory(input,example,location,delay=0){
  const today=new Date(),key=JSON.stringify([input.date,input.time,input.offset,input.lat,input.lon,today.toISOString().slice(0,10),input.forecastStart,location]);isExample=example;
- if(key===identity&&report){closeDrawer(true);render();return;}
+ if(key===identity&&report){closeDrawer(true);renderSelectedHistory();return;}
  if(key===identity&&worker)return;
  clearLifeHistory('Calculating your timeline…');
  identity=key;
@@ -47,15 +75,16 @@ export function startLifeHistory(input,example,location,delay=0){
  if(data.type==='future-progress')$('#life-progress').textContent=`Checking the next ten years · ${data.completed} of ${data.total}`;
  if(data.type==='window-progress')$('#life-progress').textContent=`Ranking life windows · ${data.completed} of ${data.total}`;
  if(data.type==='period-progress')$('#life-progress').textContent='Calculating Saturn transits and dashas…';
+ if(data.type.endsWith('progress'))for(const status of historyStatus.values())status.textContent=$('#life-progress').textContent;
  if(data.type==='error'){showError(data.message);active.terminate();worker=null;}
- if(data.type==='complete'){report=data.report;futureReport=data.future;windowsReport=data.windows;periods=data.periods;selected=null;$('#life-progress').hidden=true;$('#life-content').hidden=false;$('#life-export').disabled=false;render();active.terminate();worker=null;}
+ if(data.type==='complete'){report=data.report;futureReport=data.future;windowsReport=data.windows;periods=data.periods;selected=null;$('#life-progress').hidden=true;$('#life-content').hidden=false;$('#life-export').disabled=false;renderSelectedHistory();active.terminate();worker=null;}
  };
  active.onerror=()=>{if(active!==worker)return;showError('The timeline calculation could not finish. Submit your details again to retry.');active.terminate();worker=null;};
  active.postMessage({input:{date:input.date,time:input.time,offset:input.offset,lat:input.lat,lon:input.lon},asOf:today.toISOString(),forecastStart:input.forecastStart+'T00:00:00Z',location});
  }catch{showError('This browser could not start the timeline calculation.');}
  }
 }
-function showError(message){$('#life-progress').hidden=false;$('#life-progress').textContent=message;}
+function showError(message){$('#life-progress').hidden=false;$('#life-progress').textContent=message;showHistoryWaiting(message);}
 function status(e){return reviews[e.id]?.verdict;}
 function updateSummary(){
  const s=reviewSummary(report.events,reviews);
@@ -271,7 +300,7 @@ function render(){
  if(period)renderPeriod(period);
  else $('#future-detail').hidden=true;
  $('#timeline-prompt').hidden=selected!==null;
- renderDashboard();renderHeadlines();updateSummary();drawCalendar();
+ updateSummary();drawCalendar();
 }
 function renderDashboard(){
  if(!futureReport||!windowsReport)return;
@@ -286,7 +315,7 @@ function renderDashboard(){
  ].join('');
  $('#income-chart').innerHTML=lineChart(summary.series,'income','Income opportunity signal');
  $('#health-chart').innerHTML=lineChart(summary.series,'wellbeing','Health theme signal',futureReport.maraka?.subjects.find(s=>s.id==='self')?.windows);
- renderMaraka(futureReport.maraka);
+
  $('#insight-dashboard').hidden=false;
 }
 function renderHeadlines(){

@@ -1316,3 +1316,91 @@ body .mobile-nav-drawer .sidebar-group-title{font-size:11px}
 .calibration-event-counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
 .calibration-event-counts>div{display:flex;flex-direction:column;gap:2px;min-width:0}
 .calibration-event-counts strong{font-size:.85rem;overflow-wrap:anywhere}
+
+/* Three-state workspace navigation. Desktop width is reserved; only mobile uses a modal. */
+body.sidebar-ready{--sidebar-width:0px}
+body.sidebar-ready[data-sidebar-mode=minimised]{--sidebar-width:62px}
+body.sidebar-ready[data-sidebar-mode=expanded]{--sidebar-width:248px}
+.sidebar-ready>header>.mobile-nav-toggle{position:static;flex:none}
+.sidebar-ready .app-sidebar{z-index:30;padding:76px 8px 12px;align-items:stretch;overflow:hidden}
+.sidebar-ready[data-sidebar-mode=collapsed] .app-sidebar{display:none}
+.sidebar-ready .app-sidebar [hidden],.sidebar-ready .mobile-nav-drawer [hidden]{display:none!important}
+.sidebar-ready .quick-rail{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;min-height:0;gap:4px}
+.quick-rail .rail-hide{min-height:40px;flex:none;width:44px;border:1px solid var(--line);border-radius:8px;color:var(--muted);background:var(--field);font-size:20px}
+.quick-rail a{flex:none;width:44px;height:44px}
+.expanded-navigation{display:flex;flex-direction:column;min-height:0;width:100%;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.expanded-navigation nav{overflow:visible!important;flex:none}
+.sidebar-ready .app-sidebar .expanded-navigation{padding-inline:4px}
+.sidebar-ready .app-sidebar .mobile-nav-heading{padding-inline:8px}
+.sidebar-mode-actions{display:flex;gap:6px;padding:10px 4px 0}
+.sidebar-mode-actions button{flex:1;min-height:38px;padding:6px 8px;border:1px solid var(--line);border-radius:7px;background:var(--field);color:var(--ink);font-size:11px}
+.sidebar-mode-actions button:hover{border-color:var(--accent)}
+.sidebar-ready .workspace-active-profile{display:block;min-width:0;max-width:min(36vw,300px);margin:0;padding:6px 10px;border:1px solid var(--line);border-radius:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:550}
+.workspace-active-profile:hover{border-color:var(--accent)}
+.sidebar-ready .workspace-profile-shortcut{display:none}
+.profile-workspace #cloud-profile-controls:not([hidden]){grid-template-columns:minmax(0,1fr) auto;align-items:end}
+.profile-workspace #cloud-profile-controls>label{min-width:0;margin:0}
+.profile-workspace .profile-save-actions{grid-column:auto;gap:8px}
+.profile-workspace .profile-delete-button{min-height:40px;border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+.profile-workspace .profile-summary{padding:16px;background:var(--field);border-color:var(--line)}
+.profile-workspace .profile-summary dl{gap:14px;margin:0}
+.birth-time-stepper button{touch-action:none;user-select:none;-webkit-touch-callout:none}
+@media(min-width:761px){
+ .sidebar-ready>header{padding-inline:16px}
+ .sidebar-ready .app-sidebar{display:flex;top:64px;padding-top:12px}
+ .sidebar-ready[data-sidebar-mode=expanded] .app-sidebar{padding-inline:8px}
+ .sidebar-ready[data-sidebar-mode=expanded] .profile-workspace #birth-form{grid-template-columns:minmax(0,1fr);grid-template-areas:"profiles" "status" "birth" "forecast" "submit" "error"}
+}
+@media(min-width:1201px){
+ .sidebar-ready[data-sidebar-mode=expanded] .profile-workspace #birth-form{grid-template-columns:minmax(0,1.45fr) minmax(240px,1fr);grid-template-areas:"profiles profiles" "status status" "birth forecast" "submit submit" "error error"}
+}
+@media(max-width:760px){
+ body.sidebar-ready[data-sidebar-mode=minimised],body.sidebar-ready[data-sidebar-mode=expanded][data-sidebar-base=minimised]{--sidebar-width:52px;padding-left:var(--sidebar-width)}
+ body.sidebar-ready[data-sidebar-mode=expanded][data-sidebar-base=collapsed]{--sidebar-width:0px;padding-left:0}
+ .sidebar-ready[data-sidebar-mode=minimised] .app-sidebar{display:flex;padding:8px 3px;inset:60px auto var(--bottom-nav-space) 0}
+ .sidebar-ready[data-sidebar-mode=expanded] .app-sidebar{display:none}
+ .sidebar-ready[data-sidebar-mode=minimised]>main{padding-inline:10px}
+ .sidebar-ready>header{gap:7px;padding-inline:8px}
+ .sidebar-ready>header>.brand span{font-size:18px}
+ .sidebar-ready>header>.workspace-active-profile{font-size:12px;max-width:none;flex:1;padding:6px}
+ .sidebar-ready>header>.header-actions{margin-left:0;flex:none}
+ .sidebar-ready>header .header-account-link{max-width:88px;padding:7px;font-size:11px}
+ .profile-workspace #cloud-profile-controls:not([hidden]){grid-template-columns:minmax(0,1fr)}
+ .profile-workspace .profile-save-actions{grid-column:1/-1}
+ .sidebar-ready[data-sidebar-mode=minimised] .dial-dock{left:calc(var(--sidebar-width) + 8px)}
+ .sidebar-ready[data-sidebar-mode=minimised] .profile-workspace #birth-details{grid-template-columns:minmax(0,1fr)}
+}
+
+/* Pending results retain their navigation anchors, but cannot expose stale controls. */
+.widget-pending-message{display:none;margin:12px 0;min-height:44px}
+.widget-pending:not(.widget-collapsed)>.widget-pending-message{display:block}
+.widget-pending>:not(.widget-heading):not(.widget-toggle):not(.widget-pending-message){display:none!important}
+.widget-pending>.widget-heading :is(.profile-placement,.universe-context){visibility:hidden}
+.widget-pending:not(.widget-collapsed){min-height:var(--pending-height,0px)}
+
+/* Navigation-driven workspace: only the selected output occupies document space. */
+.single-card-workspace:not([data-workspace-view]) [data-workspace-card],
+.single-card-workspace .workspace-inactive{display:none!important}
+.single-card-workspace .observatory-intro{display:none!important}
+.single-card-workspace:not(.workspace-started){padding-left:0!important;padding-bottom:0!important}
+.single-card-workspace:not(.workspace-started) :is(.app-sidebar,.mobile-tab-bar,.mobile-nav-toggle,.workspace-active-profile,.dial-dock){display:none!important}
+.single-card-workspace .chart-column{display:block}
+.single-card-workspace [data-workspace-card]{margin-block:20px 32px;min-width:0}
+.single-card-workspace [data-workspace-card]>.widget-toggle{display:none}
+.single-card-workspace [data-workspace-card].collapsible-widget>.widget-heading{padding-right:0}
+.single-card-workspace .workspace-landing{min-height:65vh;display:grid;place-items:center;padding:50px 12px}
+.single-card-workspace .workspace-landing[hidden]{display:none}
+.landing-copy{max-width:570px;width:100%;text-align:center;padding:36px 16px}
+.landing-copy h1{font-size:clamp(34px,6vw,60px);line-height:1.1;letter-spacing:-.045em;margin:12px 0 20px}
+.landing-copy .muted{line-height:1.65}
+.landing-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:30px;align-items:center}
+.landing-actions .primary{width:auto;margin:0;padding:13px 20px;min-height:48px}
+.landing-actions .text-button{border:1px solid var(--line);padding:12px 18px;min-height:48px;border-radius:8px}
+.single-card-workspace[data-workspace-view=workspace-landing] .workspace{display:none}
+.single-card-workspace .life-section{padding-top:20px}
+.single-card-workspace #maraka-panel{padding-top:20px}
+.single-card-workspace .workspace-active-profile{cursor:pointer}
+.single-card-workspace .history-card-status{display:none}
+.single-card-workspace .history-waiting>.history-card-status{display:block;min-height:50px}
+.single-card-workspace .history-waiting>:not(.widget-toggle):not(.widget-heading):not(.reading-heading):not(.history-card-status){display:none!important}
+.single-card-workspace .chart-column:has(>[data-workspace-card]:not(.workspace-inactive)){min-height:0}

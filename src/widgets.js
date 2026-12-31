@@ -37,6 +37,7 @@ export function setupWidgets(){
    text.textContent=collapsed?'Expand':'Collapse';
    button.setAttribute('aria-label',(collapsed?'Expand':'Collapse')+' · '+label);
    icon.textContent=collapsed?'＋':'−';
+   panel.dispatchEvent(new Event('widgetchange'));
    if(persist){
     saved[id]=collapsed;
     try{localStorage.setItem(key,JSON.stringify(saved));}catch{}
@@ -44,7 +45,7 @@ export function setupWidgets(){
   }
   button.addEventListener('click',()=>set(!panel.classList.contains('widget-collapsed')));
   panel.addEventListener('expandwidget',()=>set(false));
-  set(['birth-card','profile-section'].includes(id)&&location.hash==='#profile-section'?false:saved[id]===undefined?defaultWidgetCollapsed(id,location.hash):saved[id]===true,false);
+  set(document.body.classList.contains('single-card-workspace')?false:['birth-card','profile-section'].includes(id)&&location.hash==='#profile-section'?false:saved[id]===undefined?defaultWidgetCollapsed(id,location.hash):saved[id]===true,false);
   if(id==='blind-replay')for(const link of document.querySelectorAll('a[href="#blind-replay"]'))link.addEventListener('click',()=>set(false));
   if(['birth-card','profile-section'].includes(id))for(const link of document.querySelectorAll('a[href$="#profile-section"]'))link.addEventListener('click',()=>set(false));
   panels.set(id,set);

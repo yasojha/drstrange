@@ -1,16 +1,21 @@
 // A compact quick-access rail and mobile tabs share one destination registry.
 import {readAccountSession,renderAccountLinks} from './account-client.js';
 export const MOBILE_NAV_QUERY = '(max-width: 760px)';
-export const RAIL_DESTINATIONS=Object.freeze(['birth-universe','kundali-output','insight-dashboard','life-section','time-machine','astrocartography','prasna.html','profile-section']);
+export const navigationGroups = [
+ ['Your workspace', [['profile-section','Open profiles','user'],['life-section','Past and future calendar','calendar'],['unified-headlines','Big turning points','spark'],['insight-dashboard','Life signals','activity'],['maraka-panel','Maraka Windows','activity']]],
+ ['Technical charts', [['kundali-output','Your kundali','chart'],['house-lords','House lords','house'],['planetary-strength','Planetary strength','activity'],['divisional-charts','Divisional charts','layers'],['bhav-chalit','Bhav Chalit','chart']]],
+ ['Explore', [['birth-universe','Birth perspective','globe'],['appearance','Appearance cues','user'],['mind-map','Mind map','spark'],['time-machine','Time machine','clock'],['prasna.html','Prasna Kundali','spark']]],
+ ['Birth time & research', [['birth-time-dial','Birth time dial','clock'],['event-calibration','Event Calibration','calendar'],['family-check','Family count check','users'],['blind-replay','Blind Replay','timeline']]],
+ ['Locations', [['astrocartography','Astrocartography','map']]],
+];
+export const RAIL_DESTINATIONS=Object.freeze(navigationGroups.flatMap(([,entries])=>entries.map(([id])=>id)));
 export const MOBILE_TABS=Object.freeze([['birth-universe','Sky'],['kundali-output','Kundali'],['life-section','Timeline'],['time-machine','Time machine'],['profile-section','Profile']]);
 
-export const navigationGroups = [
- ['Your workspace', [['profile-section','Open profiles','user'],['kundali-output','Your kundali','chart'],['birth-universe','Birth perspective','globe'],['insight-dashboard','Life signals','activity'],['life-section','Your timeline','timeline']]],
- ['Explore', [['time-machine','Time machine','clock'],['astrocartography','Astrocartography','map'],['prasna.html','Prasna Kundali','spark']]],
- ['Chart insights', [['appearance','Appearance cues','user'],['mind-map','Mind map','spark'],['house-lords','House lords','chart'],['planetary-strength','Planetary strength','spark'],['divisional-charts','Divisional charts','chart'],['bhav-chalit','Bhav Chalit','chart']]],
- ['Birth time & research', [['birth-time-dial','Birth time dial','clock'],['event-calibration','Event Calibration','clock'],['family-check','Family count check','user'],['blind-replay','Blind Replay','timeline']]],
-];
 const paths = {
+ calendar:'M3 5h18v16H3zM3 10h18M7 3v4M17 3v4M7 14h2M12 14h2M7 18h2M12 18h2',
+ house:'M3 11l9-8 9 8M5 10v11h14V10M10 21v-7h4v7',
+ layers:'m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5',
+ users:'M16 21v-2a5 5 0 0 0-10 0v2M11 13a4 4 0 1 0 0-8 4 4 0 0 0 0 8M21 21v-2a5 5 0 0 0-3-4M17 5a4 4 0 0 1 0 8',
  user: 'M20 21v-2a7 7 0 0 0-14 0v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8',
  chart: 'M3 3h18v18H3zM3 3l18 18M21 3L3 21M12 3l9 9-9 9-9-9z',
  timeline: 'M5 4v16M5 6h14M5 12h10M5 18h14',
@@ -42,7 +47,7 @@ export function setupMobileNavigation(doc = document, media = window.matchMedia(
  breadcrumb.textContent = view.location.pathname.endsWith('prasna.html') ? 'Prasna Kundali'
   : view.location.pathname.endsWith('about.html') ? 'About this experiment'
   : view.location.pathname.endsWith('signin.html') ? 'My account' : 'Your workspace';
- header.insertBefore(breadcrumb, actions);
+ if(!header.querySelector('#workspace-active-profile'))header.insertBefore(breadcrumb, actions);
  const sidebar = doc.createElement('aside');
  sidebar.className = 'app-sidebar';
  sidebar.setAttribute('aria-label', 'Workspace navigation');
@@ -92,30 +97,57 @@ export function setupMobileNavigation(doc = document, media = window.matchMedia(
  doc.body.append(sidebar,bottom);
  dialog.id = 'mobile-navigation-drawer'; dialog.className = 'mobile-nav-drawer';
  dialog.setAttribute('aria-labelledby', 'mobile-navigation-title');
+ sidebar.id='workspace-sidebar';
  const toggle = doc.createElement('button'); toggle.type = 'button'; toggle.className = 'mobile-nav-toggle';
- toggle.setAttribute('aria-label', 'Open navigation menu'); toggle.setAttribute('aria-controls', dialog.id); toggle.setAttribute('aria-expanded', 'false');
+ toggle.setAttribute('aria-label', 'Open navigation menu'); toggle.setAttribute('aria-controls', sidebar.id+' '+dialog.id); toggle.setAttribute('aria-expanded', 'false');
  for (let i = 0; i < 3; i++) { const line = doc.createElement('span'); line.setAttribute('aria-hidden', 'true'); toggle.append(line); }
  const top = doc.createElement('div'); top.className = 'mobile-nav-heading';
  const title = doc.createElement('h2'); title.id = 'mobile-navigation-title'; title.textContent = 'Navigation';
  const close = doc.createElement('button'); close.type = 'button'; close.className = 'mobile-nav-close'; close.setAttribute('aria-label', 'Close navigation menu'); close.textContent = '×';
- top.append(title, close); dialog.append(top,nav);
+ const modeActions=doc.createElement('div');modeActions.className='sidebar-mode-actions';
+ const minimise=doc.createElement('button');minimise.type='button';minimise.textContent='Minimise sidebar';
+ const hide=doc.createElement('button');hide.type='button';hide.textContent='Hide sidebar';
+ modeActions.append(minimise,hide);
+ top.append(title, close);
+ const expanded=doc.createElement('div');expanded.className='expanded-navigation';expanded.append(top,modeActions,nav);
  const language=actions.querySelector('.language-switch');
- if(language){const prefs=doc.createElement('div');prefs.className='drawer-preferences';const label=doc.createElement('p');label.className='sidebar-group-title';label.textContent='Language';prefs.append(label,language);dialog.append(prefs);}
+ if(language){const prefs=doc.createElement('div');prefs.className='drawer-preferences';const label=doc.createElement('p');label.className='sidebar-group-title';label.textContent='Language';prefs.append(label,language);expanded.append(prefs);}
+ const railHide=doc.createElement('button');railHide.type='button';railHide.className='rail-hide';railHide.textContent='«';railHide.title='Hide sidebar';railHide.setAttribute('aria-label','Hide sidebar');rail.prepend(railHide);
  header.prepend(toggle);doc.body.append(dialog);
  header.classList.add('mobile-menu-ready'); doc.body.classList.add('sidebar-ready');
- function restore() {
-  toggle.setAttribute('aria-expanded', 'false'); doc.body.classList.remove('mobile-nav-open');
+ let mode='minimised',base=mode;
+ function setMode(next){
+  if(next!=='expanded')base=next;
+  mode=next;
+  doc.body.dataset.sidebarMode=mode;
+  doc.body.dataset.sidebarBase=base;
+  toggle.setAttribute('aria-expanded',String(mode==='expanded'));
+  toggle.setAttribute('aria-label', mode==='expanded'?'Close navigation menu':'Open navigation menu');
+  rail.hidden=mode!=='minimised';
+  if(media.matches&&mode==='expanded'){
+   dialog.append(expanded);
+   if(!dialog.open)dialog.showModal();
+   doc.body.classList.add('mobile-nav-open');
+   close.focus({preventScroll:true});
+  }else{
+   if(dialog.open)dialog.close();
+   doc.body.classList.remove('mobile-nav-open');
+   sidebar.append(expanded);
+  }
+  expanded.hidden=mode!=='expanded';
  }
- function dismiss() { if (dialog.open) dialog.close(); restore(); }
- toggle.addEventListener('click', () => {
-  if (dialog.open) return;
-  dialog.showModal(); toggle.setAttribute('aria-expanded', 'true'); doc.body.classList.add('mobile-nav-open'); close.focus({preventScroll: true});
+ function dismiss(){setMode(base);toggle.focus({preventScroll:true});}
+ toggle.addEventListener('click',()=>mode==='expanded'?dismiss():setMode('expanded'));
+ close.addEventListener('click',dismiss);
+ hide.addEventListener('click',()=>{setMode('collapsed');toggle.focus({preventScroll:true});});
+ minimise.addEventListener('click',()=>{setMode('minimised');toggle.focus({preventScroll:true});});
+ railHide.addEventListener('click',()=>{setMode('collapsed');toggle.focus({preventScroll:true});});
+ dialog.addEventListener('cancel',event=>{event.preventDefault();dismiss();});
+ dialog.addEventListener('close',()=>{if(mode==='expanded'&&media.matches&&!dialog.open)dismiss();});
+ dialog.addEventListener('click',event=>{
+  if(event.target===dialog&&outsidePanel(dialog.getBoundingClientRect(),event.clientX,event.clientY))dismiss();
  });
- close.addEventListener('click', dismiss);
- dialog.addEventListener('close', () => { if (!dialog.open) restore(); });
- dialog.addEventListener('click', event => {
-  if (event.target === dialog && outsidePanel(dialog.getBoundingClientRect(), event.clientX, event.clientY)) dismiss();
- });
+ setMode(mode);
  function expand(target) {
   for (let element = target; element; element = element.parentElement) {
    if (element.classList.contains('collapsible-widget')) element.dispatchEvent(new view.Event('expandwidget'));
@@ -124,8 +156,15 @@ export function setupMobileNavigation(doc = document, media = window.matchMedia(
  function navigate(event) {
   const link = event.target.closest?.('a[href]');
   if (!link) return;
+  const destination=link.dataset.destination;
+  if(isHome&&destination&&!destination.endsWith('.html')&&doc.body.classList.contains('single-card-workspace')){
+   event.preventDefault();
+   if(media.matches&&mode==='expanded')dismiss();
+   doc.dispatchEvent(new view.CustomEvent('workspace:navigate',{cancelable:true,detail:{destination}}));
+   return;
+  }
   if (link.getAttribute('aria-disabled') === 'true') { event.preventDefault(); return; }
-  if (dialog.open) dismiss();
+  if (media.matches&&mode==='expanded') dismiss();
   const selected = sectionLinks.find(item => item.link.dataset.destination===link.dataset.destination);
   if (selected?.target) {
    event.preventDefault();
@@ -137,11 +176,11 @@ export function setupMobileNavigation(doc = document, media = window.matchMedia(
   }
  }
  for(const container of [nav,rail,bottom])container.addEventListener('click',navigate);
- media.addEventListener('change', () => { if (dialog.open) dismiss(); });
+ media.addEventListener('change',()=>setMode(mode==='expanded'?base:mode));
  const allLinks=[...nav.querySelectorAll('a[data-destination]'),...rail.querySelectorAll('a'),...bottom.querySelectorAll('a')];
  function setActive(current) {
   const destination=current?.dataset.destination;
-  const primary={'appearance':'kundali-output','mind-map':'kundali-output','house-lords':'kundali-output','planetary-strength':'kundali-output','divisional-charts':'kundali-output','bhav-chalit':'kundali-output','insight-dashboard':'life-section','birth-time-dial':'profile-section','event-calibration':'profile-section','family-check':'profile-section','blind-replay':'life-section','astrocartography':'time-machine'};
+  const primary={'life-chart-panel':'life-section','unified-headlines':'life-section','maraka-panel':'life-section','appearance':'kundali-output','mind-map':'kundali-output','house-lords':'kundali-output','planetary-strength':'kundali-output','divisional-charts':'kundali-output','bhav-chalit':'kundali-output','insight-dashboard':'life-section','birth-time-dial':'profile-section','event-calibration':'profile-section','family-check':'profile-section','blind-replay':'life-section','astrocartography':'time-machine'};
   for (const link of allLinks) {
    if(link.getAttribute('aria-current')==='page')continue;
    if (destination&&(link.dataset.destination===destination||(bottom.contains(link)&&link.dataset.destination===primary[destination]))) link.setAttribute('aria-current', 'location'); else link.removeAttribute('aria-current');
@@ -150,7 +189,13 @@ export function setupMobileNavigation(doc = document, media = window.matchMedia(
  let scheduled = false;
  function updateCurrent() {
   scheduled = false;
-  let current = sectionLinks.find(({target}) => target && !target.hidden)?.link;
+  if(doc.body.classList.contains('single-card-workspace')){
+   const selected=sectionLinks.find(({link})=>link.dataset.destination===doc.body.dataset.workspaceView);
+   for(const link of allLinks)link.removeAttribute('aria-disabled');
+   setActive(selected?.link);
+   return;
+  }
+  let current = sectionLinks.find(({target}) => target && !target.closest('[hidden]'))?.link;
   let nearest = -Infinity;
   for (const {link, target} of sectionLinks) {
    if (!target) continue;
@@ -164,9 +209,11 @@ export function setupMobileNavigation(doc = document, media = window.matchMedia(
   setActive(current);
  }
  function schedule() { if (!scheduled) { scheduled = true; view.requestAnimationFrame(updateCurrent); } }
+ doc.addEventListener('workspace:viewchange',schedule);
  view.addEventListener('scroll', schedule, {passive: true});
- view.addEventListener('hashchange', () => { expand(doc.getElementById(view.location.hash.slice(1))); schedule(); });
+ view.addEventListener('hashchange', () => { if(doc.body.classList.contains('single-card-workspace')){schedule();return;}expand(doc.getElementById(view.location.hash.slice(1))); schedule(); });
  function restoreInitialSection() {
+  if(doc.body.classList.contains('single-card-workspace'))return;
   const target = doc.getElementById(view.location.hash.slice(1));
   if (!target || target.closest('[hidden]')) return;
   expand(target);
@@ -176,9 +223,11 @@ export function setupMobileNavigation(doc = document, media = window.matchMedia(
  if (doc.readyState === 'complete') restoreInitialSection();
  else view.addEventListener('load', restoreInitialSection, {once: true});
  const observer = new view.MutationObserver(schedule);
- for (const {target} of sectionLinks) if (target) observer.observe(target, {attributes: true, attributeFilter: ['hidden']});
+ for (const {target} of sectionLinks) if (target) {
+  for(let node=target;node&&node!==doc.body;node=node.parentElement)observer.observe(node,{attributes:true,attributeFilter:['hidden']});
+ }
  schedule();
  if(typeof view.fetch==='function')readAccountSession().then(session=>renderAccountLinks(doc,session.user)).catch(()=>{});
- return {dialog, toggle, dismiss, sidebar, rail, bottom};
+ return {dialog, toggle, dismiss, sidebar, rail, bottom, setMode, get mode(){return mode;}};
 }
 if (typeof document !== 'undefined') setupMobileNavigation();

@@ -222,6 +222,8 @@ const selectHouse=$('#machine-house');
 for(let i=1;i<=12;i++)selectHouse.add(new Option('House '+i,String(i)));
 selectHouse.addEventListener('change',()=>{selectedHouse=Number(selectHouse.value);renderHouse();renderScene();});
 panel.addEventListener('click',event=>{if(event.target.closest('.widget-toggle')&&panel.classList.contains('widget-collapsed'))stopPlay();});
+if(typeof IntersectionObserver==='function')new IntersectionObserver(entries=>{if(!entries[0].isIntersecting)stopPlay();}).observe(panel);
+panel.addEventListener('widgetchange',()=>{if(panel.classList.contains('widget-collapsed'))stopPlay();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopPlay();});
 export function setMachineUnknown(value){unknown=value;$('#machine-unknown').hidden=!unknown;}
 export function renderTimeMachine(natal,input,A){

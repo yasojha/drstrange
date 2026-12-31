@@ -1,3 +1,4 @@
+import {setupHoldRepeat} from './hold-repeat.js';
 // A second set of controls for the same birth-time dial, not a second chart.
 const storageKey = 'v-dimensions.dial-dock';
 export const outputWidgets = Object.freeze([
@@ -69,6 +70,7 @@ export function setupDialDock(onMinuteChange) {
  }
  function jumpToFavorite() {
   const target = document.getElementById(preferences.favorite);
+  if(target&&document.body.classList.contains('single-card-workspace')){document.dispatchEvent(new CustomEvent('workspace:navigate',{cancelable:true,detail:{destination:preferences.favorite}}));return;}
   if (!target || target.hidden) {
    status.textContent = 'This widget is not available yet.';
    return;
@@ -93,8 +95,8 @@ export function setupDialDock(onMinuteChange) {
  });
  jump.addEventListener('click',jumpToFavorite);
  slider.addEventListener('input',()=>selectMinute(slider.value));
- minus.addEventListener('click',()=>selectMinute(Number(slider.value)-1));
- plus.addEventListener('click',()=>selectMinute(Number(slider.value)+1));
+ setupHoldRepeat(minus,()=>selectMinute(Number(slider.value)-1));
+ setupHoldRepeat(plus,()=>selectMinute(Number(slider.value)+1));
  if (typeof ResizeObserver === 'function') new ResizeObserver(measure).observe(dock);
  window.addEventListener('resize',measure);
  renderPinned();

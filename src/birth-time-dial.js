@@ -1,5 +1,6 @@
 import {BIRTH_DAY_LENGTH, calculateBirthDay, MINUTE, nakshatraSpans} from './birth-day.js';
 import {SIGNS} from './engine.js';
+import {setupHoldRepeat} from './hold-repeat.js';
 import {setupDialDock} from './dial-dock.js';
 
 const lanes = ['lagna', 'rashi', 'nakshatra', 'pada'];
@@ -193,8 +194,8 @@ export function setupBirthTimeDial(form, astronomy, onTimeChange) {
  form.addEventListener('birthdetailschange', () => refresh());
  slider.addEventListener('input', updateTime);
  for (const [button, delta] of [[minus,-1],[plus,1]]) {
-  button.addEventListener('click', () => {
-   slider.value = String(Number(slider.value) + delta);
+  setupHoldRepeat(button, () => {
+   slider.value = String(Math.max(0,Math.min(lastMinuteOfDay,Number(slider.value) + delta)));
    updateTime();
   });
  }
