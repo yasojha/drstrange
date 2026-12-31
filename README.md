@@ -247,3 +247,35 @@ inclusive start, exclusive end. The app retains its 365.2425-day year and
 birth UTC offset convention. Displayed times are truncated to seconds;
 precision of numerical dates does not imply predictive precision.
 The existing KP and event-calibration scores are unchanged.
+
+### Birth perspective in 3D
+
+Offplane includes a five-stop WebGL journey from a schematic Milky Way through
+the Solar System, Earth and the birthplace to an observer's local sky. Open
+**Birth perspective** in the sidebar, use the numbered stops, or play the journey.
+Select a world to inspect its globe. Orbit playback advances 30 days per second
+and returns to the birth instant on leaving the Solar System.
+
+`birth-sky-model.js` uses the same `birthInstant` and vendored Astronomy Engine
+as the chart. Heliocentric positions retain astronomical direction while display
+distances are compressed. The local sky uses topocentric equatorial coordinates
+of date, geometric altitude/azimuth and a north/east/up observer basis. Cardinal
+markers and the horizon belong to that local frame. An unknown birth time is an
+explicit noon preview. The model does not simulate relativistic physics.
+
+The renderer loads separately when the view approaches the viewport. It redraws
+on camera or data changes, pauses offscreen and in background tabs, caps device
+pixel ratio, and respects reduced-motion settings. Browsers without WebGL 2
+retain the chart, navigation and a textual table of sky positions.
+
+Planet surfaces are original procedural illustrations, not spacecraft images.
+Earth coastlines reuse the bundled public-domain Natural Earth topology.
+Planet/figure sizes, orbit guides, the Milky Way and background stars are
+illustrative. The local surface is a reference plane, not mapped buildings or
+terrain. Refraction, weather, daylight visibility and real apparent planet sizes
+are outside this visual model.
+
+Run `node --test tests/birth-sky.test.mjs` for timestamp, observer, heliocentric
+frame and coastline checks. Browser review also covers all five stops, Saturn
+inspection, orbit reset, profile updates, unknown time, reduced motion, Hindi
+planet selection, narrow layouts and the WebGL fallback.

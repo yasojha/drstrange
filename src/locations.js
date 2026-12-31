@@ -1,5 +1,5 @@
 import {captureProfile,readProfiles} from './profiles.js';
-import {createAccountClient} from './account-client.js';
+import {readAccountSession,renderAccountLinks} from './account-client.js';
 import {createProfileClient,sortProfilesByUpdatedAt} from './profile-client.js';
 // Coordinates are city centres, not hospital-level positions.
 export const places = [
@@ -46,7 +46,7 @@ export function setupLocations(form, onProfileSelected) {
  const details=$('#birth-details'), editButton=$('#edit-birth-details');
  const deleteButton=$('#delete-profile'), locationButton=$('#use-current-location');
  let locationRequest=0;
- const account=createAccountClient(), repository=createProfileClient();
+ const repository=createProfileClient();
  let saved=new Map(), signedIn=false, busy=false;
  const saveButton=$('#save-my-details'), guest=$('#profile-guest'), cloud=$('#cloud-profile-controls');
  const notice=$('#profile-account-status'), accountLink=$('#profile-account-link'), importButton=$('#import-local-profiles');
@@ -69,19 +69,19 @@ export function setupLocations(form, onProfileSelected) {
   notice.textContent=message||'';refresh('');
  }
  async function reload(){
-  const session=await account.session();
+  const session=await readAccountSession();
+  renderAccountLinks(document,session.user);
   if(!session.ready||!session.user){ markGuest(session.ready?'':'Account services are not available yet.');return; }
   const profiles=await repository.list();
   saved=new Map(profiles.map(profile=>[profile.id,profile]));
   signedIn=true;guest.hidden=true;cloud.hidden=false;
-  accountLink.textContent='My account';
   accountLink.href='./signin.html';
-  for(const link of document.querySelectorAll('[data-account-link]'))link.textContent='My account';
   try{importButton.hidden=!Object.keys(readProfiles(localStorage)).length;}catch{importButton.hidden=true;}
   refresh('');
  }
  selector.addEventListener('change',applySelectedProfile);
  function editBirthDetails(){
+  details.closest('.collapsible-widget')?.dispatchEvent(new Event('expandwidget'));
   lockDetails(false);
   updateProfileButtons();
   status.textContent='You can edit the birth details below.';
@@ -121,7 +121,18 @@ export function setupLocations(form, onProfileSelected) {
  });
  function lockDetails(locked){
   details.disabled=locked;
+  details.hidden=locked;
+  profileName.readOnly=locked;
+  const summary=$('#profile-summary');
+  summary.hidden=!locked;
+  if(locked){
+   $('#profile-summary-name').textContent=profileName.value||form.elements.name.value||'Selected profile';
+   $('#profile-summary-date').textContent=new Date(form.elements.date.value+'T12:00:00Z').toLocaleDateString(document.documentElement.lang==='hi'?'hi-IN':'en-IN',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
+   $('#profile-summary-time').textContent=$('#form-unknown-time').checked?'Unknown':form.elements.time.value;
+   $('#profile-summary-place').textContent=city.value==='custom'?`${form.elements.lat.value}°, ${form.elements.lon.value}°`:city.selectedOptions[0]?.textContent||'';
+  }
   editButton.hidden=!locked;
+  saveButton.hidden=locked;
   form.dispatchEvent(new Event('birthdetailschange'));
  }
  function applySelectedProfile(){

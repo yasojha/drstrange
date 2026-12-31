@@ -1,4 +1,4 @@
-import {createAccountClient,safeReturnPath} from './account-client.js';
+import {createAccountClient,safeReturnPath,readAccountSession,renderAccountLinks} from './account-client.js';
 const client=createAccountClient();
 const $=id=>document.getElementById(id), form=$('account-form'), status=$('account-status');
 const options=$('account-options'), member=$('account-member'), google=$('google-signin'), submit=$('account-submit');
@@ -40,7 +40,8 @@ $('account-forgot').addEventListener('click',()=>{mode=mode==='reset'||mode==='f
 function error(e){$('account-error').textContent=e instanceof Error?e.message:'Could not complete the request. Please try again.'}
 async function state(){
  try{
-  const session=await client.session();
+  const session=await readAccountSession();
+  renderAccountLinks(document,session.user);
   ready=session.ready===true;
   methods=session.methods??{google:false,password:false,passwordReset:false};
   status.textContent=ready?'':'Account services are not available yet.';

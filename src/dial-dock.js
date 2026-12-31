@@ -1,6 +1,7 @@
 // A second set of controls for the same birth-time dial, not a second chart.
 const storageKey = 'v-dimensions.dial-dock';
 export const outputWidgets = Object.freeze([
+ ['birth-universe','Birth perspective'],
  ['appearance','Appearance cues'],
  ['mind-map','Mind map'],
  ['kundali-output','Kundali'],

@@ -1,5 +1,115 @@
 // English source copy and its Hindi translation. Brand and profile names retain their spelling.
 export const labels = `
+Compare D1 and D9 sign dignity and the classical Uchcha, Dig and Naisargika Bala components.|D1 और D9 की राशि स्थिति तथा शास्त्रीय उच्च, दिग् और नैसर्गिक बल की तुलना करें।
+Birth time is unknown. Exact degrees, Navamsha placements and directional strength may change after calibration.|जन्म समय अज्ञात है। समय मिलाने पर ग्रहों के अंश, नवांश और दिग् बल बदल सकते हैं।
+Directional and natural strength|दिग् बल और नैसर्गिक बल
+Dig Bala responds to the exact birth angles. Naisargika Bala is a fixed traditional value for each of the seven classical planets.|दिग् बल जन्मकाल के सटीक कोणों पर निर्भर है। सात शास्त्रीय ग्रहों का नैसर्गिक बल एक निश्चित पारंपरिक मान है।
+Directional and natural strength table|दिग् और नैसर्गिक बल की तालिका
+Dig Bala (Virupas)|दिग् बल (विरूप)
+Dig Bala|दिग् बल
+Naisargika Bala (Virupas)|नैसर्गिक बल (विरूप)
+Naisargika Bala|नैसर्गिक बल
+Exact maximum at|अधिकतम बल का सटीक बिंदु
+Ascendant (Lagna)|लग्न
+IC (Nadir)|पाताल बिंदु (IC)
+Descendant|अस्त बिंदु
+MC (Midheaven)|मध्य आकाश (MC)
+These are separate traditional components, not total Shadbala, a ranking of beneficence, or prediction probabilities.|ये अलग-अलग पारंपरिक बल हैं, पूरा षड्बल, शुभता की रैंकिंग या भविष्यवाणी की संभावना नहीं।
+Dig Bala is the shortest zodiac distance from the direction of zero strength, divided by three. Sun and Mars peak at MC (10th midpoint), Moon and Venus at IC (4th midpoint), Mercury and Jupiter at Lagna (1st midpoint), and Saturn at Descendant (7th midpoint). Zero is exactly opposite. These are the actual angular points of the Sripati chart, independent of the chosen Chalit display method.|शून्य बल की दिशा से राशि चक्र की न्यूनतम कोणीय दूरी को तीन से भाग देने पर दिग् बल मिलता है। सूर्य और मंगल का अधिकतम बल MC (दशम भाव मध्य), चंद्र और शुक्र का IC (चतुर्थ भाव मध्य), बुध और गुरु का लग्न, तथा शनि का अस्त बिंदु (सप्तम भाव मध्य) है। ठीक विपरीत बिंदु पर बल शून्य है। ये श्रीपति कुंडली के सटीक कोण हैं, चुनी हुई चलित प्रदर्शन पद्धति से स्वतंत्र।
+Naisargika Bala assigns 60/7 Virupas multiplied by ranks 1 to 7 in the order Saturn, Mars, Mercury, Jupiter, Venus, Moon, Sun. Rahu and Ketu have no assigned values in these two components.|नैसर्गिक बल में 60/7 विरूप को क्रमशः 1 से 7 से गुणा किया जाता है: शनि, मंगल, बुध, गुरु, शुक्र, चंद्र और सूर्य। इन दोनों बलों में राहु और केतु का मान निर्धारित नहीं है।
+BPHS 27.7–8|बृहत् पाराशर होरा शास्त्र 27.7–8
+BPHS 27.14|बृहत् पाराशर होरा शास्त्र 27.14
+Birth perspective|जन्म का आकाश
+A LITTLE DISTANCE. A DIFFERENT PERSPECTIVE.|थोड़ी दूरी। एक अलग दृष्टिकोण।
+Your moment.|आपका पल।
+In the bigger picture.|ब्रह्मांड के संदर्भ में।
+Travel from our galaxy to the sky above your birthplace.|हमारी आकाशगंगा से अपने जन्मस्थान के आकाश तक जाएँ।
+Then explore the chart, one layer at a time.|फिर कुंडली की हर परत को देखें।
+Same moment.|वही पल।
+Different frames of reference.|संदर्भ के अलग केंद्र।
+Set your birth details|अपना जन्म विवरण भरें
+01 / A CHANGE OF PERSPECTIVE|01 / दृष्टिकोण का बदलाव
+From the galaxy to your horizon.|आकाशगंगा से आपके क्षितिज तक।
+Milky Way|आकाशगंगा
+Solar System|सौर मंडल
+Earth|पृथ्वी
+Birthplace|जन्मस्थान
+Your sky|आपका आकाश
+Choose a perspective|दृष्टिकोण चुनें
+3D view controls|3D दृश्य के नियंत्रण
+Interactive 3D journey from the Milky Way to the birth sky|आकाशगंगा से जन्म के आकाश तक की इंटरैक्टिव 3D यात्रा
+Play journey|यात्रा शुरू करें
+Pause journey|यात्रा रोकें
+Previous perspective|पिछला दृष्टिकोण
+Next perspective|अगला दृष्टिकोण
+Next perspective →|अगला दृष्टिकोण →
+Reset view|दृश्य रीसेट करें
+Zoom in|पास जाएँ
+Zoom out|दूर जाएँ
+Explore a world|ग्रह या खगोलीय पिंड चुनें
+Look closer ↗|पास से देखें ↗
+Animate orbits|ग्रहों की परिक्रमा देखें
+Pause & return to birth|रोकें और जन्म के पल पर लौटें
+Positions, scale & sources|स्थितियाँ, पैमाना और स्रोत
+World|खगोलीय पिंड
+Altitude|क्षितिज से ऊँचाई
+Azimuth from north|उत्तर से दिशा का कोण
+Birth horizon|जन्म का क्षितिज
+Above horizon|क्षितिज के ऊपर
+Below horizon|क्षितिज के नीचे
+Example|उदाहरण
+Birth snapshot|जन्म का पल
+Time-lapse|समय की तेज़ झलक
+30 days / second|30 दिन प्रति सेकंड
+Galaxy overview|आकाशगंगा का दृश्य
+schematic|सांकेतिक
+Start a little further out.|थोड़ा और दूर से शुरू करें।
+Our Solar System lives in the Orion Arm, away from the bright centre of the Milky Way.|हमारा सौर मंडल आकाशगंगा के चमकीले केंद्र से दूर ओरायन भुजा में है।
+One star. Eight wandering worlds.|एक तारा। आठ परिक्रमा करते ग्रह।
+The Sun becomes our reference point. Follow the planets around it, then find the small blue world we call home.|अब सूर्य हमारा संदर्भ केंद्र है। उसके चारों ओर ग्रहों को देखें, फिर अपने छोटे नीले घर, पृथ्वी को खोजें।
+A world turning toward your moment.|आपके जन्म के पल पर घूमती पृथ्वी।
+Day and night follow the Sun at the selected birth time. The marker locates your birthplace on the globe.|चुने गए जन्म समय पर सूर्य के अनुसार दिन और रात दिखते हैं। निशान पृथ्वी पर आपका जन्मस्थान बताता है।
+Somewhere on that surface, you.|इसी सतह पर कहीं, आप।
+Stand at the selected latitude and longitude. The ground beneath you defines a new horizon.|चुने गए अक्षांश और देशांतर पर खड़े हों। आपके नीचे की ज़मीन एक नया क्षितिज तय करती है।
+The same worlds. Your point of view.|वही ग्रह। आपका दृष्टिकोण।
+Look outward from the birthplace at the birth time. The horizon separates the worlds above you from those below.|जन्म के समय जन्मस्थान से बाहर देखें। क्षितिज ऊपर और नीचे के खगोलीय पिंडों को अलग करता है।
+Drag to explore. Use + and − to change the distance.|दृश्य घुमाने के लिए खींचें। दूरी बदलने के लिए + और − दबाएँ।
+Drag left or right to look around. Choose a planet to face it.|चारों ओर देखने के लिए बाएँ या दाएँ खींचें। किसी ग्रह की ओर देखने के लिए उसे चुनें।
+A possible sky, until time is known.|समय ज्ञात होने तक एक संभावित आकाश।
+This is the local sky at noon. Set a birth time in Profiles to see the actual birth horizon.|यह दोपहर का स्थानीय आकाश है। जन्म का वास्तविक क्षितिज देखने के लिए प्रोफ़ाइल में जन्म समय भरें।
+Birth time unknown · noon preview|जन्म समय अज्ञात · दोपहर का पूर्वावलोकन
+Birth time is unknown. This is a noon preview; the birth horizon cannot be determined yet. Set a birth time in Profiles to see your sky.|जन्म समय अज्ञात है। यह दोपहर का पूर्वावलोकन है; जन्म का क्षितिज अभी तय नहीं किया जा सकता। अपना आकाश देखने के लिए प्रोफ़ाइल में जन्म समय भरें।
+Galactic centre|आकाशगंगा का केंद्र
+Our Sun · Orion Arm|हमारा सूर्य · ओरायन भुजा
+Orbital positions at birth · distances compressed|जन्म के समय ग्रहों की स्थितियाँ · दूरियाँ संक्षिप्त
+Earth at birth · local sunlight|जन्म के समय पृथ्वी · स्थानीय धूप
+Observer and horizon · figures enlarged|दर्शक और क्षितिज · आकृतियाँ बड़ी की गई हैं
+Local horizon at birth · planet sizes enlarged|जन्म का स्थानीय क्षितिज · ग्रहों का आकार बढ़ाया गया है
+
+Life signals|जीवन के संकेत
+
+YOUR WORKSPACE|आपका कार्यक्षेत्र
+
+Selected profile|चुनी गई प्रोफ़ाइल
+Place of birth|जन्म स्थान
+Use Edit profile to change these birth details.|जन्म विवरण बदलने के लिए प्रोफ़ाइल बदलें चुनें।
+
+Your workspace|आपका कार्यक्षेत्र
+Explore|खोजें
+Chart insights|कुंडली की जानकारी
+Birth time & research|जन्म समय और शोध
+Workspace navigation|कार्यक्षेत्र नेविगेशन
+House lords|भाव स्वामी
+Planetary strength|ग्रह बल
+Divisional charts|वर्ग कुंडलियाँ
+Profiles & birth details|प्रोफ़ाइल और जन्म विवरण
+Choose a saved profile or enter birth details for a new chart.|सहेजी गई प्रोफ़ाइल चुनें या नई कुंडली के लिए जन्म विवरण दर्ज करें।
+Edit profile|प्रोफ़ाइल बदलें
+Save profile|प्रोफ़ाइल सहेजें
+Delete profile|प्रोफ़ाइल हटाएँ
+Chart settings|कुंडली की सेटिंग
+Calculate a kundali to open this section.|यह अनुभाग खोलने के लिए कुंडली बनाएँ।
+
 House lords & Graha Drishti|भाव स्वामी और ग्रह दृष्टि
 Trace any D1 house, its ruler, occupants and incoming full planetary aspects.|D1 के किसी भी भाव, उसके स्वामी, स्थित ग्रहों और पड़ने वाली पूर्ण ग्रह दृष्टियों को देखें।
 Birth time is unknown. House signs and their rulers may change after calibration.|जन्म समय अज्ञात है। समय मिलाने पर भाव की राशियाँ और स्वामी बदल सकते हैं।
@@ -837,4 +947,13 @@ Prasna and lost items|प्रश्न कुंडली और खोई ह
 The chart gives symbolic clues to explore. Start with the last confirmed sighting. Establishing a theft, identifying someone, or verifying recovery requires real-world evidence.|कुंडली खोज के लिए प्रतीकात्मक संकेत देती है। खोज उस जगह से शुरू करें जहाँ चीज़ आख़िरी बार पक्के तौर पर दिखी थी। चोरी की पुष्टि, किसी व्यक्ति की पहचान या चीज़ वापस मिलने की पुष्टि के लिए वास्तविक सबूत चाहिए।
 Privacy|गोपनीयता
 Guest calculations stay in your browser. Only profiles you explicitly save or import are sent to your account. Downloaded reports can include dates and chart positions, so review a file before sharing it.|अतिथि गणना ब्राउज़र में रहती है। केवल आपकी सहेजी या आयात की गई प्रोफ़ाइल आपके खाते में भेजी जाती हैं। डाउनलोड की गई रिपोर्ट में तिथियाँ और ग्रहों की स्थितियाँ हो सकती हैं। फ़ाइल साझा करने से पहले उसे देख लें।
+Open profiles|प्रोफ़ाइल खोलें
+Quick navigation|त्वरित नेविगेशन
+Bottom navigation|नीचे का नेविगेशन
+Sky|आकाश
+Timeline|समयरेखा
+Profile|प्रोफ़ाइल
+Calculate kundali|कुंडली बनाएँ
+Explore your birth chart, sky and life timeline.|अपनी जन्म कुंडली, आकाश और जीवन समयरेखा देखें।
+BIRTH PERSPECTIVE|जन्म का परिप्रेक्ष्य
 `;
