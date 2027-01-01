@@ -164,7 +164,7 @@ function calculateFromForm(openOutput=false,restore=false){
   if(!unknownTime&&form.elements.time.value)collapseBirthAdjusters();
   if(openOutput||!workspace.started){
    const requested=restore?workspaceDestination(initialHash.slice(1)):null;
-   const destination=requested&&document.getElementById(workspaceCard(requested))?.hasAttribute('data-workspace-card')?requested:unknownTime?'event-calibration':'workspace-overview';
+   const destination=requested&&(requested==='workspace-landing'||document.getElementById(workspaceCard(requested))?.hasAttribute('data-workspace-card'))?requested:unknownTime?'event-calibration':'workspace-overview';
    workspace.start(destination);
   }
   return true;
@@ -186,7 +186,6 @@ const editBirthDetails=setupLocations(form,({restoring=false}={})=>{
 },{
  restoreId:previous?.kind==='profile'?previous.id:undefined,
  onSession:user=>{
-  $('#landing-signin').hidden=!!user;
   $('#landing-profiles').hidden=!user;
  },
  onProfileChange:id=>{

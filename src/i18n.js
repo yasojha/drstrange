@@ -5,6 +5,15 @@ const hindi = new Map([labels, readings, prasnaReadings, profileReadings, timeli
  .join('\n').trim().split(/\n+/).map(line => line.split('|')));
 for(const [source,translation] of [
  ['Explore your kundali.','अपनी कुंडली देखें।'],['Start with your birth date, time and place, or open a saved profile.','अपनी जन्म तिथि, समय और स्थान दर्ज करें, या सहेजी गई प्रोफ़ाइल खोलें।'],
+ ['Your birth chart, in perspective.','अपनी जन्म कुंडली को नए नज़रिए से देखें।'],
+ ['Explore Vedic astrology through your kundali, life calendar and the sky at the moment of your birth.','अपनी कुंडली, जीवन कैलेंडर और जन्म के समय के आकाश से वैदिक ज्योतिष को समझें।'],
+ ['Return to my chart','मेरी कुंडली पर लौटें'],['Guest calculations stay in this browser. Saved profiles require your account.','अतिथि गणनाएँ इसी ब्राउज़र में रहती हैं। प्रोफ़ाइल सहेजने के लिए खाता आवश्यक है।'],
+ ['Have a specific question? Cast a chart for the time and place of the question, without entering birth details.','कोई विशेष प्रश्न है? जन्म विवरण के बिना प्रश्न के समय और स्थान की कुंडली बनाएँ।'],
+ ['Explore Prasna Kundali','प्रश्न कुंडली देखें'],['Explore your kundali','अपनी कुंडली देखें'],
+ ['Birth & divisional charts','जन्म और वर्ग कुंडलियाँ'],['North Indian kundali, planetary positions, strength, Bhav Chalit and divisional charts.','उत्तर भारतीय कुंडली, ग्रह स्थिति, बल, भाव चलित और वर्ग कुंडलियाँ।'],
+ ['Life calendar & turning points','जीवन कैलेंडर और महत्वपूर्ण मोड़'],['Review past and future astrological timing windows, dashas and life signals together.','पिछली और आने वाली ज्योतिषीय समयावधियाँ, दशाएँ और जीवन संकेत एक साथ देखें।'],
+ ['Sky, time & location','आकाश, समय और स्थान'],['Explore the birth sky, time machine, birth time calibration and astrocartography.','जन्म आकाश, टाइम मशीन, जन्म समय समायोजन और ज्योतिषीय मानचित्र देखें।'],
+ ['Astrological interpretations are experimental, not established predictions.','ज्योतिषीय व्याख्याएँ प्रयोगात्मक हैं, प्रमाणित भविष्यवाणियाँ नहीं।'],['Learn about the methods and limitations.','विधियों और सीमाओं के बारे में जानें।'],['Home','मुखपृष्ठ'],
  ['Enter birth details','जन्म विवरण दर्ज करें'],['Name','नाम'],
  ['Technical charts','तकनीकी कुंडलियाँ'],['Locations','स्थान'],
  ['Show bottom navigation','नीचे का नेविगेशन दिखाएँ'],['Overview','सारांश'],['Show icon sidebar','आइकन साइडबार दिखाएँ'],['Expand sidebar','साइडबार फैलाएँ'],

@@ -11,6 +11,10 @@ test('all four routes load a single shared responsive navigation module',()=>{
   const html=readFileSync(new URL('../src/'+page,import.meta.url),'utf8');
   assert.equal((html.match(/src="\.\/mobile-nav\.js"/g)||[]).length,1);
   assert.equal((html.match(/<nav aria-label="Main navigation">/g)||[]).length,1);
+  const dom=new JSDOM(html);
+  assert.equal(dom.window.document.querySelectorAll('.brand').length,1,page);
+  assert.ok(dom.window.document.querySelector('header .brand'),page);
+  dom.window.close();
  }
  const css=readFileSync(new URL('../src/styles.css',import.meta.url),'utf8');
  assert.ok(css.includes('@media'+MOBILE_NAV_QUERY.replace(/: /,':')));
@@ -23,7 +27,7 @@ test('backdrop dismissal detects outside panel without closing on drawer whitesp
  assert.equal(outsidePanel(rect,389,839),false);
 });
 test('menu labels are available in Hindi',()=>{
- for(const label of ['Navigation','Open navigation menu','Close navigation menu','Open profiles','Quick navigation','Bottom navigation','Show bottom navigation','Sky','Timeline','Profile','Overview','Show icon sidebar','Expand sidebar','Hide sidebar']){
+ for(const label of ['Navigation','Open navigation menu','Close navigation menu','Open profiles','Quick navigation','Bottom navigation','Show bottom navigation','Sky','Timeline','Profile','Overview','Show icon sidebar','Expand sidebar','Hide sidebar','Your birth chart, in perspective.','Explore Prasna Kundali','Return to my chart']){
   assert.notEqual(translateText(label,'hi'),label);
  }
 });
@@ -133,6 +137,11 @@ test('single-card workspace starts at landing, only displays selected card and s
  const ui=setupWorkspaceView(doc);
  const visible=()=>[...doc.querySelectorAll('[data-workspace-card]:not(.workspace-inactive)')].map(el=>el.id);
  assert.equal(ui.active,'workspace-landing');assert.deepEqual(visible(),[]);
+ const landing=doc.getElementById('workspace-landing');
+ assert.equal(landing.querySelector('.brand'),null);
+ assert.equal(landing.querySelector('a[href="./prasna.html"]').textContent.trim(),'Explore Prasna Kundali ↗');
+ assert.equal(doc.getElementById('landing-continue').hidden,true);
+ assert.equal(doc.getElementById('landing-profiles').hidden,true);
  assert.equal(doc.body.classList.contains('workspace-started'),false);
  assert.equal(ui.show('time-machine'),false);
  doc.querySelector('[data-workspace-open="details"]').click();
@@ -150,6 +159,18 @@ test('single-card workspace starts at landing, only displays selected card and s
  assert.deepEqual(visible(),['workspace-overview']);
  assert.equal(doc.body.dataset.workspaceSection,'life-section');
  ui.show('astrocartography');assert.deepEqual(visible(),['astrocartography']);
+ doc.querySelector('[data-workspace-home]').click();
+ assert.equal(ui.active,'workspace-landing');assert.deepEqual(visible(),[]);
+ assert.equal(window.location.hash,'#workspace-landing');
+ assert.equal(doc.body.classList.contains('workspace-started'),false);
+ assert.equal(ui.started,true);
+ assert.equal(doc.getElementById('landing-continue').hidden,false);
+ doc.getElementById('landing-continue').click();
+ assert.deepEqual(visible(),['workspace-overview']);
+ assert.equal(doc.body.classList.contains('workspace-started'),true);
+ ui.start('workspace-landing');
+ assert.equal(ui.active,'workspace-landing');
+ assert.equal(doc.body.classList.contains('workspace-started'),false);
  dom.window.close();
 });
 

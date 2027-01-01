@@ -1501,3 +1501,38 @@ body.sidebar-ready[data-sidebar-mode=expanded]{--sidebar-width:248px}
  .mobile-tabs-restore svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
  .dial-docked.mobile-tabs-hidden .mobile-tabs-restore{bottom:calc(env(safe-area-inset-bottom,0px) + var(--dial-dock-space,170px) + 4px)}
 }
+
+/* Public landing: only the header carries the brand, and no chart is needed to browse. */
+.single-card-workspace .workspace-landing:not([hidden]){display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:36px;min-height:0;max-width:1120px;margin:0 auto;padding:clamp(36px,6vw,82px) 0 28px}
+.landing-hero{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(260px,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.workspace-landing .landing-copy{max-width:680px;width:100%;text-align:left;padding:0}
+.workspace-landing .landing-copy h1{font-weight:550;line-height:1.08;font-size:clamp(36px,5.3vw,66px);max-width:660px;margin:0 0 20px;letter-spacing:-.045em;overflow-wrap:break-word}
+.landing-lead{font-size:clamp(15px,1.6vw,18px);color:var(--muted);line-height:1.7;max-width:560px;margin:0}
+.workspace-landing .landing-actions{justify-content:flex-start;gap:10px;margin-top:25px}
+.workspace-landing .landing-actions button{display:inline-flex;justify-content:center;align-items:center;min-height:48px}
+.workspace-landing .landing-actions button[hidden]{display:none}
+.landing-privacy,.landing-methods{font-size:12px;line-height:1.65;color:var(--muted);margin:12px 0 0}
+.landing-prasna{min-width:0;padding:clamp(20px,3vw,30px);border:1px solid var(--line);border-radius:12px;background:linear-gradient(140deg,var(--surface),var(--field))}
+.landing-prasna h2{font-size:clamp(23px,2.8vw,30px);font-weight:550;margin:0 0 13px}
+.landing-prasna p,.landing-feature-grid p{font-size:14px;line-height:1.65;color:var(--muted);margin:0}
+.landing-tool-link{display:inline-flex;align-items:center;justify-content:space-between;gap:14px;color:var(--accent);font-size:14px;font-weight:600;min-height:44px;margin-top:16px}
+.landing-tool-link:hover,.landing-methods a:hover{text-decoration:underline;text-underline-offset:3px}
+.landing-features{padding-top:24px;border-top:1px solid var(--line)}
+.landing-features>h2{font-size:clamp(21px,2vw,26px);font-weight:550;letter-spacing:-.025em;margin:0 0 15px}
+.landing-feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.landing-feature-grid article{min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px}
+.landing-feature-grid h3{font:550 17px/1.35 var(--body);color:var(--ink);margin:0 0 8px}
+.landing-methods{margin:0;color:var(--muted)}
+.landing-methods a{color:var(--accent)}
+.single-card-workspace:not(.workspace-started)>header{gap:12px;padding-inline:clamp(16px,3vw,32px)}
+.single-card-workspace:not(.workspace-started)>header>.header-actions{margin-left:auto}
+@media(max-width:760px){
+ .single-card-workspace .workspace-landing:not([hidden]){gap:24px;padding:32px 4px 20px}
+ .landing-hero{grid-template-columns:minmax(0,1fr);gap:24px}
+ .workspace-landing .landing-copy h1{font-size:clamp(35px,8vw,48px);margin-bottom:14px}
+ .workspace-landing .landing-actions{margin-top:20px;gap:8px}
+ .landing-feature-grid{grid-template-columns:minmax(0,1fr);gap:8px}
+ .landing-feature-grid article{padding:14px}
+ .landing-prasna{padding:20px}
+ .landing-features{padding-top:20px}
+}

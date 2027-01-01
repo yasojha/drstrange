@@ -1,12 +1,36 @@
 <!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0a1020"><meta name="description" content="Discover your North Indian kundali and explore thoughtful, plain-language Vedic astrology readings."><title>Offplane · Kundali and life timeline</title><link rel="stylesheet" href="styles.css"></head><body class="single-card-workspace">
-<header><a class="brand" href="#"><span>Offplane</span></a><a id="workspace-active-profile" class="workspace-active-profile" href="#profile-section" data-workspace-open="profiles" title="Open profiles">Guest chart</a><div class="header-actions"><nav aria-label="Main navigation"><a href="#chart-section">Your kundali</a><a href="#time-machine">Time machine</a><a href="#blind-replay">Blind Replay</a><a href="#astrocartography">Astrocartography</a><a href="#life-section">Your timeline</a><a class="prasna-tab" href="prasna.html">Prasna Kundali</a><a href="./#profile-section">Open profiles</a><a href="./signin.html" data-account-link>Sign in</a></nav><div class="language-switch" role="group" aria-label="Language">
+<header><a class="brand" href="#workspace-landing" data-workspace-home><span>Offplane</span></a><a id="workspace-active-profile" class="workspace-active-profile" href="#profile-section" data-workspace-open="profiles" title="Open profiles">Guest chart</a><div class="header-actions"><nav aria-label="Main navigation"><a href="#chart-section">Your kundali</a><a href="#time-machine">Time machine</a><a href="#blind-replay">Blind Replay</a><a href="#astrocartography">Astrocartography</a><a href="#life-section">Your timeline</a><a class="prasna-tab" href="prasna.html">Prasna Kundali</a><a href="./#profile-section">Open profiles</a><a href="./signin.html" data-account-link>Sign in</a></nav><div class="language-switch" role="group" aria-label="Language">
     <button type="button" data-language="en" lang="en" aria-label="English" aria-pressed="true">EN</button>
     <span aria-hidden="true">|</span>
     <button type="button" data-language="hi" lang="hi" aria-label="हिन्दी" aria-pressed="false">HI</button>
   </div></div></header>
-<main><section id="workspace-landing" class="workspace-landing">
- <div class="landing-copy"><p class="eyebrow">Offplane</p><h1>Explore your kundali.</h1><p class="muted">Start with your birth date, time and place, or open a saved profile.</p>
- <div class="landing-actions"><button type="button" class="primary" data-workspace-open="details">Enter birth details</button><button type="button" class="text-button" id="landing-profiles" data-workspace-open="profiles" hidden>Open profiles</button><a href="./signin.html?returnTo=%2F%23profile-section" id="landing-signin" class="text-button">Sign in</a></div></div>
+<main><section id="workspace-landing" class="workspace-landing" aria-labelledby="landing-title">
+  <div class="landing-hero">
+   <div class="landing-copy">
+    <h1 id="landing-title">Your birth chart, in perspective.</h1>
+    <p class="landing-lead">Explore Vedic astrology through your kundali, life calendar and the sky at the moment of your birth.</p>
+    <div class="landing-actions">
+     <button type="button" class="primary" id="landing-continue" data-workspace-continue hidden>Return to my chart</button>
+     <button type="button" class="primary" id="landing-details" data-workspace-open="details">Enter birth details</button>
+     <button type="button" class="text-button" id="landing-profiles" data-workspace-open="profiles" hidden>Open profiles</button>
+    </div>
+    <p class="landing-privacy">Guest calculations stay in this browser. Saved profiles require your account.</p>
+   </div>
+   <article class="landing-prasna">
+    <h2>Prasna Kundali</h2>
+    <p>Have a specific question? Cast a chart for the time and place of the question, without entering birth details.</p>
+    <a class="landing-tool-link" href="./prasna.html">Explore Prasna Kundali <span aria-hidden="true">↗</span></a>
+   </article>
+  </div>
+  <section class="landing-features" aria-labelledby="landing-features-title">
+   <h2 id="landing-features-title">Explore your kundali</h2>
+   <div class="landing-feature-grid">
+    <article><h3>Birth &amp; divisional charts</h3><p>North Indian kundali, planetary positions, strength, Bhav Chalit and divisional charts.</p></article>
+    <article><h3>Life calendar &amp; turning points</h3><p>Review past and future astrological timing windows, dashas and life signals together.</p></article>
+    <article><h3>Sky, time &amp; location</h3><p>Explore the birth sky, time machine, birth time calibration and astrocartography.</p></article>
+   </div>
+  </section>
+  <p class="landing-methods">Astrological interpretations are experimental, not established predictions. <a href="./about.html">Learn about the methods and limitations.</a></p>
  </section><section class="intro observatory-intro"><div><h1>Your kundali<span class="intro-divider">.</span></h1><p class="intro-copy">Explore your birth chart, sky and life timeline.</p></div><a class="intro-link workspace-profile-shortcut" href="#profile-section">Open profiles</a></section>
 
 
@@ -590,7 +614,7 @@
  </details>
  <p class="small map-credit">Map data by <a href="https://www.naturalearthdata.com/">Natural Earth</a></p>
 </section>
-</main><footer><a class="brand" href="#"><span>Offplane</span></a><a class="experiment-link" href="./about.html">About this experiment</a></footer>
+</main><footer><a class="experiment-link" href="./about.html">About this experiment</a></footer>
 <aside id="dial-dock" class="dial-dock" aria-label="Pinned birth time dial" hidden>
  <div class="dial-dock-heading">
   <div class="dial-dock-current"><label for="dock-time-slider">Birth time</label><strong id="dock-time-value" class="mono">12:00</strong><span id="dock-chart-summary"></span></div>

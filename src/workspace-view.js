@@ -27,7 +27,14 @@ export function setupWorkspaceView(doc=document){
   active=id;
   root.dataset.workspaceView=id;
   root.dataset.workspaceSection=destination;
-  root.classList.toggle('workspace-started',started);
+  root.classList.toggle('workspace-started',started&&id!=='workspace-landing');
+  const resume=doc.getElementById('landing-continue');
+  if(resume)resume.hidden=!started;
+  const details=doc.getElementById('landing-details');
+  if(details){
+   details.classList.toggle('primary',!started);
+   details.classList.toggle('text-button',started);
+  }
   landing.hidden=id!=='workspace-landing';
   for(const [key,card] of cards){
    card.classList.toggle('workspace-inactive',key!==id);
@@ -36,26 +43,29 @@ export function setupWorkspaceView(doc=document){
     card.dispatchEvent(new view.Event('widgetchange'));
    }
   }
-  if(history&&view.location.hash!=='#'+destination)view.history.pushState(null,'',id==='workspace-landing'?view.location.pathname:'#'+destination);
+  if(history&&view.location.hash!=='#'+destination)view.history.pushState(null,'','#'+destination);
   doc.dispatchEvent(new view.CustomEvent('workspace:viewchange',{detail:{destination,card:id,started}}));
   const section=overviewSections.includes(destination)?doc.getElementById(destination):null;
   if(section&&typeof section.scrollIntoView==='function')section.scrollIntoView({block:'start',behavior:'instant'});
   else view.scrollTo({top:0,behavior:'instant'});
-  if(focus&&id!=='workspace-landing'){
-   const card=section||cards.get(id);card.setAttribute('tabindex','-1');card.focus({preventScroll:true});
+  if(focus){
+   const target=id==='workspace-landing'?doc.getElementById('landing-title'):section||cards.get(id);
+   target?.setAttribute('tabindex','-1');target?.focus({preventScroll:true});
   }
   return true;
  }
  function start(id='workspace-overview'){
   started=true;
   const hash=workspaceDestination(view.location.hash.slice(1));
-  render(cards.has(workspaceCard(id))?id:cards.has(workspaceCard(hash))?hash:'workspace-overview');
+  render(id==='workspace-landing'||cards.has(workspaceCard(id))?id:cards.has(workspaceCard(hash))?hash:'workspace-overview');
  }
  doc.addEventListener('workspace:navigate',event=>{
   if(render(event.detail.destination))event.preventDefault();
  });
- view.addEventListener('popstate',()=>render(view.location.hash.slice(1)|| (started?'workspace-overview':'workspace-landing'),{history:false}));
- view.addEventListener('hashchange',()=>render(view.location.hash.slice(1)|| (started?'workspace-overview':'workspace-landing'),{history:false}));
+ view.addEventListener('popstate',()=>render(view.location.hash.slice(1)||'workspace-landing',{history:false}));
+ view.addEventListener('hashchange',()=>render(view.location.hash.slice(1)||'workspace-landing',{history:false}));
+ for(const link of doc.querySelectorAll('[data-workspace-home]'))link.addEventListener('click',event=>{event.preventDefault();render('workspace-landing');});
+ for(const link of doc.querySelectorAll('[data-workspace-continue]'))link.addEventListener('click',()=>{if(started)render('workspace-overview');});
  for(const link of doc.querySelectorAll('[data-overview-link]'))link.addEventListener('click',event=>{event.preventDefault();render(link.dataset.overviewLink);});
  for(const link of doc.querySelectorAll('[data-workspace-open]'))link.addEventListener('click',event=>{
   event.preventDefault();render('profile-section');
