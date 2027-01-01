@@ -37,21 +37,31 @@ export function outsidePanel(rect, x, y) {
  return x < rect.left || x > rect.right || y < rect.top || y > rect.bottom;
 }
 
-// A mobile-only scroll direction controller. Small touch jitter never toggles the bar.
-export function setupBottomTabVisibility(doc,media,bottom,restore) {
+// One mobile scroll controller for the header, icon rail and bottom tabs.
+// Keep the explicit sidebar mode unchanged while temporarily hiding navigation.
+export function setupBottomTabVisibility(doc,media,bottom,restore,{header,sidebar,onHide=()=>{}}={}) {
  const view=doc.defaultView,body=doc.body;
  const scrollPosition=()=>Math.max(0,view.scrollY||0);
  let hidden=false,lastY=scrollPosition(),travel=0;
+ const surfaces=[header,sidebar,bottom].filter(Boolean);
+ const inWorkspace=()=>!body.classList.contains('single-card-workspace')||body.classList.contains('workspace-started');
  function setHidden(next) {
   if(hidden===next)return;
   hidden=next;
   body.classList.toggle('mobile-tabs-hidden',hidden);
   restore.hidden=!hidden;
   restore.setAttribute('aria-expanded',String(!hidden));
-  if(hidden&&bottom.contains(doc.activeElement))restore.focus({preventScroll:true});
-  bottom.toggleAttribute('inert',hidden);
-  if(hidden)bottom.setAttribute('aria-hidden','true');
-  else bottom.removeAttribute('aria-hidden');
+  if(hidden&&surfaces.some(surface=>surface.contains(doc.activeElement)))restore.focus({preventScroll:true});
+  for(const surface of surfaces){
+   surface.toggleAttribute('inert',hidden);
+   if(hidden)surface.setAttribute('aria-hidden','true');
+   else surface.removeAttribute('aria-hidden');
+  }
+  if(hidden)onHide();
+  // Releasing the rail's layout space can change the scroll anchor. Rebase
+  // after layout so that change doesn't masquerade as an upward gesture.
+  lastY=scrollPosition();
+  travel=0;
  }
  function reset() {
   lastY=scrollPosition();travel=0;
@@ -60,11 +70,12 @@ export function setupBottomTabVisibility(doc,media,bottom,restore) {
  function onScroll() {
   const y=scrollPosition(),delta=y-lastY;
   lastY=y;
-  if(!media.matches||body.classList.contains('mobile-nav-open')){travel=0;return;}
+  if(!media.matches||!inWorkspace()){reset();return;}
+  if(body.classList.contains('mobile-nav-open')||doc.querySelector('dialog[open]')){travel=0;return;}
   if(y<=8){travel=0;setHidden(false);return;}
   if(!delta)return;
   travel=Math.sign(travel)===Math.sign(delta)?travel+delta:delta;
-  if(travel>=12){setHidden(true);travel=0;}
+  if(travel>=12&&y>=Math.max(12,header?.offsetHeight||0)){setHidden(true);travel=0;}
   else if(travel<=-12){setHidden(false);travel=0;}
  }
  restore.addEventListener('click',()=>{
@@ -78,6 +89,65 @@ export function setupBottomTabVisibility(doc,media,bottom,restore) {
   view.requestAnimationFrame(reset);
  });
  return {reset};
+}
+
+// A tooltip lives outside the overflow-scrolling rail, so labels are never
+// clipped by the sidebar. Long presses preview, short taps navigate.
+export function setupRailPreview(doc,rail,{holdMs=475,lingerMs=1400}={}){
+ const view=doc.defaultView;
+ const tip=doc.createElement('div');
+ tip.className='rail-preview';tip.setAttribute('role','tooltip');tip.hidden=true;
+ doc.body.append(tip);
+ let pending=null,anchor=null,suppress=null,linger=null;
+ const target=event=>event.target.closest?.('a[data-destination]');
+ function cancelHold(){if(pending)view.clearTimeout(pending.timer);pending=null;}
+ function dismiss(){cancelHold();view.clearTimeout(linger);anchor=null;tip.hidden=true;}
+ function show(link){
+  if(!link||rail.hidden||rail.closest('[inert]'))return;
+  view.clearTimeout(linger);
+  anchor=link;tip.textContent=link.getAttribute('aria-label')||link.textContent.trim();
+  const rect=link.getBoundingClientRect();
+  tip.hidden=false;
+  tip.style.left=Math.max(8,Math.min(rect.right+8,view.innerWidth-tip.offsetWidth-8))+'px';
+  tip.style.top=Math.max(8,Math.min(rect.top+(rect.height-tip.offsetHeight)/2,view.innerHeight-tip.offsetHeight-8))+'px';
+ }
+ function activate(link){suppress=link;show(link);}
+ rail.addEventListener('pointerdown',event=>{
+  const link=target(event);
+  if(!link||event.isPrimary===false||event.button!==0)return;
+  dismiss();suppress=null;
+  if(event.pointerType==='mouse')return;
+  pending={link,id:event.pointerId,x:event.clientX,y:event.clientY,timer:view.setTimeout(()=>activate(link),holdMs)};
+ });
+ doc.addEventListener('pointermove',event=>{
+  if(pending?.id===event.pointerId&&Math.hypot(event.clientX-pending.x,event.clientY-pending.y)>10)dismiss();
+ },{passive:true});
+ for(const type of ['pointerup','pointercancel'])doc.addEventListener(type,event=>{
+  if(pending?.id!==event.pointerId)return;
+  cancelHold();
+  if(anchor)linger=view.setTimeout(dismiss,lingerMs);
+ },{passive:true});
+ rail.addEventListener('contextmenu',event=>{
+  const link=target(event);
+  if(!link||(!pending&&suppress!==link))return;
+  event.preventDefault();
+  if(pending){activate(link);cancelHold();linger=view.setTimeout(dismiss,lingerMs);}
+ });
+ rail.addEventListener('click',event=>{
+  const link=target(event);
+  if(link&&link===suppress&&(event.detail!==0||event.pointerType)){
+   event.preventDefault();event.stopImmediatePropagation();suppress=null;
+  }else dismiss();
+ },true);
+ rail.addEventListener('pointerover',event=>{if(event.pointerType==='mouse')show(target(event));});
+ rail.addEventListener('pointerout',event=>{if(event.pointerType==='mouse'&&!target(event)?.contains(event.relatedTarget))dismiss();});
+ rail.addEventListener('focusin',event=>{const link=target(event);if(link?.matches(':focus-visible'))show(link);});
+ rail.addEventListener('focusout',dismiss);
+ doc.addEventListener('pointerdown',event=>{if(!rail.contains(event.target)){dismiss();suppress=null;}},true);
+ doc.addEventListener('keydown',event=>{if(event.key==='Escape')dismiss();});
+ view.addEventListener('scroll',dismiss,{capture:true,passive:true});
+ view.addEventListener('resize',dismiss);
+ return {dismiss,tip};
 }
 
 export function setupMobileNavigation(doc = document, media = window.matchMedia(MOBILE_NAV_QUERY)) {
@@ -143,24 +213,26 @@ export function setupMobileNavigation(doc = document, media = window.matchMedia(
   if(page&&view.location.pathname.endsWith(id))link.setAttribute('aria-current','page');
   return link;
  }
- for(const destination of RAIL_DESTINATIONS)rail.append(quickLink(destination));
+ for(const destination of RAIL_DESTINATIONS){const link=quickLink(destination);link.removeAttribute('title');rail.append(link);}
  for(const [destination,label] of MOBILE_TABS)bottom.append(quickLink(destination,label));
  const restoreTabs=doc.createElement('button');
  restoreTabs.type='button';restoreTabs.className='mobile-tabs-restore';restoreTabs.hidden=true;
- restoreTabs.setAttribute('aria-controls',bottom.id);
+ header.id ||= 'workspace-header';
+ sidebar.id='workspace-sidebar';
+ restoreTabs.setAttribute('aria-controls',header.id+' '+sidebar.id+' '+bottom.id);
  restoreTabs.setAttribute('aria-expanded','true');
- restoreTabs.setAttribute('aria-label','Show bottom navigation');
- restoreTabs.title='Show bottom navigation';
+ restoreTabs.setAttribute('aria-label','Show navigation');
+ restoreTabs.title='Show navigation';
  const restoreIcon=doc.createElementNS('http://www.w3.org/2000/svg','svg');
  restoreIcon.setAttribute('viewBox','0 0 24 24');restoreIcon.setAttribute('aria-hidden','true');
  const restorePath=doc.createElementNS(restoreIcon.namespaceURI,'path');
  restorePath.setAttribute('d','M4 15h16M4 19h16m-13-9 5-5 5 5');
  restoreIcon.append(restorePath);restoreTabs.append(restoreIcon);
  doc.body.append(sidebar,bottom,restoreTabs);
- const bottomVisibility=setupBottomTabVisibility(doc,media,bottom,restoreTabs);
+ const railPreview=setupRailPreview(doc,rail);
+ const bottomVisibility=setupBottomTabVisibility(doc,media,bottom,restoreTabs,{header,sidebar,onHide:railPreview.dismiss});
  dialog.id = 'mobile-navigation-drawer'; dialog.className = 'mobile-nav-drawer';
  dialog.setAttribute('aria-labelledby', 'mobile-navigation-title');
- sidebar.id='workspace-sidebar';
  const toggle = doc.createElement('button'); toggle.type = 'button'; toggle.className = 'mobile-nav-toggle';
  toggle.setAttribute('aria-controls', sidebar.id+' '+dialog.id);
  const toggleIcon=doc.createElementNS('http://www.w3.org/2000/svg','svg');
@@ -177,6 +249,8 @@ export function setupMobileNavigation(doc = document, media = window.matchMedia(
  let mode='minimised',base=mode;
  function setMode(next){
   if(!(next in SIDEBAR_NEXT))return;
+  railPreview.dismiss();
+  bottomVisibility.reset();
   if(next!=='expanded')base=next;
   mode=next;
   doc.body.dataset.sidebarMode=mode;
@@ -232,8 +306,9 @@ export function setupMobileNavigation(doc = document, media = window.matchMedia(
    expand(selected.target);
    view.history.pushState(null, '', link.hash);
    selected.target.setAttribute('tabindex', '-1'); selected.target.focus({preventScroll: true});
-   selected.target.scrollIntoView({behavior: view.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start'});
+   selected.target.scrollIntoView({behavior: media.matches||view.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start'});
    setActive(selected.link);
+   bottomVisibility.reset();
   }
  }
  for(const container of [nav,rail,bottom])container.addEventListener('click',navigate);

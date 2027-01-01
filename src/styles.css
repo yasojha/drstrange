@@ -1541,3 +1541,17 @@ body.sidebar-ready[data-sidebar-mode=expanded]{--sidebar-width:248px}
 /* Keep the new horizon control compact beside the existing event filters. */
 .calendar-filters>label[for="calendar-horizon"]{margin:0;font-size:.8rem;color:var(--muted)}
 #calendar-horizon{width:auto;max-width:100%;margin:0;font-size:.875rem;padding:9px 12px}
+
+
+/* Mini rail labels float outside the clipped scrolling sidebar. */
+.rail-preview:not([hidden]){position:fixed;z-index:60;max-width:min(240px,calc(100vw - 16px));padding:8px 12px;border:1px solid var(--line);border-radius:7px;background:var(--soft);color:var(--ink);font:550 12px/1.4 var(--body);box-shadow:0 4px 16px #0008;pointer-events:none;overflow-wrap:anywhere}
+.quick-rail a{touch-action:pan-y;-webkit-touch-callout:none;user-select:none}
+@media(max-width:760px){
+ .sidebar-ready>header{transition:transform .18s ease,visibility .18s}
+ .sidebar-ready.mobile-tabs-hidden>header{transform:translateY(-100%);visibility:hidden;pointer-events:none}
+ body.sidebar-ready.mobile-tabs-hidden[data-sidebar-mode=minimised],
+ body.sidebar-ready.mobile-tabs-hidden[data-sidebar-mode=expanded][data-sidebar-base=minimised]{--sidebar-width:0px;padding-left:0}
+ .sidebar-ready.mobile-tabs-hidden[data-sidebar-mode=minimised] .app-sidebar{visibility:hidden;pointer-events:none}
+ .sidebar-ready.mobile-tabs-hidden[data-sidebar-mode=minimised]>main{padding-inline:12px}
+ html:has(body.sidebar-ready.mobile-tabs-hidden){scroll-padding-top:8px}
+}

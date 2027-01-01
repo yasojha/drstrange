@@ -988,4 +988,5 @@ Early learning|प्रारंभिक सीख
 Family environment|पारिवारिक वातावरण
 Later-life transition|उत्तर जीवन में बदलाव
 Life signals use independent age ranges, not the calendar horizon. Windows are traditional interpretations, not predictions of outcomes.|जीवन संकेत स्वतंत्र आयु सीमाओं पर आधारित हैं, कैलेंडर अवधि पर नहीं। ये पारंपरिक व्याख्याएँ हैं, निश्चित भविष्यवाणी नहीं।
+Show navigation|नेविगेशन दिखाएँ
 `;
