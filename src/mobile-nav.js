@@ -37,35 +37,47 @@ export function outsidePanel(rect, x, y) {
  return x < rect.left || x > rect.right || y < rect.top || y > rect.bottom;
 }
 
-// One mobile scroll controller for the header, icon rail and bottom tabs.
-// Keep the explicit sidebar mode unchanged while temporarily hiding navigation.
-export function setupBottomTabVisibility(doc,media,bottom,restore,{header,sidebar,onHide=()=>{}}={}) {
+// The header and tabs follow scroll direction; the rail stays tucked away
+// until explicitly restored. The user's chosen sidebar mode is unchanged.
+export function setupBottomTabVisibility(doc,media,bottom,restore,{header,sidebar,restoreSidebar,onHide=()=>{}}={}) {
  const view=doc.defaultView,body=doc.body;
  const scrollPosition=()=>Math.max(0,view.scrollY||0);
- let hidden=false,lastY=scrollPosition(),travel=0;
- const surfaces=[header,sidebar,bottom].filter(Boolean);
+ let hidden=false,sidebarHidden=false,lastY=scrollPosition(),travel=0;
+ const surfaces=[header,bottom].filter(Boolean);
  const inWorkspace=()=>!body.classList.contains('single-card-workspace')||body.classList.contains('workspace-started');
+ function setSurfaceHidden(surface,next) {
+  surface.toggleAttribute('inert',next);
+  if(next)surface.setAttribute('aria-hidden','true');
+  else surface.removeAttribute('aria-hidden');
+ }
+ function rebase(){lastY=scrollPosition();travel=0;}
  function setHidden(next) {
   if(hidden===next)return;
   hidden=next;
+  const hadFocus=surfaces.some(surface=>surface.contains(doc.activeElement));
   body.classList.toggle('mobile-tabs-hidden',hidden);
   restore.hidden=!hidden;
   restore.setAttribute('aria-expanded',String(!hidden));
-  if(hidden&&surfaces.some(surface=>surface.contains(doc.activeElement)))restore.focus({preventScroll:true});
-  for(const surface of surfaces){
-   surface.toggleAttribute('inert',hidden);
-   if(hidden)surface.setAttribute('aria-hidden','true');
-   else surface.removeAttribute('aria-hidden');
-  }
-  if(hidden)onHide();
-  // Releasing the rail's layout space can change the scroll anchor. Rebase
-  // after layout so that change doesn't masquerade as an upward gesture.
-  lastY=scrollPosition();
-  travel=0;
+  if(hidden&&hadFocus)restore.focus({preventScroll:true});
+  for(const surface of surfaces)setSurfaceHidden(surface,hidden);
+  rebase();
  }
- function reset() {
-  lastY=scrollPosition();travel=0;
-  setHidden(false);
+ function setSidebarHidden(next) {
+  if(!sidebar||!restoreSidebar||sidebarHidden===next)return;
+  sidebarHidden=next;
+  const hadFocus=sidebar.contains(doc.activeElement);
+  body.classList.toggle('mobile-sidebar-hidden',next);
+  restoreSidebar.hidden=!next;
+  restoreSidebar.setAttribute('aria-expanded',String(!next));
+  if(next&&hadFocus)restoreSidebar.focus({preventScroll:true});
+  setSurfaceHidden(sidebar,next);
+  if(next)onHide();
+  // Releasing the rail's layout space can change the document scroll anchor.
+  rebase();
+ }
+ function reset({showSidebar=false}={}) {
+  rebase();setHidden(false);
+  if(showSidebar||!media.matches||!inWorkspace())setSidebarHidden(false);
  }
  function onScroll() {
   const y=scrollPosition(),delta=y-lastY;
@@ -75,18 +87,26 @@ export function setupBottomTabVisibility(doc,media,bottom,restore,{header,sideba
   if(y<=8){travel=0;setHidden(false);return;}
   if(!delta)return;
   travel=Math.sign(travel)===Math.sign(delta)?travel+delta:delta;
-  if(travel>=12&&y>=Math.max(12,header?.offsetHeight||0)){setHidden(true);travel=0;}
-  else if(travel<=-12){setHidden(false);travel=0;}
+  if(travel>=12&&y>=Math.max(12,header?.offsetHeight||0)){
+   setHidden(true);
+   if(body.dataset.sidebarMode==='minimised')setSidebarHidden(true);
+   travel=0;
+  }else if(travel<=-12){setHidden(false);travel=0;}
  }
  restore.addEventListener('click',()=>{
   reset();
   (bottom.querySelector('[aria-current]')||bottom.querySelector('a'))?.focus({preventScroll:true});
  });
+ restoreSidebar?.addEventListener('click',()=>{
+  if(!sidebarHidden)return;
+  setSidebarHidden(false);
+  (sidebar.querySelector('.quick-rail [aria-current]')||sidebar.querySelector('.quick-rail a')||sidebar.querySelector('a'))?.focus({preventScroll:true});
+ });
  view.addEventListener('scroll',onScroll,{passive:true});
- // Navigation jumps are not a user scrolling gesture.
+ // Navigation jumps restore the header/tabs, not a tucked-away sidebar.
  doc.addEventListener('workspace:viewchange',()=>{
   reset();
-  view.requestAnimationFrame(reset);
+  view.requestAnimationFrame(()=>reset());
  });
  return {reset};
 }
@@ -219,7 +239,7 @@ export function setupMobileNavigation(doc = document, media = window.matchMedia(
  restoreTabs.type='button';restoreTabs.className='mobile-tabs-restore';restoreTabs.hidden=true;
  header.id ||= 'workspace-header';
  sidebar.id='workspace-sidebar';
- restoreTabs.setAttribute('aria-controls',header.id+' '+sidebar.id+' '+bottom.id);
+ restoreTabs.setAttribute('aria-controls',header.id+' '+bottom.id);
  restoreTabs.setAttribute('aria-expanded','true');
  restoreTabs.setAttribute('aria-label','Show navigation');
  restoreTabs.title='Show navigation';
@@ -228,9 +248,18 @@ export function setupMobileNavigation(doc = document, media = window.matchMedia(
  const restorePath=doc.createElementNS(restoreIcon.namespaceURI,'path');
  restorePath.setAttribute('d','M4 15h16M4 19h16m-13-9 5-5 5 5');
  restoreIcon.append(restorePath);restoreTabs.append(restoreIcon);
- doc.body.append(sidebar,bottom,restoreTabs);
+ const restoreSidebar=doc.createElement('button');
+ restoreSidebar.type='button';restoreSidebar.className='mobile-sidebar-restore';restoreSidebar.hidden=true;
+ restoreSidebar.setAttribute('aria-controls',sidebar.id);
+ restoreSidebar.setAttribute('aria-expanded','true');
+ restoreSidebar.setAttribute('aria-label','Show sidebar');
+ restoreSidebar.title='Show sidebar';
+ const sidebarArrow=restoreIcon.cloneNode(true);
+ sidebarArrow.querySelector('path').setAttribute('d','m9 5 7 7-7 7');
+ restoreSidebar.append(sidebarArrow);
+ doc.body.append(sidebar,bottom,restoreTabs,restoreSidebar);
  const railPreview=setupRailPreview(doc,rail);
- const bottomVisibility=setupBottomTabVisibility(doc,media,bottom,restoreTabs,{header,sidebar,onHide:railPreview.dismiss});
+ const bottomVisibility=setupBottomTabVisibility(doc,media,bottom,restoreTabs,{header,sidebar,restoreSidebar,onHide:railPreview.dismiss});
  dialog.id = 'mobile-navigation-drawer'; dialog.className = 'mobile-nav-drawer';
  dialog.setAttribute('aria-labelledby', 'mobile-navigation-title');
  const toggle = doc.createElement('button'); toggle.type = 'button'; toggle.className = 'mobile-nav-toggle';
@@ -250,7 +279,7 @@ export function setupMobileNavigation(doc = document, media = window.matchMedia(
  function setMode(next){
   if(!(next in SIDEBAR_NEXT))return;
   railPreview.dismiss();
-  bottomVisibility.reset();
+  bottomVisibility.reset({showSidebar:true});
   if(next!=='expanded')base=next;
   mode=next;
   doc.body.dataset.sidebarMode=mode;
@@ -364,6 +393,6 @@ export function setupMobileNavigation(doc = document, media = window.matchMedia(
  }
  schedule();
  if(typeof view.fetch==='function')readAccountSession().then(session=>renderAccountLinks(doc,session.user)).catch(()=>{});
- return {dialog, toggle, dismiss, sidebar, rail, bottom, restoreTabs, setMode, get mode(){return mode;}};
+ return {dialog, toggle, dismiss, sidebar, rail, bottom, restoreTabs, restoreSidebar, setMode, get mode(){return mode;}};
 }
 if (typeof document !== 'undefined') setupMobileNavigation();

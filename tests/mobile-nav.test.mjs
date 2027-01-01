@@ -27,7 +27,7 @@ test('backdrop dismissal detects outside panel without closing on drawer whitesp
  assert.equal(outsidePanel(rect,389,839),false);
 });
 test('menu labels are available in Hindi',()=>{
- for(const label of ['Navigation','Open navigation menu','Close navigation menu','Open profiles','Quick navigation','Bottom navigation','Show bottom navigation','Show navigation','Sky','Timeline','Profile','Overview','Show icon sidebar','Expand sidebar','Hide sidebar','Your birth chart, in perspective.','Explore Prasna Kundali','Return to my chart']){
+ for(const label of ['Navigation','Open navigation menu','Close navigation menu','Open profiles','Quick navigation','Bottom navigation','Show bottom navigation','Show navigation','Show sidebar','Sky','Timeline','Profile','Overview','Show icon sidebar','Expand sidebar','Hide sidebar','Your birth chart, in perspective.','Explore Prasna Kundali','Return to my chart']){
   assert.notEqual(translateText(label,'hi'),label);
  }
 });
@@ -96,6 +96,9 @@ test('one full drawer and both quick navigation surfaces use the same destinatio
   assert.equal(window.location.hash,'#profile-section');
   assert.equal(ui.bottom.lastElementChild.getAttribute('aria-current'),'location');
   assert.equal(ui.mode,'minimised');assert.equal(ui.rail.hidden,false);
+  assert.equal(ui.restoreSidebar.hidden,true);
+  assert.equal(ui.restoreSidebar.getAttribute('aria-controls'),ui.sidebar.id);
+  assert.ok(!ui.restoreTabs.getAttribute('aria-controls').split(' ').includes(ui.sidebar.id));
   assert.equal(ui.toggle.querySelector('path').getAttribute('d'),SIDEBAR_ICONS.minimised);
   ui.toggle.click();assert.equal(ui.dialog.open,true);
   ui.toggle.click();assert.equal(ui.mode,'collapsed');assert.equal(ui.dialog.open,false);
@@ -196,30 +199,42 @@ test('mobile tabs hide on downward scroll, show on upward scroll or restore tap,
 });
 
 
-test('mobile scroll hides all navigation surfaces without changing sidebar mode or trapping the landing page',()=>{
- const dom=new JSDOM('<body class="sidebar-ready single-card-workspace" data-sidebar-mode="minimised"><header><button>Menu</button></header><aside id="rail"></aside><nav id="tabs"><a href="#one">One</a></nav><button id="restore" hidden>Show navigation</button></body>',{url:'https://example.test',pretendToBeVisual:true});
+test('mobile sidebar stays hidden through scroll-up, top and navigation until the left arrow restores it',()=>{
+ const dom=new JSDOM('<body class="sidebar-ready single-card-workspace" data-sidebar-mode="minimised"><header><button>Menu</button></header><aside id="rail"><a href="#one">One</a></aside><nav id="tabs"><a href="#one">One</a></nav><button id="restore" hidden>Show navigation</button><button id="restore-sidebar" hidden>Show sidebar</button></body>',{url:'https://example.test',pretendToBeVisual:true});
  const {window}=dom,doc=window.document,media={matches:true};
- const header=doc.querySelector('header'),sidebar=doc.querySelector('aside'),bottom=doc.querySelector('nav'),restore=doc.querySelector('#restore');
+ const header=doc.querySelector('header'),sidebar=doc.querySelector('aside'),bottom=doc.querySelector('nav'),restore=doc.querySelector('#restore'),restoreSidebar=doc.querySelector('#restore-sidebar');
  Object.defineProperty(header,'offsetHeight',{value:60});
  let hides=0;
- const controller=setupBottomTabVisibility(doc,media,bottom,restore,{header,sidebar,onHide:()=>hides++});
+ const controller=setupBottomTabVisibility(doc,media,bottom,restore,{header,sidebar,restoreSidebar,onHide:()=>hides++});
  const scroll=y=>{Object.defineProperty(window,'scrollY',{configurable:true,value:y});window.dispatchEvent(new window.Event('scroll'));};
  const hidden=()=>doc.body.classList.contains('mobile-tabs-hidden');
+ const railHidden=()=>doc.body.classList.contains('mobile-sidebar-hidden');
  try{
-  scroll(100);assert.equal(hidden(),false);
+  scroll(100);assert.equal(hidden(),false);assert.equal(railHidden(),false);
   doc.body.classList.add('workspace-started');scroll(0);scroll(30);assert.equal(hidden(),false);
   header.querySelector('button').focus();scroll(75);assert.equal(hidden(),true);
   assert.equal(doc.activeElement,restore);assert.equal(hides,1);
   for(const surface of [header,sidebar,bottom]){assert.equal(surface.hasAttribute('inert'),true);assert.equal(surface.getAttribute('aria-hidden'),'true');}
-  assert.equal(doc.body.dataset.sidebarMode,'minimised');
-  restore.click();assert.equal(hidden(),false);
-  for(const surface of [header,sidebar,bottom]){assert.equal(surface.hasAttribute('inert'),false);assert.equal(surface.hasAttribute('aria-hidden'),false);}
-  doc.body.classList.add('mobile-nav-open');scroll(110);assert.equal(hidden(),false);
-  doc.body.classList.remove('mobile-nav-open');scroll(130);assert.equal(hidden(),true);
-  scroll(115);assert.equal(hidden(),false);
-  doc.body.dataset.sidebarMode='collapsed';scroll(150);assert.equal(hidden(),true);
-  controller.reset();assert.equal(hidden(),false);assert.equal(doc.body.dataset.sidebarMode,'collapsed');
-  media.matches=false;scroll(200);assert.equal(hidden(),false);
+  assert.equal(doc.body.dataset.sidebarMode,'minimised');assert.equal(restoreSidebar.hidden,false);
+  scroll(60);assert.equal(hidden(),false);assert.equal(railHidden(),true);
+  scroll(0);assert.equal(railHidden(),true);
+  doc.dispatchEvent(new window.Event('workspace:viewchange'));assert.equal(railHidden(),true);
+  scroll(100);restore.click();assert.equal(hidden(),false);assert.equal(railHidden(),true);
+  assert.equal(sidebar.hasAttribute('inert'),true);
+  for(const surface of [header,bottom]){assert.equal(surface.hasAttribute('inert'),false);assert.equal(surface.hasAttribute('aria-hidden'),false);}
+  restoreSidebar.click();assert.equal(railHidden(),false);assert.equal(restoreSidebar.hidden,true);
+  assert.equal(sidebar.hasAttribute('inert'),false);assert.equal(doc.activeElement,sidebar.querySelector('a'));
+  doc.body.classList.add('mobile-nav-open');scroll(110);assert.equal(hidden(),false);assert.equal(railHidden(),false);
+  doc.body.classList.remove('mobile-nav-open');scroll(130);assert.equal(hidden(),true);assert.equal(railHidden(),true);
+  restoreSidebar.click();assert.equal(hidden(),true);assert.equal(railHidden(),false);
+  scroll(150);assert.equal(railHidden(),true);assert.equal(hides,3);
+  controller.reset({showSidebar:true});assert.equal(hidden(),false);assert.equal(railHidden(),false);
+  doc.body.dataset.sidebarMode='collapsed';scroll(180);assert.equal(hidden(),true);assert.equal(railHidden(),false);
+  controller.reset({showSidebar:true});assert.equal(doc.body.dataset.sidebarMode,'collapsed');
+  doc.body.dataset.sidebarMode='minimised';scroll(200);assert.equal(railHidden(),true);
+  media.matches=false;controller.reset();assert.equal(hidden(),false);assert.equal(railHidden(),false);assert.equal(restoreSidebar.hidden,true);
+  media.matches=true;scroll(250);assert.equal(railHidden(),true);
+  doc.body.classList.remove('workspace-started');controller.reset();assert.equal(railHidden(),false);assert.equal(restoreSidebar.hidden,true);
  }finally{dom.window.close();}
 });
 
