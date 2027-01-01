@@ -205,6 +205,9 @@ Divisional kundalis|वर्ग कुंडलियाँ
 Explore traditional chart divisions from the same birth longitude and time.|एक ही जन्मकाल और ग्रह देशांतर से पारंपरिक वर्ग कुंडलियाँ देखें।
 Birth time is unknown. These charts are previews; even a few minutes can change a divisional Lagna.|जन्म समय अज्ञात है। ये कुंडलियाँ केवल पूर्वावलोकन हैं; कुछ मिनटों में भी वर्ग लग्न बदल सकता है।
 Chart division|वर्ग कुंडली
+D2 · Hora|D2 · होरा
+Wealth and resources (traditional theme)|धन और संसाधन (पारंपरिक विषय)
+Classical Sun–Moon Hora: odd signs map 0–15° to Leo and 15–30° to Cancer; even signs reverse this. Only Cancer and Leo appear.|पारंपरिक सूर्य–चंद्र होरा: विषम राशियों में 0–15° सिंह और 15–30° कर्क में जाते हैं; सम राशियों में क्रम उलटा होता है। केवल कर्क और सिंह दिखते हैं।
 D3 · Drekkana|D3 · द्रेष्काण
 D4 · Chaturthamsha|D4 · चतुर्थांश
 Siblings and co-born relations|भाई-बहन और सहोदर संबंध

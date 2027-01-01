@@ -23,12 +23,16 @@ test('divisional viewer responds to selection, birth-time change and unknown sta
  assert.deepEqual(headings,['Placement','D1',...VARGAS.map(v=>'D'+v.id)]);
  const lagnaCells=[...root.querySelector('#varga-comparison tr').children].map(e=>e.textContent);
  assert.deepEqual(lagnaCells,['Lagna',SIGNS[natal.ascSign],...VARGAS.map(v=>SIGNS[divisionalChart(natal,v.id).ascSign])]);
- for(const id of [3,4,7,10,12]){
+ for(const id of [2,3,4,7,10,12]){
   select.value=String(id);select.dispatchEvent(new dom.window.Event('change'));
   assert.equal(root.querySelector('#varga-lagna').textContent,SIGNS[divisionalChart(natal,id).ascSign]);
   assert.equal(root.querySelectorAll('#varga-chart svg polygon').length,12);
   const mapping=root.querySelector('#varga-mapping');
-  assert.equal(mapping.hidden,![3,4].includes(id));
+  assert.equal(mapping.hidden,![2,3,4].includes(id));
+  if(id===2){
+   assert.match(mapping.textContent,/Only Cancer and Leo/);
+   assert.ok(divisionalChart(natal,2).planets.every(p=>[3,4].includes(p.sign)));
+  }
   assert.equal(root.querySelector('#varga-source').getAttribute('href'),'https://www.siva.sh/brihat-parashara-hora-shastra/'+VARGAS.find(v=>v.id===id).verse);
  }
  natal=calculate({...input,time:'12:20'},A);view.update(natal,input,A);
