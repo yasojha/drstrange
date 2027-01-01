@@ -1,6 +1,18 @@
 // English source copy and its Hindi translation. Brand and profile names retain their spelling.
 export const labels = `
-Compare D1 and D9 sign dignity and the classical Uchcha, Dig and Naisargika Bala components.|D1 और D9 की राशि स्थिति तथा शास्त्रीय उच्च, दिग् और नैसर्गिक बल की तुलना करें।
+Compare D1 and D9 dignity and separate classical Shadbala components.|D1 और D9 की राशि स्थिति तथा शास्त्रीय षड्बल के अलग-अलग घटकों की तुलना करें।
+Ojayugma Bala · sign parity strength|ओजयुग्म बल · सम-विषम राशि बल
+Moon and Venus receive 15 Virupas in an even-numbered sign; Sun, Mars, Mercury, Jupiter and Saturn in an odd-numbered sign. Apply the rule separately to D1 and D9 for a maximum of 30 Virupas.|चंद्र और शुक्र को सम राशि में 15 विरूप मिलते हैं; सूर्य, मंगल, बुध, गुरु और शनि को विषम राशि में। D1 और D9 में अलग-अलग गणना से अधिकतम 30 विरूप मिलते हैं।
+Sign parity strength table|सम-विषम राशि बल तालिका
+Preferred parity|अनुकूल राशि क्रम
+D1 · sign and strength|D1 · राशि और बल
+D9 · sign and strength|D9 · राशि और बल
+Ojayugma Bala (Virupas)|ओजयुग्म बल (विरूप)
+Ojayugma Bala|ओजयुग्म बल
+Odd sign|विषम राशि
+Even sign|सम राशि
+Aries is sign 1 (odd); Taurus is sign 2 (even). This component is not total Shadbala or a prediction score.|मेष पहली (विषम) और वृषभ दूसरी (सम) राशि है। यह पूरा षड्बल या भविष्यवाणी स्कोर नहीं है।
+BPHS 27.5|बृहत् पाराशर होरा शास्त्र 27.5
 Birth time is unknown. Exact degrees, Navamsha placements and directional strength may change after calibration.|जन्म समय अज्ञात है। समय मिलाने पर ग्रहों के अंश, नवांश और दिग् बल बदल सकते हैं।
 Directional and natural strength|दिग् बल और नैसर्गिक बल
 Dig Bala responds to the exact birth angles. Naisargika Bala is a fixed traditional value for each of the seven classical planets.|दिग् बल जन्मकाल के सटीक कोणों पर निर्भर है। सात शास्त्रीय ग्रहों का नैसर्गिक बल एक निश्चित पारंपरिक मान है।
