@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import {calendarHorizons,completedAge,defaultHorizon,eligibleAge,horizonEnd,supportedEnd} from '../src/life-horizons.js';
-import {buildLifeWindows} from '../src/windows.js';
+import {buildLifeWindows,minimumLifeWindowScore} from '../src/windows.js';
 import {buildDashboard} from '../src/dashboard.js';
 import {buildLifeHistory} from '../src/history.js';
 const ctx={Date};vm.createContext(ctx);vm.runInContext(fs.readFileSync(new URL('../src/vendor/astronomy.js',import.meta.url),'utf8'),ctx);const A=ctx.Astronomy;
@@ -15,6 +15,9 @@ for(const [name,date,age,defaultRange] of [['infant','2025-12-03',1,'lifetime'],
   assert.equal(completedAge(birth,now),age);
   assert.equal(defaultHorizon(age),defaultRange);
   const report=buildLifeWindows(input,A,{asOf:now});
+  assert.equal(report.minimumScore,4);
+  const lifeTypes=new Set([...Object.keys(report.signalGroups),...Object.keys(report.signalMilestones)]);
+  assert.ok(report.events.filter(e=>lifeTypes.has(e.type)).every(e=>e.score>=minimumLifeWindowScore));
   assert.equal(+report.to,+horizonEnd(birth,now,'lifetime'));
   assert.ok(report.events.length>0);
   for(const horizon of calendarHorizons){
@@ -30,6 +33,7 @@ for(const [name,date,age,defaultRange] of [['infant','2025-12-03',1,'lifetime'],
   // Every summary candidate is present in the canonical lifetime timeline
   // and every shorter view is a projection of that same event set.
   for(const event of [...Object.values(report.signalGroups).flat(),...Object.values(report.signalMilestones).flat()]){
+   assert.ok(event.score>=minimumLifeWindowScore,event.id);
    assert.ok(report.events.some(e=>e.id===event.id&&+e.start===+event.start&&e.score===event.score),event.id);
   }
   for(const horizon of calendarHorizons){
@@ -49,15 +53,15 @@ for(const [name,date,age,defaultRange] of [['infant','2025-12-03',1,'lifetime'],
    assert.equal(buildLifeHistory(input,A,{asOf:now}).events.length,0);
    const dashboard=buildDashboard({annualSeries:[],from:now,to:report.to},report);
    assert.ok(dashboard.marriage&&dashboard.marriage.era==='future');
-   assert.equal(dashboard.marriage.start.getUTCFullYear(),2045);
+   assert.equal(dashboard.marriage.start.getUTCFullYear(),2048);
    assert.equal(dashboard.marriage.signalLevel,'Mid');
-   assert.equal(dashboard.marriageWindows.length,25);
+   assert.equal(dashboard.marriageWindows.length,5);
    for(const horizon of calendarHorizons){
     const view=report.calendarViews[horizon];
     const expected=dashboard.marriageWindows.filter(e=>e.start<view.to).map(e=>e.id);
     assert.deepEqual(view.events.filter(e=>e.type==='marriage'&&e.era==='future').map(e=>e.id),expected);
    }
-   assert.ok(dashboard.marriageWindows.some(e=>e.nextWindowAfterGap&&e.start.getUTCFullYear()===2050&&e.nextWindowAfterGap.getUTCFullYear()===2056));
+   assert.ok(dashboard.marriageWindows.some(e=>e.nextWindowAfterGap&&e.start.getUTCFullYear()===2048&&e.nextWindowAfterGap.getUTCFullYear()===2056));
    assert.ok(!dashboard.marriageWindows.at(-1).nextWindowAfterGap);
 
   }

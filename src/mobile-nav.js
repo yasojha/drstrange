@@ -37,47 +37,72 @@ export function outsidePanel(rect, x, y) {
  return x < rect.left || x > rect.right || y < rect.top || y > rect.bottom;
 }
 
-// The header and tabs follow scroll direction; the rail stays tucked away
-// until explicitly restored. The user's chosen sidebar mode is unchanged.
-export function setupBottomTabVisibility(doc,media,bottom,restore,{header,sidebar,restoreSidebar,onHide=()=>{},sidebarRestoreGraceMs=3000,now=()=>doc.defaultView.performance.now()}={}) {
+// The tabs follow scroll direction. A visible sidebar always keeps the compact
+// header available; once tucked away it stays hidden until explicitly restored.
+export function setupBottomTabVisibility(doc,media,bottom,restore,{
+ header,sidebar,restoreSidebar,onHide=()=>{},onRestoreCollapsed=()=>{},
+ sidebarRestoreGraceMs=10000,now=()=>doc.defaultView.performance.now()
+}={}) {
  const view=doc.defaultView,body=doc.body;
  const scrollPosition=()=>Math.max(0,view.scrollY||0);
- let hidden=false,sidebarHidden=false,lastY=scrollPosition(),travel=0,sidebarProtectedUntil=0;
- const surfaces=[header,bottom].filter(Boolean);
+ let hidden=false,headerHidden=false,sidebarHidden=false,lastY=scrollPosition(),travel=0,sidebarProtectedUntil=0;
  const inWorkspace=()=>!body.classList.contains('single-card-workspace')||body.classList.contains('workspace-started');
+ const sidebarVisible=()=>Boolean(sidebar&&inWorkspace()&&body.dataset.sidebarMode!=='collapsed'&&!sidebarHidden);
  function setSurfaceHidden(surface,next) {
+  if(!surface)return;
   surface.toggleAttribute('inert',next);
   if(next)surface.setAttribute('aria-hidden','true');
   else surface.removeAttribute('aria-hidden');
  }
  function rebase(){lastY=scrollPosition();travel=0;}
+ function syncHeader(){
+  const next=Boolean(media.matches&&inWorkspace()&&hidden&&!sidebarVisible());
+  if(headerHidden===next)return;
+  headerHidden=next;
+  if(next&&header?.contains(doc.activeElement))restore.focus({preventScroll:true});
+  body.classList.toggle('mobile-header-hidden',next);
+  setSurfaceHidden(header,next);
+ }
+ function syncSidebarRestore(){
+  if(!restoreSidebar)return;
+  const needsRestore=inWorkspace()&&(body.dataset.sidebarMode==='collapsed'||(media.matches&&sidebarHidden));
+  restoreSidebar.hidden=!needsRestore;
+  restoreSidebar.setAttribute('aria-expanded',String(!needsRestore));
+ }
+ function protectSidebar(){
+  if(sidebarVisible())sidebarProtectedUntil=now()+sidebarRestoreGraceMs;
+ }
  function setHidden(next) {
-  if(hidden===next)return;
+  if(hidden===next){syncHeader();return;}
   hidden=next;
-  const hadFocus=surfaces.some(surface=>surface.contains(doc.activeElement));
+  const hadFocus=bottom.contains(doc.activeElement);
   body.classList.toggle('mobile-tabs-hidden',hidden);
   restore.hidden=!hidden;
   restore.setAttribute('aria-expanded',String(!hidden));
   if(hidden&&hadFocus)restore.focus({preventScroll:true});
-  for(const surface of surfaces)setSurfaceHidden(surface,hidden);
+  setSurfaceHidden(bottom,hidden);
+  syncHeader();
   rebase();
  }
  function setSidebarHidden(next) {
-  if(!sidebar||!restoreSidebar||sidebarHidden===next)return;
+  if(!sidebar||!restoreSidebar||sidebarHidden===next){syncHeader();syncSidebarRestore();return;}
   sidebarHidden=next;
   const hadFocus=sidebar.contains(doc.activeElement);
   body.classList.toggle('mobile-sidebar-hidden',next);
-  restoreSidebar.hidden=!next;
-  restoreSidebar.setAttribute('aria-expanded',String(!next));
+  syncSidebarRestore();
   if(next&&hadFocus)restoreSidebar.focus({preventScroll:true});
   setSurfaceHidden(sidebar,next);
   if(next)onHide();
+  syncHeader();
   // Releasing the rail's layout space can change the document scroll anchor.
   rebase();
  }
- function reset({showSidebar=false}={}) {
+ function reset({showSidebar=false,protect=false}={}) {
   rebase();setHidden(false);
-  if(showSidebar||!media.matches||!inWorkspace()){sidebarProtectedUntil=0;setSidebarHidden(false);}
+  if(!media.matches||!inWorkspace()){sidebarProtectedUntil=0;setSidebarHidden(false);}
+  else if(showSidebar)setSidebarHidden(false);
+  if(protect)protectSidebar();
+  syncHeader();syncSidebarRestore();
  }
  function onScroll() {
   const y=scrollPosition(),delta=y-lastY;
@@ -98,18 +123,25 @@ export function setupBottomTabVisibility(doc,media,bottom,restore,{header,sideba
   (bottom.querySelector('[aria-current]')||bottom.querySelector('a'))?.focus({preventScroll:true});
  });
  restoreSidebar?.addEventListener('click',()=>{
-  if(!sidebarHidden)return;
-  sidebarProtectedUntil=now()+sidebarRestoreGraceMs;
-  setSidebarHidden(false);
+  if(body.dataset.sidebarMode==='collapsed')onRestoreCollapsed();
+  else if(sidebarHidden)setSidebarHidden(false);
+  else return;
+  protectSidebar();
+  syncHeader();syncSidebarRestore();
   (sidebar.querySelector('.quick-rail [aria-current]')||sidebar.querySelector('.quick-rail a')||sidebar.querySelector('a'))?.focus({preventScroll:true});
  });
+ // Pointer, keyboard and internal rail scrolls all extend the protection.
+ for(const type of ['pointerdown','pointerup','click','focusin','keydown','wheel','scroll']){
+  sidebar?.addEventListener(type,protectSidebar,{capture:true,passive:true});
+ }
  view.addEventListener('scroll',onScroll,{passive:true});
- // Navigation jumps restore the header/tabs, not a tucked-away sidebar.
+ // Navigation jumps restore tabs/header, not a tucked-away sidebar.
  doc.addEventListener('workspace:viewchange',()=>{
   reset();
   view.requestAnimationFrame(()=>reset());
  });
- return {reset};
+ syncSidebarRestore();syncHeader();
+ return {reset,protectSidebar};
 }
 
 // A tooltip lives outside the overflow-scrolling rail, so labels are never
@@ -261,7 +293,7 @@ export function setupMobileNavigation(doc = document, media = window.matchMedia(
  restoreSidebar.append(sidebarArrow);
  doc.body.append(sidebar,bottom,restoreTabs,restoreSidebar);
  const railPreview=setupRailPreview(doc,rail);
- const bottomVisibility=setupBottomTabVisibility(doc,media,bottom,restoreTabs,{header,sidebar,restoreSidebar,onHide:railPreview.dismiss});
+ const bottomVisibility=setupBottomTabVisibility(doc,media,bottom,restoreTabs,{header,sidebar,restoreSidebar,onHide:railPreview.dismiss,onRestoreCollapsed:()=>setMode('minimised',{protect:true})});
  dialog.id = 'mobile-navigation-drawer'; dialog.className = 'mobile-nav-drawer';
  dialog.setAttribute('aria-labelledby', 'mobile-navigation-title');
  const toggle = doc.createElement('button'); toggle.type = 'button'; toggle.className = 'mobile-nav-toggle';
@@ -278,10 +310,9 @@ export function setupMobileNavigation(doc = document, media = window.matchMedia(
  header.prepend(toggle);doc.body.append(dialog);
  header.classList.add('mobile-menu-ready');doc.body.classList.add('sidebar-ready');
  let mode='minimised',base=mode;
- function setMode(next){
+ function setMode(next,{protect=false}={}){
   if(!(next in SIDEBAR_NEXT))return;
   railPreview.dismiss();
-  bottomVisibility.reset({showSidebar:true});
   if(next!=='expanded')base=next;
   mode=next;
   doc.body.dataset.sidebarMode=mode;
@@ -305,9 +336,10 @@ export function setupMobileNavigation(doc = document, media = window.matchMedia(
    doc.body.classList.remove('mobile-nav-open');
    sidebar.append(expanded);
   }
+  bottomVisibility.reset({showSidebar:true,protect});
  }
- function dismiss(){setMode(base);toggle.focus({preventScroll:true});}
- toggle.addEventListener('click',()=>{setMode(SIDEBAR_NEXT[mode]);toggle.focus({preventScroll:true});});
+ function dismiss(){setMode(base,{protect:true});toggle.focus({preventScroll:true});}
+ toggle.addEventListener('click',()=>{setMode(SIDEBAR_NEXT[mode],{protect:true});toggle.focus({preventScroll:true});});
  dialog.addEventListener('cancel',event=>{event.preventDefault();dismiss();});
  dialog.addEventListener('close',()=>{if(mode==='expanded'&&media.matches&&!dialog.open)dismiss();});
  dialog.addEventListener('click',event=>{

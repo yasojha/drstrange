@@ -1200,10 +1200,10 @@ body .mobile-nav-drawer{background:var(--surface)}
 @media(max-width:480px){.universe-annotations>span.universe-constellation,.universe-annotations>span.universe-house{font-size:9px;padding:2px 4px}.universe-tools #universe-live{font-size:10px;padding:0 7px}}
 
 /* Responsive navigation shell: one full drawer, lightweight shortcuts on each screen size. */
-body.sidebar-ready{--sidebar-width:66px;--bottom-nav-space:0px}
-.sidebar-ready>header{display:flex;align-items:center;justify-content:flex-start;gap:16px;height:64px;min-height:64px;max-width:none;margin:0;padding:0 24px;position:sticky;top:0;z-index:35;background:#111315f5;border-bottom:1px solid var(--line)}
+body.sidebar-ready{--sidebar-width:66px;--bottom-nav-space:0px;--workspace-header-height:48px}
+.sidebar-ready>header{display:flex;align-items:center;justify-content:flex-start;gap:12px;height:var(--workspace-header-height);min-height:var(--workspace-header-height);max-width:none;margin:0;padding:0 24px;position:sticky;top:0;z-index:35;background:#111315f5;border-bottom:1px solid var(--line)}
 .sidebar-ready>header>.brand{display:flex;flex:none}
-.sidebar-ready>header>.brand span{font-size:24px;letter-spacing:-1px}
+.sidebar-ready>header >.brand span{font-size:21px;letter-spacing:-1px}
 .sidebar-ready>header>.header-actions{margin-left:auto;min-width:0}
 .sidebar-ready>header .header-account-link{display:block;max-width:132px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;padding:9px 13px}
 .sidebar-ready .workspace-breadcrumb{padding-left:14px;border-left:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1254,7 +1254,7 @@ body .mobile-nav-drawer .sidebar-group-title{font-size:11px}
 @media(max-width:760px){
  body.sidebar-ready{padding-left:0;--mobile-tab-bar-height:calc(65px + env(safe-area-inset-bottom,0px));--bottom-nav-space:var(--mobile-tab-bar-height);padding-bottom:var(--mobile-tab-bar-height)}
  body.sidebar-ready.dial-docked{padding-bottom:calc(var(--mobile-tab-bar-height) + var(--dial-dock-space,170px))}
- .sidebar-ready>header{gap:11px;padding-inline:12px;height:60px;min-height:60px}
+ .sidebar-ready>header{gap:8px;padding-inline:12px;height:var(--workspace-header-height);min-height:var(--workspace-header-height)}
  .sidebar-ready>header>.brand span{font-size:20px}
  .sidebar-ready>header .header-account-link{font-size:12px;max-width:108px;padding:8px 11px}
  .sidebar-ready .app-sidebar,.sidebar-ready .workspace-breadcrumb{display:none}
@@ -1348,7 +1348,7 @@ body.sidebar-ready[data-sidebar-mode=expanded]{--sidebar-width:248px}
 .birth-time-stepper button{touch-action:none;user-select:none;-webkit-touch-callout:none}
 @media(min-width:761px){
  .sidebar-ready>header{padding-inline:16px}
- .sidebar-ready .app-sidebar{display:flex;top:64px;padding-top:12px}
+ .sidebar-ready .app-sidebar{display:flex;top:var(--workspace-header-height);padding-top:8px}
  .sidebar-ready[data-sidebar-mode=expanded] .app-sidebar{padding-inline:8px}
  .sidebar-ready[data-sidebar-mode=expanded] .profile-workspace #birth-form{grid-template-columns:minmax(0,1fr);grid-template-areas:"profiles" "status" "birth" "forecast" "submit" "error"}
 }
@@ -1358,7 +1358,7 @@ body.sidebar-ready[data-sidebar-mode=expanded]{--sidebar-width:248px}
 @media(max-width:760px){
  body.sidebar-ready[data-sidebar-mode=minimised],body.sidebar-ready[data-sidebar-mode=expanded][data-sidebar-base=minimised]{--sidebar-width:52px;padding-left:var(--sidebar-width)}
  body.sidebar-ready[data-sidebar-mode=expanded][data-sidebar-base=collapsed]{--sidebar-width:0px;padding-left:0}
- .sidebar-ready[data-sidebar-mode=minimised] .app-sidebar{display:flex;padding:8px 3px;inset:60px auto var(--bottom-nav-space) 0}
+ .sidebar-ready[data-sidebar-mode=minimised] .app-sidebar{display:flex;padding:8px 3px;inset:var(--workspace-header-height) auto var(--bottom-nav-space) 0}
  .sidebar-ready[data-sidebar-mode=expanded] .app-sidebar{display:none}
  .sidebar-ready[data-sidebar-mode=minimised]>main{padding-inline:10px}
  .sidebar-ready>header{gap:7px;padding-inline:8px}
@@ -1547,15 +1547,12 @@ body.sidebar-ready[data-sidebar-mode=expanded]{--sidebar-width:248px}
 .quick-rail a{touch-action:pan-y;-webkit-touch-callout:none;user-select:none}
 @media(max-width:760px){
  .sidebar-ready>header{transition:transform .18s ease,visibility .18s}
- .sidebar-ready.mobile-tabs-hidden>header{transform:translateY(-100%);visibility:hidden;pointer-events:none}
+ .sidebar-ready.mobile-header-hidden>header{transform:translateY(-100%);visibility:hidden;pointer-events:none}
  body.sidebar-ready.mobile-sidebar-hidden[data-sidebar-mode=minimised]{--sidebar-width:0px;padding-left:0}
  .sidebar-ready.mobile-sidebar-hidden[data-sidebar-mode=minimised] .app-sidebar{visibility:hidden;pointer-events:none}
- .sidebar-ready.mobile-tabs-hidden:not(.mobile-sidebar-hidden)[data-sidebar-mode=minimised] .app-sidebar{top:0}
  .sidebar-ready.mobile-sidebar-hidden[data-sidebar-mode=minimised]>main{padding-inline:12px}
- .mobile-sidebar-hidden .mobile-sidebar-restore:not([hidden]){position:fixed;z-index:34;left:0;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:30px;height:52px;padding:0;border:1px solid var(--line);border-left:0;border-radius:0 10px 10px 0;color:var(--ink);background:var(--surface);box-shadow:2px 0 12px #0005}
- .mobile-sidebar-restore svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
  .sidebar-ready.mobile-sidebar-hidden[data-sidebar-mode=minimised]>header{padding-left:8px}
- html:has(body.sidebar-ready.mobile-tabs-hidden){scroll-padding-top:8px}
+ html:has(body.sidebar-ready.mobile-header-hidden){scroll-padding-top:8px}
 }
 
 /* Marriage timing opportunities: signal strength stays independent of a gap warning. */
@@ -1582,3 +1579,8 @@ body.sidebar-ready[data-sidebar-mode=expanded]{--sidebar-width:248px}
 
 .headline[data-overview-event]{cursor:pointer}
 button[data-overview-event][aria-current=true]{outline:1px solid var(--accent);outline-offset:2px}
+
+/* Restoring the explicitly collapsed rail works at every viewport width. */
+.sidebar-ready .mobile-sidebar-restore:not([hidden]){position:fixed;z-index:34;left:0;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:32px;height:52px;padding:0;border:1px solid var(--line);border-left:0;border-radius:0 10px 10px 0;color:var(--ink);background:var(--surface);box-shadow:2px 0 12px #0005}
+.sidebar-ready .mobile-sidebar-restore svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+html:has(body.sidebar-ready:not(.mobile-header-hidden)){scroll-padding-top:56px}

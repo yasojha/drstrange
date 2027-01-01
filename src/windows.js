@@ -6,6 +6,7 @@ import {milestoneEvidence, milestoneCandidates, selectMilestones} from './milest
 import {travelEvidence, travelSignals, selectTravelWindows, travelTypes} from './travel.js';
 import {eligibleAge,horizonEnd,calendarHorizons} from './life-horizons.js';
 const DAY=86400000;
+export const minimumLifeWindowScore=4;
 const types=[
  {id:'marriage',label:'Marriage window',domains:['relationships','home'],title:'A formal partnership theme is highlighted.',detail:'This period favors a major commitment or change in a formal partnership. It does not establish that a wedding will occur.'},
  {id:'children',label:'Childbirth window',domains:['learning','home'],title:'A child joining the family has stronger support.',detail:'This window combines family and fifth-house themes. It cannot establish pregnancy, fertility, or a birth date.'},
@@ -99,7 +100,7 @@ export function buildLifeWindows(input,A,{asOf=new Date(),location={lat:input.la
     milestones.push(...milestoneCandidates({
      natal, annual:future?annualMilestones:pastAnnualMilestones, monthly:milestoneEvidence(returnChart),
      age, start:left, end:new Date(Math.min(+right,+to)), solarYear:year, solarMonth:month, era:future?'future':'past'
-    }));
+    }).filter(window=>window.score>=minimumLifeWindowScore));
     for(const signal of travelSignals(future?annualTravel:pastAnnualTravel,travelEvidence(returnChart)).filter(signal=>eligibleAge(signal.type,age))){
      travel.push({...signal,id:`window-${signal.type}-${year}-${month}`,age,solarYear:year,start:left,end:new Date(Math.min(+right,+to)),era:future?'future':'past'});
     }
@@ -107,7 +108,7 @@ export function buildLifeWindows(input,A,{asOf=new Date(),location={lat:input.la
    const annualSignals=!future&&pastAnnualChart!==annualChart?chartSignals(pastAnnualChart,muntha):annual;
    for(const type of types){
     const candidate=lifeWindowCandidate(type.id,{natal,annual:annualSignals,monthly,age,left,right,year,month,era:future?'future':'past',visibleEnd:new Date(Math.min(+right,+to))});
-    if(candidate)all.push(candidate);
+    if(candidate&&candidate.score>=minimumLifeWindowScore)all.push(candidate);
    }
   }
   onProgress({completed:year-first+1,total:last-first+1});
@@ -133,10 +134,11 @@ export function buildLifeWindows(input,A,{asOf=new Date(),location={lat:input.la
   const end=new Date(Math.min(+to,+horizonEnd(birth,today,horizon)));
   return [horizon,{to:end,events:events.filter(e=>e.start<end).map(e=>e.end>end?{...e,end}:e)}];
  }));
- return {version:'life-windows-11',asOf:today,to,groups,travelGroups,milestoneGroups,events,signalGroups,signalMilestones,calendarViews,
+ return {version:'life-windows-12',minimumScore:minimumLifeWindowScore,asOf:today,to,groups,travelGroups,milestoneGroups,events,signalGroups,signalMilestones,calendarViews,
   limits:['Signal strength describes chart evidence, not a probability.',
    'Each solar-return year can show up to two strong and two mild travel windows across all travel types.',
    'Calendar coverage uses additional strong life windows in years with fewer than three supported topics.',
+   'Life and milestone windows require a relative score of at least 4.',
    'All qualifying marriage and childbirth windows are shown; a gap warning describes a known spacing between chart candidates, not a deadline or likelihood.',
    'Past locations use birthplace; future residence is held fixed',
    'The chart does not establish illnesses, financial losses, or lifespan']};

@@ -38,15 +38,15 @@ test('infant overview receives real worker results and switches calendar horizon
   assert.match($('#dashboard-pills').textContent,/Early learning/);
   assert.equal($('#calendar-signal-level').value,'marriage-mid');
   const marriage=$('[data-overview-event^="window-marriage-"]').closest('.life-window-pill');
-  assert.match(marriage.textContent,/2045/);
+  assert.match(marriage.textContent,/2048/);
   assert.match(marriage.textContent,/Mid/);
-  assert.match(marriage.textContent,/Age 19/);
+  assert.match(marriage.textContent,/Age 22/);
   assert.match(marriage.textContent,/Score /);
-  assert.match(marriage.textContent,/More windows \(24\)/);
+  assert.match(marriage.textContent,/More windows \(4\)/);
   assert.ok(marriage.querySelector('.marriage-gap-note'));
   const children=$('[data-overview-event^="window-children-"]').closest('.life-window-pill');
   assert.equal(children.querySelectorAll('button[data-overview-event]').length,result.windows.signalGroups.children.length);
-  for(const pill of [marriage,children]){const buttons=[...pill.querySelectorAll('button[data-overview-event]')];assert.ok(buttons.every(b=>/Age \d+/.test(b.textContent)&&/Score /.test(b.textContent)));}
+  for(const pill of [marriage,children]){const buttons=[...pill.querySelectorAll('button[data-overview-event]')];assert.ok(buttons.every(b=>/Age \d+/.test(b.textContent)&&Number(b.textContent.match(/Score\s+(\d+)/)?.[1])>=4));}
   assert.ok($('#life-timeline [data-signal-type="marriage"][data-signal-level="Mid"]'));
   const marker=$('#life-timeline [data-signal-type="marriage"]:has(.calendar-gap-marker)');
   assert.ok(marker);
