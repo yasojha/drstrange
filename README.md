@@ -283,6 +283,15 @@ planet selection, narrow layouts and the WebGL fallback.
 
 ### Divisional chart conventions
 
+D2 (Hora) uses the classical Sun–Moon convention: each sign has two
+15° portions. Odd-numbered signs start with Sun Hora (Leo), then Moon
+Hora (Cancer); even-numbered signs reverse the order
+([BPHS 6.6](https://www.siva.sh/brihat-parashara-hora-shastra/6/6)).
+Only Cancer and Leo appear in this convention; alternative D2 schemes are
+not used. Wealth is the traditional topic
+([BPHS 7.1](https://www.siva.sh/brihat-parashara-hora-shastra/7/1)), not a
+financial forecast.
+
 D3 (Drekkana) divides every natal sign into three 10° intervals, mapped to
 the first, fifth and ninth signs counted from the natal sign
 ([BPHS 6.8](https://www.siva.sh/brihat-parashara-hora-shastra/6/8)).

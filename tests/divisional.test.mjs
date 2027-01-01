@@ -4,8 +4,9 @@ import {vargaPlacement,divisionalChart,VARGAS} from '../src/divisional.js';
 import {moonPadaIndex} from '../src/engine.js';
 import {d12Sign} from '../src/maraka.js';
 
-// Independent starting signs transcribed from BPHS 6.8–10,12,13,15.
+// Independent starting signs transcribed from BPHS 6.6,8–10,12,13,15.
 const start={
+ 2:[4,3,4,3,4,3,4,3,4,3,4,3],
  3:[0,1,2,3,4,5,6,7,8,9,10,11],
  4:[0,1,2,3,4,5,6,7,8,9,10,11],
  7:[0,7,2,9,4,11,6,1,8,3,10,5],
@@ -14,8 +15,8 @@ const start={
  12:[0,1,2,3,4,5,6,7,8,9,10,11]
 };
 const offsets={3:[0,4,8],4:[0,3,6,9]};
-const expectedSign=(d,s,p)=>(start[d][s]+(offsets[d]?.[p]??p))%12;
-test('all 540 varga portions match the classical sign sequences',()=>{
+const expectedSign=(d,s,p)=>d===2?(p===0?start[2][s]:7-start[2][s]):(start[d][s]+(offsets[d]?.[p]??p))%12;
+test('all 564 varga portions match the classical sign sequences',()=>{
  for(const d of Object.keys(start)){
   const count=Number(d);
   for(let s=0;s<12;s++)for(let p=0;p<count;p++){
