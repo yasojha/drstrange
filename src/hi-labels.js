@@ -1001,4 +1001,14 @@ Childbirth|संतान जन्म
 Marriage: all · Job: Strong+|विवाह: सभी · नौकरी: प्रबल और ऊपर
 Long gap before the next identified window|अगले पहचाने गए योग तक लंबा अंतर
 Consider opportunities when personally ready; this is not a deadline.|अपनी तैयारी होने पर अवसरों पर विचार करें; यह कोई समय सीमा नहीं है।
+Important: Astrology is not evidence about a person.|महत्वपूर्ण: ज्योतिष किसी व्यक्ति के बारे में प्रमाण नहीं है।
+Public charts are provided for educational and entertainment purposes only. Astrological interpretations are symbolic and cannot establish a person's honesty, trustworthiness, character, intentions, health, or conduct. Do not treat them as facts, allegations, endorsements, or a basis for judging someone or making decisions about them. No known life events are supplied to the chart calculations.|सार्वजनिक कुंडलियाँ केवल शिक्षा और मनोरंजन के लिए हैं। ज्योतिषीय व्याख्याएँ प्रतीकात्मक हैं और किसी व्यक्ति की ईमानदारी, विश्वसनीयता, चरित्र, इरादों, स्वास्थ्य या आचरण का प्रमाण नहीं हैं। इन्हें तथ्य, आरोप, समर्थन या किसी व्यक्ति के बारे में निर्णय लेने का आधार न मानें। कुंडली की गणनाओं में ज्ञात जीवन की घटनाएँ नहीं दी जाती हैं।
+Public chart · Experimental astrology|सार्वजनिक कुंडली · प्रयोगात्मक ज्योतिष
+Chart interpretations are symbolic, not facts or evidence of honesty, trustworthiness, character, conduct, health or future outcomes. Do not use them to judge a person or make decisions about them.|कुंडली की व्याख्याएँ प्रतीकात्मक हैं, ईमानदारी, विश्वसनीयता, चरित्र, आचरण, स्वास्थ्य या भविष्य के परिणामों का प्रमाण नहीं। इनके आधार पर किसी व्यक्ति का आकलन या निर्णय न करें।
+Back to Explore Profiles|सार्वजनिक प्रोफ़ाइल पर लौटें
+Public birth details are read-only.|सार्वजनिक जन्म विवरण केवल अवलोकन के लिए हैं।
+Open private profiles|निजी प्रोफ़ाइल खोलें
+Open kundali|कुंडली खोलें
+Open sourced birth charts in the same workspace as your private profiles.|स्रोतयुक्त जन्म कुंडलियाँ उसी कार्यक्षेत्र में खोलें जहाँ आपकी निजी प्रोफ़ाइल हैं।
+Only birth data and its source attribution are accepted. No portraits, biographies, or known life events.|केवल जन्म विवरण और उनके स्रोत स्वीकार किए जाते हैं। चित्र, जीवनियाँ या ज्ञात जीवन की घटनाएँ नहीं।
 `;

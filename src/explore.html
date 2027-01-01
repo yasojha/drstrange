@@ -2,18 +2,16 @@
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0a1020"><meta name="robots" content="noindex"><title>Explore Profiles · Offplane</title><link rel="stylesheet" href="./styles.css"><link rel="stylesheet" href="./explore.css"></head>
 <body><header><a class="brand" href="./"><span>Offplane</span></a><div class="header-actions"><nav aria-label="Main navigation"><a href="./#profile-section">Open profiles</a><a href="./signin.html" data-account-link>Sign in</a></nav><div class="language-switch" role="group" aria-label="Language"><button data-language="en" aria-pressed="true">EN</button><button data-language="hi" aria-pressed="false">HI</button></div></div></header>
 <main class="explore-main">
- <div class="explore-heading"><h1>Explore Profiles</h1><p>Study sourced birth charts and documented milestones of notable people.</p></div>
+ <div class="explore-heading"><h1>Explore Profiles</h1><p>Open sourced birth charts in the same workspace as your private profiles.</p></div>
+ <aside id="explore-disclaimer" class="explore-disclaimer" aria-labelledby="explore-disclaimer-title">
+  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+  <div><strong id="explore-disclaimer-title">Important: Astrology is not evidence about a person.</strong><p>Public charts are provided for educational and entertainment purposes only. Astrological interpretations are symbolic and cannot establish a person's honesty, trustworthiness, character, intentions, health, or conduct. Do not treat them as facts, allegations, endorsements, or a basis for judging someone or making decisions about them. No known life events are supplied to the chart calculations.</p></div>
+ </aside>
  <p id="explore-status" role="status">Checking your account…</p>
  <a id="explore-signin" class="primary" href="./signin.html?returnTo=%2Fexplore.html" hidden>Sign in to explore</a>
  <section id="explore-directory" hidden aria-label="Personality directory">
   <div class="explore-filters"><label>Search personalities<input id="explore-search" type="search" placeholder="Name or country" autocomplete="off"></label><label>Category<select id="explore-category"><option value="">All categories</option></select></label><label class="explore-fav-filter"><input type="checkbox" id="explore-favourites"> Favourites only</label></div>
   <p id="explore-count" role="status" class="small"></p><div id="explore-grid" class="explore-grid"></div>
-  <details id="explore-admin" hidden><summary>Publish profile (admin)</summary><p>Enter a validated profile JSON record with source and image licensing details. This publishes or updates the public record.</p><label>Profile JSON<textarea id="explore-json" rows="8"></textarea></label><button id="explore-publish" class="primary" type="button">Publish</button><p id="explore-publish-status" role="status"></p></details>
- </section>
- <section id="explore-detail" hidden aria-label="Public chart">
-  <button id="explore-back" class="text-button" type="button">← Explore Profiles</button>
-  <div id="explore-bio"></div>
-  <section class="explore-panel"><h2>Documented life events</h2><p class="small">Historical facts, not predictions or calibration inputs.</p><ol id="explore-events" class="explore-events"></ol></section>
-  <section class="explore-panel" id="explore-chart-panel"><h2>Kundali</h2><p class="small">Read-only · Offplane's existing Lahiri / whole-sign engine. Astrology is interpretive, not established evidence about a person's life.</p><div id="explore-charts"></div></section>
+  <details id="explore-admin" hidden><summary>Publish profile (admin)</summary><p>Enter a profile with a sourced birth time and Rodden rating AA, A or B. This publishes or updates the public record.</p><p>Only birth data and its source attribution are accepted. No portraits, biographies, or known life events.</p><label>Profile JSON<textarea id="explore-json" rows="8"></textarea></label><button id="explore-publish" class="primary" type="button">Publish</button><p id="explore-publish-status" role="status"></p></details>
  </section>
 </main><script type="module" src="./mobile-nav.js"></script><script type="module" src="./i18n.js"></script><script type="module" src="./explore.js"></script></body></html>
