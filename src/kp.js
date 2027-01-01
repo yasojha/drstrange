@@ -86,6 +86,7 @@ export function planetaryPeriod(moonLongitude,birth,at){
  throw Error('Date is outside supported planetary periods.');
 }
 const EVENT_HOUSES={
+ 'early-learning':[3,4,5],'family-support':[2,4,11],'retirement-transition':[4,9,11,12],
  marriage:[2,7,11],graduation:[4,9,11],'first-job':[2,6,10,11],
  'first-child':[2,5,11],'career-leap':[2,6,10,11],
  'career-reversal':[1,5,8,12],'venture-breakthrough':[2,3,10,11],

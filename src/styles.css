@@ -1536,3 +1536,7 @@ body.sidebar-ready[data-sidebar-mode=expanded]{--sidebar-width:248px}
  .landing-prasna{padding:20px}
  .landing-features{padding-top:20px}
 }
+
+/* Keep the new horizon control compact beside the existing event filters. */
+.calendar-filters>label[for="calendar-horizon"]{margin:0;font-size:.8rem;color:var(--muted)}
+#calendar-horizon{width:auto;max-width:100%;margin:0;font-size:.875rem;padding:9px 12px}

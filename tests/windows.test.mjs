@@ -9,7 +9,7 @@ test('ranked categories have up to five nonoverlapping windows',()=>{
  assert.deepEqual(Object.keys(report.groups),['marriage','children','income','job','business']);
  for(const [type,events] of Object.entries(report.groups)){
   assert.ok(events.length<=5);assert.equal(new Set(events.map(e=>e.rank)).size,events.length);
-  for(const e of events){assert.equal(e.type,type);assert.ok(+e.start<+e.end);assert.ok(e.evidence.length>=2);if(type==='marriage')assert.ok(e.age>=21&&e.age<=40);}
+  for(const e of events){assert.equal(e.type,type);assert.ok(+e.start<+e.end);assert.ok(e.evidence.length>=2);if(type==='marriage')assert.ok(e.age>=18&&e.age<=70);}
  }
 });
 test('job and marriage windows use evidence-based strength rather than rank position',()=>{
@@ -39,7 +39,7 @@ test('known life events and names do not alter calculated windows',()=>{
 });
 
 test('milestones reach the calendar with annual and monthly evidence and separate past and future limits', () => {
- const gains = ['home-property', 'recognition', 'education', 'vehicle-gain', 'happiness-gain'];
+ const gains = ['early-learning','family-support','retirement-transition','home-property', 'recognition', 'education', 'vehicle-gain', 'happiness-gain'];
  const cautions = ['health-strain', 'financial-pressure', 'plan-setback', 'workload-pressure', 'agreement-delay'];
  assert.deepEqual(Object.keys(report.milestoneGroups), [...gains, ...cautions,'relocation','promotion','major-contract']);
  for (const type of [...gains, ...cautions]) {

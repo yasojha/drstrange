@@ -100,8 +100,8 @@ function update(isExample,{date,time,preview=false}={}){
  const forecastStart=new Date(input.forecastStart+'T00:00:00Z');
  const forecastError=custom&&['returnLat','returnLon'].some(key=>!input[key].trim()||!form.elements[key].validity.valid)
   ?'Enter valid current coordinates.'
-  :!Number.isFinite(+forecastStart)||input.forecastStart<input.date||forecastStart.getUTCFullYear()>2089
-   ?'Choose a forecast start after birth and before 2090.':'';
+  :!Number.isFinite(+forecastStart)||input.forecastStart<input.date||forecastStart.getUTCFullYear()>2100
+   ?'Choose a forecast start after birth and by 2100.':'';
  if(forecastError&&!preview)throw Error(forecastError);
  chart=next;
  example=isExample;

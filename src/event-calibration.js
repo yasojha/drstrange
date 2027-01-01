@@ -23,6 +23,7 @@ const historicalRules=new Map([
  ['job-switch',[{id:'job-switch',minAge:18,requires:[['career','good'],['commitments','watch']]}]],
  ['relationship-breakup',[{id:'relationship-breakup',minAge:16,requires:[['relationships','watch'],['commitments','watch']]}]]
 ]);
+const calibrationAgeRanges={relocation:[12,Infinity],marriage:[21,40],children:[21,50],promotion:[18,Infinity]};
 const milestoneTopics=new Set(['promotion','relocation']);
 
 export function historicalCalibrationCandidate(type,natal,annual,monthly,age,start,end){
@@ -98,6 +99,8 @@ function evaluateTime(input,astronomy,events){
   for(let year=firstYear;year<=new Date(event.end-1).getUTCFullYear();year++){
    const annual=returnYear(year);
    const {start,end,age,charts,readMonth}=annual;
+   const ageRange=calibrationAgeRanges[event.type];
+   if(ageRange&&(age<ageRange[0]||age>ageRange[1]))continue;
    if(+start>=event.end||+end<=event.start)continue;
    annual.chart??=makeChart(start);
    annual.muntha??=munthaLongitude(natal.ascendant,age);
@@ -121,14 +124,14 @@ function evaluateTime(input,astronomy,events){
      annual.milestones[event.type]??=milestoneEvidence(annual.chart,annual.muntha,event.type);
      monthly.milestones[event.type]??=milestoneEvidence(monthly.chart,undefined,event.type);
      [candidate]=milestoneCandidates({natal,annual:annual.milestones[event.type],monthly:monthly.milestones[event.type],
-      age,start:left,end:right,solarYear:year,solarMonth:month,era:'past'},event.type);
+      age,start:left,end:right,solarYear:year,solarMonth:month,era:'past',ageEligible:()=>true},event.type);
     }else{
      annual.signals??=chartSignals(annual.chart,annual.muntha);
      monthly.signals??=chartSignals(monthly.chart);
      candidate=historicalRules.has(event.type)
       ?historicalCalibrationCandidate(event.type,natal,annual.signals,monthly.signals,age,left,right)
       :lifeWindowCandidate(event.type,{natal,annual:annual.signals,monthly:monthly.signals,
-       age,left,right,year,month,era:'past'});
+       age,left,right,year,month,era:'past',ageEligible:()=>true});
     }
     if(!candidate)continue;
     const strength=signalLevels.indexOf(candidate.strength);

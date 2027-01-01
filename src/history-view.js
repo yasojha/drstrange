@@ -10,7 +10,8 @@ const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const date=d=>new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
 const range=e=>`${date(e.start)} – ${date(new Date(+e.end-1))}`;
 let worker=null,report=null,futureReport=null,windowsReport=null,reviews={},selected=null,identity=null,isExample=false;
-let periods=[],selectedYear=null;
+let periods=[],selectedYear=null,profileAge=0;
+const horizonFilter=$('#calendar-horizon');
 let drawerTimer=null,drawerScroll=0;
 let calculationTimer=null;
 const separateHistoryCards=['insight-dashboard','unified-headlines','maraka-panel'];
@@ -73,12 +74,12 @@ export function startLifeHistory(input,example,location,delay=0){
  worker=new Worker(new URL('./history-worker.js',import.meta.url),{type:'module'});const active=worker;
  active.onmessage=({data})=>{if(active!==worker)return;
  if(data.type==='progress')$('#life-progress').textContent=`Checking major turning points · ${data.completed} of ${data.total}`;
- if(data.type==='future-progress')$('#life-progress').textContent=`Checking the next ten years · ${data.completed} of ${data.total}`;
+ if(data.type==='future-progress')$('#life-progress').textContent=`Checking future turning points · ${data.completed} of ${data.total}`;
  if(data.type==='window-progress')$('#life-progress').textContent=`Ranking life windows · ${data.completed} of ${data.total}`;
  if(data.type==='period-progress')$('#life-progress').textContent='Calculating Saturn transits and dashas…';
  if(data.type.endsWith('progress'))for(const status of historyStatus.values())status.textContent=$('#life-progress').textContent;
  if(data.type==='error'){showError(data.message);active.terminate();worker=null;}
- if(data.type==='complete'){report=data.report;futureReport=data.future;windowsReport=data.windows;periods=data.periods;selected=null;$('#life-progress').hidden=true;$('#life-content').hidden=false;$('#life-export').disabled=false;renderSelectedHistory();active.terminate();worker=null;}
+ if(data.type==='complete'){report=data.report;futureReport=data.future;windowsReport=data.windows;periods=data.periods;profileAge=data.age;horizonFilter.value=data.horizon;selected=null;$('#life-progress').hidden=true;$('#life-content').hidden=false;$('#life-export').disabled=false;renderSelectedHistory();active.terminate();worker=null;}
  };
  active.onerror=()=>{if(active!==worker)return;showError('The timeline calculation could not finish. Submit your details again to retry.');active.terminate();worker=null;};
  active.postMessage({input:{date:input.date,time:input.time,offset:input.offset,lat:input.lat,lon:input.lon},asOf:today.toISOString(),forecastStart:input.forecastStart+'T00:00:00Z',location});
@@ -181,8 +182,10 @@ function renderEventTracks(lanes,year,firstMonth,lastMonth){
 
 function drawCalendar(){
  dismissPreview();
- const ranked=[...(futureReport?.events||[]),...(windowsReport?.events||[])];
- const bounds=calendarBounds([...report.events,...ranked],futureReport,report.asOf);
+ const view=windowsReport.calendarViews[horizonFilter.value];
+ const ranked=[...(futureReport?.events||[]).filter(event=>event.start<view.to).map(event=>event.end>view.to?{...event,end:view.to}:event),...view.events];
+ const bounds=calendarBounds([...report.events,...ranked],{from:report.birth,to:view.to},report.asOf);
+ $('#life-count-title').textContent=`Your timeline · ${report.events.length} past candidates, ${ranked.length-view.events.length} future turning points, ${view.events.length} life and travel windows.`;
  calendar.hidden=false;
  if(!bounds){calendar.innerHTML='<p class="empty">No dated reading is available.</p>';return;}
  const {startYear:first,startMonth:firstMonth,endYear:last,endMonth:lastMonth}=bounds;
@@ -196,7 +199,7 @@ function drawCalendar(){
  const filtered=flag||level!==defaultCalendarLevel||selectedFilters.size!==defaultCalendarFilters.length||
   defaultCalendarFilters.some(filter=>!selectedFilters.has(filter));
  const items=groupRelocationWindows(filterCalendarEvents(allEntries,selectedFilters,level,flag));
- const visiblePeriods=periods.filter(period=>visibleLanes.includes(period.lane));
+ const visiblePeriods=periods.filter(period=>visibleLanes.includes(period.lane)&&period.start<bounds.last&&period.end>bounds.first);
  const matching=items.length+visiblePeriods.length;
  $('#calendar-signal-status').textContent=filtered||!matching
   ? matching?`${matching} matching calendar ${matching===1?'entry':'entries'}.`:'No calendar entries match these filters.'
@@ -204,8 +207,8 @@ function drawCalendar(){
  const selectedPeriod=periods.find(period=>period.id===selected);
  const selectedEntry=allEntries.find(({event})=>event.id===selected);
  const visibleEntry=items.find(({event})=>event.id===selected);
- if((selectedPeriod&&!visibleLanes.includes(selectedPeriod.lane))||
-    (selectedEntry&&!visibleEntry)){
+ if((selectedPeriod&&!visiblePeriods.includes(selectedPeriod))||
+    (selected&&!selectedPeriod&&!visibleEntry)){
   closeDrawer(true);
   selected=null;
   selectedYear=null;
@@ -222,7 +225,7 @@ function drawCalendar(){
  }
  const eventLanes=scheduleEventStrips(multiMonth);
  const monthNames=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
- const years=calendarYears(bounds,filtered?[...items.map(entry=>entry.event),...visiblePeriods]:undefined);
+ const years=calendarYears(bounds,[...items.map(entry=>entry.event),...visiblePeriods]);
  calendar.hidden=years.length===0;
  calendar.innerHTML=years.map(year=>{
   const rowStart=year===first?firstMonth:0;
@@ -281,7 +284,7 @@ eventFilters.addEventListener('click',event=>{
  updateFilterButtons();
  if(report)drawCalendar();
 });
-for(const filter of [levelFilter,flagFilter])filter.addEventListener('change',()=>{if(report)drawCalendar();});
+for(const filter of [levelFilter,flagFilter,horizonFilter])filter.addEventListener('change',()=>{if(report)drawCalendar();});
 eventFilters.addEventListener('keydown',event=>{
  if(event.key!=='Escape'||!eventFilters.open)return;
  event.preventDefault();
@@ -293,9 +296,8 @@ document.addEventListener('click',event=>{
 });
 
 function render(){
- $('#life-count-title').textContent=`Your timeline · ${report.events.length} past candidates, ${futureReport?.events.length||0} future turning points, ${windowsReport?.events.length||0} life and travel windows.`;
  $('#life-note').textContent=`${isExample?'Example profile · ':''}Select a strip for its dates. Color describes the type of event. Strength reflects agreement between the chart signals.`;
- $('#life-shortfall').textContent=report.events.length<10?'The top ten distinct claims are shown when available. Exploratory entries have weaker support; mark them as misses if they did not happen.':'';
+ $('#life-shortfall').textContent=profileAge<12?'Past turning-point review starts at age 12; childhood calendar windows are calculated separately.':report.events.length<10?'The top ten distinct claims are shown when available. Exploratory entries have weaker support; mark them as misses if they did not happen.':'';
  $('#life-cards').innerHTML=report.events.map((e,i)=>`<article class="life-card ${selected===e.id?'selected':''}" id="life-card-${e.id}" data-card="${e.id}" ${selected===e.id?'':'hidden'}><div class="life-card-top"><span class="event-number">${String(i+1).padStart(2,'0')}</span><span class="eyebrow">${escape(e.label)} · AGE ${e.age}</span><span class="review-badge" data-badge="${e.id}">${states[status(e)]||'Not reviewed'}</span></div><p class="life-date">${escape(range(e))} · ${flagBadge(e)} ${signalBadge(calendarSignal(e))} ${e.tier==='stronger'?'Stronger Tajika match':'Exploratory Tajika match'}</p><p class="kp-status">KP timing (partial): ${e.kp.status==='supports'?'supports this event type':e.kp.status==='mixed'?'mixed':'no support'} · ${e.kp.period.maha}/${e.kp.period.bhukti}</p><h3>${escape(e.title)}</h3><p>${escape(e.detail)}</p>${returnEvidence(e)}<div class="match-definition"><strong>Match criteria</strong><p>${escape(e.check)} The event must fall inside the dates above.</p></div><fieldset class="review-options"><legend>Did this happen?</legend>${Object.entries(states).map(([value,label])=>`<button type="button" data-verdict="${value}" data-id="${e.id}" aria-pressed="${status(e)===value}">${label}</button>`).join('')}<button type="button" data-clear="${e.id}" class="clear-review">Clear</button></fieldset><label class="event-note-label">What actually happened? <span>optional, kept in this tab</span><textarea data-note="${e.id}" maxlength="1000" rows="2" placeholder="Event, approximate date, and what matched or did not match">${escape(reviews[e.id]?.note||'')}</textarea></label></article>`).join('');
  const period=periods.find(period=>period.id===selected);
  if(period)renderPeriod(period);
@@ -307,7 +309,9 @@ function renderDashboard(){
  if(!futureReport||!windowsReport)return;
  const summary=buildDashboard(futureReport,windowsReport),pill=(label,value,detail)=>`<div class="dashboard-pill"><span>${escape(label)}</span><strong>${escape(value)}</strong><small>${escape(detail)}</small></div>`;
  const year=e=>new Date(e.start).getUTCFullYear();
+ const milestonePill=(topic,label)=>{const events=windowsReport.signalMilestones[topic]||[],event=[...events].sort((a,b)=>Number(b.strength==='Super Strong')-Number(a.strength==='Super Strong')||Number(b.strength==='Strong')-Number(a.strength==='Strong')||b.score-a.score)[0];return pill(label,event?String(year(event)):'No selected window',event?'Age '+event.age+' · '+event.strength:'No qualifying signal in the age range');};
  $('#dashboard-pills').innerHTML=[
+  ...(profileAge<18?[milestonePill(profileAge<6?'early-learning':'education',profileAge<6?'Early learning':'Education'),...(profileAge<13?[milestonePill('family-support','Family environment')]:[]),milestonePill('recognition','Recognition')]:profileAge>=60?[milestonePill('retirement-transition','Later-life transition'),milestonePill('happiness-gain','Enjoyment and comfort')]:[]),
   pill('Child-related windows',String(summary.children.length),'Ranked timing windows'),
   pill('Marriage timing hypothesis',summary.marriage?String(year(summary.marriage)):'No selected window',summary.marriage?`${date(summary.marriage.start)} – ${date(new Date(+summary.marriage.end-1))}`:'The current rules found none'),
   pill('Career stability theme',summary.stability?String(summary.stability.year):'No signal','Highest combined career and money return'),
@@ -323,7 +327,9 @@ function renderHeadlines(){
  if(!futureReport)return;
  $('#forecast-range').textContent=`${date(futureReport.from)} – ${date(new Date(+futureReport.to-1))}`;
  $('#reading-note').textContent=`${isExample?'Example profile · ':''}Highest-ranked turning-point candidates.`;
- $('#headlines').innerHTML=futureReport.headlines.length?futureReport.headlines.map((event,i)=>`<article class="headline"><span class="headline-number">${String(i+1).padStart(2,'0')}</span><div><div class="headline-meta">${flagBadge(event)} ${signalBadge(calendarSignal(event))}<span>${escape(event.label)}</span></div><h3>${escape(event.title)}</h3><details class="overview-turning-detail"><summary>View evidence</summary><p>${escape(event.detail)}</p><p class="kp-status">KP timing (partial): ${escape(event.kp.status)}</p></details></div><span class="headline-date">${escape(range(event))}</span></article>`).join(''):'<p class="empty">No major turning point cleared the current signal threshold. The ten-year span is still shown below.</p>';
+ const childhood=profileAge<18?Object.values(windowsReport.signalMilestones).flat().filter(e=>e.age<18&&['early-learning','family-support','education','recognition','relocation'].includes(e.type)&&['Strong','Super Strong'].includes(e.strength)).sort((a,b)=>b.score-a.score).slice(0,3):[];
+ const headlines=[...childhood,...futureReport.headlines.slice(0,5-childhood.length)];
+ $('#headlines').innerHTML=headlines.length?headlines.map((event,i)=>`<article class="headline"><span class="headline-number">${String(i+1).padStart(2,'0')}</span><div><div class="headline-meta">${flagBadge(event)} ${signalBadge(calendarSignal(event))}<span>${escape(event.label)}</span></div><h3>${escape(event.title)}</h3><details class="overview-turning-detail"><summary>View evidence</summary><p>${escape(event.detail)}</p><p class="kp-status">KP timing (partial): ${escape(event.kp.status)}</p></details></div><span class="headline-date">${escape(range(event))}</span></article>`).join(''):'<p class="empty">No major turning point cleared the current signal threshold. Explore the calendar for other supported themes.</p>';
 }
 function renderFuture(event,related){
  const detail=$('#future-detail');detail.hidden=false;
@@ -417,4 +423,4 @@ function reviewInput(e){if(!e.target.matches('[data-note]'))return;const id=e.ta
 for(const container of [$('#life-cards'),$('#drawer-content')]){container.addEventListener('click',reviewClick);container.addEventListener('input',reviewInput);}
 $('#life-export').addEventListener('click',()=>{if(!report)return;const output={...report,exportedAt:new Date().toISOString(),reviews,summary:reviewSummary(report.events,reviews)};const url=URL.createObjectURL(new Blob([JSON.stringify(output,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='vedik-life-review.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
 
-$('#audit-download').addEventListener('click',()=>{if(!futureReport)return;const url=URL.createObjectURL(new Blob([JSON.stringify({...futureReport,lifeWindows:windowsReport,calendarPeriods:periods},null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='vedik-ten-year-calculations.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+$('#audit-download').addEventListener('click',()=>{if(!futureReport)return;const url=URL.createObjectURL(new Blob([JSON.stringify({...futureReport,lifeWindows:windowsReport,calendarPeriods:periods},null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='offplane-life-calculations.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});

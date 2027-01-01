@@ -977,4 +977,15 @@ Profile|प्रोफ़ाइल
 Calculate kundali|कुंडली बनाएँ
 Explore your birth chart, sky and life timeline.|अपनी जन्म कुंडली, आकाश और जीवन समयरेखा देखें।
 BIRTH PERSPECTIVE|जन्म का परिप्रेक्ष्य
+
+Calendar horizon|कैलेंडर अवधि
+Next 5 years|अगले 5 वर्ष
+Next 10 years|अगले 10 वर्ष
+Next 25 years|अगले 25 वर्ष
+Lifetime (age 100 / 2100 cap)|जीवनकाल (100 वर्ष / 2100 तक)
+Outlook starts|पूर्वानुमान शुरू
+Early learning|प्रारंभिक सीख
+Family environment|पारिवारिक वातावरण
+Later-life transition|उत्तर जीवन में बदलाव
+Life signals use independent age ranges, not the calendar horizon. Windows are traditional interpretations, not predictions of outcomes.|जीवन संकेत स्वतंत्र आयु सीमाओं पर आधारित हैं, कैलेंडर अवधि पर नहीं। ये पारंपरिक व्याख्याएँ हैं, निश्चित भविष्यवाणी नहीं।
 `;

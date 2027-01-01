@@ -1,83 +1,102 @@
 import { houseOf } from './engine.js';
 import { tajikaAspects } from './forecast.js';
 import { kpTimingCheck } from './kp.js';
+import { eligibleAge } from './life-horizons.js';
 import { isHighSignal, signalLevel } from './calendar-signals.js';
 
 // Modern calendar themes based on traditional Tājika house topics.
 // Require return-chart agreement and an event-specific secondary signal.
 const rules = [
   {
-    id: 'home-property', label: 'Home or property milestone', minAge: 18,
+    id: 'early-learning', label: 'Early learning', primary: [5], secondary: [3,4],
+    significators: ['Mercury','Jupiter','Moon'], title: 'Exploration and learning themes',
+    detail: 'Traditional chart themes highlight play, curiosity and learning opportunities; this does not predict developmental milestones.',
+    check: 'Look for a notable change in learning activities or experiences, not a medical or developmental assessment.'
+  },
+  {
+    id: 'family-support', label: 'Family environment', primary: [4], secondary: [2,11],
+    significators: ['Moon','Jupiter','Venus'], title: 'Home and family support themes',
+    detail: 'The chart highlights the child’s home environment and supportive family routines.',
+    check: 'Look for a meaningful change in family activities or home routines.'
+  },
+  {
+    id: 'retirement-transition', label: 'Later-life transition', primary: [4,9], secondary: [11,12],
+    significators: ['Jupiter','Saturn'], title: 'Changing priorities and daily life',
+    detail: 'Traditional chart themes emphasize home, reflection and evolving commitments, not a predicted retirement date.',
+    check: 'Look for a meaningful change in priorities, responsibilities or lifestyle.'
+  },
+  {
+    id: 'home-property', label: 'Home or property milestone',
     primary: [4], secondary: [2, 11], significators: ['Venus', 'Jupiter', 'Mars'],
     title: 'A committed home or property change',
     detail: 'A window for buying property, taking possession, or moving into a new long-term home.',
     check: 'Count a completed property purchase, possession, or moving into a new main home. Browsing listings, renovation plans and temporary stays do not count.'
   },
   {
-    id: 'recognition', label: 'Recognition', minAge: 12,
+    id: 'recognition', label: 'Recognition',
     primary: [10], secondary: [11], significators: ['Sun', 'Jupiter'],
-    title: 'Visible recognition for your work',
-    detail: 'A window for an award, formal distinction, or a public invitation that recognizes your work.',
+    title: 'Visible recognition for an achievement',
+    detail: 'A window for an award, formal distinction, or a public invitation that recognizes an achievement.',
     check: 'Count an official award, a published distinction, or being selected to speak or present because of your work. Routine praise, pay rises and self-published announcements do not count.'
   },
   {
-    id: 'education', label: 'Education milestone', minAge: 12,
+    id: 'education', label: 'Education milestone',
     primary: [5, 9], secondary: [11], significators: ['Mercury', 'Jupiter'],
     title: 'A formal education milestone',
-    detail: 'A window for a competitive admission, graduation, or a substantial qualification.',
+    detail: 'A window for a school admission, graduation, or a substantial qualification.',
     check: 'Count the date you received a formal admission offer, graduated, or earned a substantial credential. Routine study and ordinary course attendance do not count.'
   },
   {
-    id: 'vehicle-gain', label: 'Vehicle gain', minAge: 18,
+    id: 'vehicle-gain', label: 'Vehicle gain',
     primary: [4], secondary: [11], significators: ['Venus'],
     title: 'A vehicle acquisition window',
     detail: 'The charts highlight transport, comfort and acquisition.',
     check: 'Count taking possession of a vehicle you bought, leased or received for regular use. A test drive or temporary rental does not count.'
   },
   {
-    id: 'happiness-gain', label: 'Happiness gain', minAge: 0,
+    id: 'happiness-gain', label: 'Happiness gain',
     primary: [4, 5], secondary: [11], significators: ['Moon', 'Venus', 'Jupiter'],
     title: 'More room for joy and contentment',
     detail: 'The charts highlight enjoyment, comfort and time with people you care about.',
     check: 'For a past window, look for a meaningful celebration or a noticeable improvement in your day-to-day sense of contentment.'
   },
   {
-    id: 'health-strain', label: 'Rest and routine pressure', minAge: 0, kind: 'watch',
+    id: 'health-strain', label: 'Rest and routine pressure', kind: 'watch',
     primary: [1, 6], secondary: [12], significators: ['Mars', 'Saturn'],
     title: 'Less room for rest in the daily routine',
     detail: 'The charts highlight pressure on time for rest and daily routines.',
     check: 'Look for a sustained schedule change that reduced time for rest or disrupted a regular routine. A single late night does not count.'
   },
   {
-    id: 'financial-pressure', label: 'Financial pressure', minAge: 18, kind: 'watch',
+    id: 'financial-pressure', label: 'Financial pressure', kind: 'watch',
     primary: [2, 11], secondary: [8, 12], significators: ['Mars', 'Saturn'],
     title: 'Unexpected costs or income pressure',
     detail: 'The charts highlight a tension between resources and obligations. Treat this as a reflection prompt before reviewing real figures.',
     check: 'For a past window, count a material unplanned expense or loss of income. Routine bills and planned purchases do not count.'
   },
   {
-    id: 'plan-setback', label: 'Plan setback', minAge: 12, kind: 'watch',
+    id: 'plan-setback', label: 'Plan setback', kind: 'watch',
     primary: [3, 10], secondary: [8, 12], significators: ['Mars', 'Saturn'],
     title: 'A setback to an important plan',
     detail: 'The charts highlight friction around taking action or finishing a commitment.',
     check: 'For a past window, count a major cancellation, a missed deadline with consequences, or a significant delay. Routine rescheduling does not count.'
   },
   {
-    id: 'workload-pressure', label: 'Workload pressure', minAge: 18, kind: 'watch',
+    id: 'workload-pressure', label: 'Workload pressure', kind: 'watch',
     primary: [6, 10], secondary: [8, 12], significators: ['Mars', 'Saturn'],
     title: 'Work responsibilities may strain capacity',
     detail: 'The return charts highlight friction around workload or delivery responsibilities.',
     check: 'Count a sustained increase in workload or a reprioritization with a clear consequence. A routine busy day does not count.'
   },
   {
-    id: 'agreement-delay', label: 'Agreement delay', minAge: 18, kind: 'watch',
+    id: 'agreement-delay', label: 'Agreement delay', kind: 'watch',
     primary: [7], secondary: [8, 12], significators: ['Mars', 'Saturn'],
     title: 'A formal agreement may take longer to settle',
     detail: 'The return charts highlight friction around negotiations or shared commitments.',
     check: 'Count a material delay or renegotiation of an agreement you expected to close. Ordinary back-and-forth does not count.'
   },
   {
-    id: 'relocation', label: 'Relocation', minAge: 12,
+    id: 'relocation', label: 'Relocation',
     primary: [4], secondary: [3, 9, 12], significators: ['Moon', 'Mercury', 'Jupiter'],
     links: [[4, 3], [4, 9], [4, 12]],
     title: 'Establishing a new main residence',
@@ -85,7 +104,7 @@ const rules = [
     check: 'Count moving your main residence to a different city or country. Use the move-in date.'
   },
   {
-    id: 'promotion', label: 'Promotion', minAge: 18,
+    id: 'promotion', label: 'Promotion',
     primary: [10], secondary: [6, 11], significators: ['Sun', 'Jupiter', 'Saturn'],
     links: [[10, 6]],
     title: 'A formal step up in responsibility',
@@ -93,7 +112,7 @@ const rules = [
     check: 'Count a formal promotion, leadership appointment, or substantial expansion of authority with your existing employer. Use the effective date.'
   },
   {
-    id: 'major-contract', label: 'Major contract', minAge: 18,
+    id: 'major-contract', label: 'Major contract',
     primary: [7], secondary: [10, 11], significators: ['Mercury', 'Jupiter', 'Venus'],
     links: [[7, 10], [7, 11]],
     title: 'A substantial deal or business partnership',
@@ -185,9 +204,9 @@ export function milestoneEvidence(chart, muntha, topic) {
   }));
 }
 
-export function milestoneCandidates({ natal, annual, monthly, age, start, end, solarYear, solarMonth, era }, topic) {
+export function milestoneCandidates({ natal, annual, monthly, age, start, end, solarYear, solarMonth, era, ageEligible=eligibleAge }, topic) {
   return rules.flatMap(rule => {
-    if ((topic && rule.id !== topic) || age < rule.minAge) return [];
+    if ((topic && rule.id !== topic) || !ageEligible(rule.id,age)) return [];
     const a = annual[rule.id], m = monthly[rule.id];
     const annualLinks = a.links ?? [], monthlyLinks = m.links ?? [];
     if (!(a.core.length || annualLinks.length) || !(m.core.length || monthlyLinks.length)) return [];

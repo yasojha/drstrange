@@ -22,6 +22,7 @@ const paths = {
 };
 
 const eventIcons = {
+ 'early-learning':'education','family-support':'home','retirement-transition':'home',
  job:'work', 'first-job':'work', 'career-leap':'promotion', 'career-reversal':'work', promotion:'promotion',
  'workload-pressure':'work', 'agreement-delay':'contract', 'major-contract':'contract', 'home-property':'home', 'home-displacement':'home', relocation:'move',
  'foreign-travel':'plane', 'long-distance-travel':'move', 'domestic-travel':'road', 'vehicle-gain':'car',

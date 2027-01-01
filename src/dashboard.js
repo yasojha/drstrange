@@ -1,12 +1,13 @@
 // An editorial summary of return-chart signals, not a measured life outcome.
 export function buildDashboard(future,windows){
- const top=type=>windows.groups[type]?.find(e=>e.rank===1)||null;
+ const groups=windows.signalGroups??windows.groups;
+ const top=type=>groups[type]?.find(e=>e.rank===1)||null;
  const series=future.annualSeries.filter(p=>p.to>future.from&&p.from<future.to).sort((a,b)=>+a.from-+b.from);
- const best=(key)=>series.length?[...series].sort((a,b)=>b[key]-a[key])[0]:null;
- return {marriage:top('marriage'),children:windows.groups.children||[],income:top('income'),business:top('business'),stability:best('income'),series};
+ const best=(key)=>[...series].filter(p=>Number.isFinite(p[key])).sort((a,b)=>b[key]-a[key])[0]??null;
+ return {marriage:top('marriage'),children:groups.children||[],income:top('income'),business:top('business'),stability:best('income'),series};
 }
 export function lineChart(series,key,label,marakaWindows=[]){
- const points=series.map((p,i)=>({year:p.year,value:p[key],from:p.from,x:36+i*42})),max=Math.max(3,...points.map(p=>Math.abs(p.value))),toY=v=>80-v/max*48;
+ const points=series.filter(p=>Number.isFinite(p[key])).map((p,i)=>({year:p.year,value:p[key],from:p.from,x:36+i*42})),max=Math.max(3,...points.map(p=>Math.abs(p.value))),toY=v=>80-v/max*48;
  const poly=points.map(p=>`${p.x},${toY(p.value).toFixed(1)}`).join(' '),width=Math.max(320,points.length*42+32);
  // Overlay the measured dates of strong traditional activation only where the
  // annual trend has two points. Keep the monthly activation chart authoritative.

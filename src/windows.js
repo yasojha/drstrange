@@ -4,21 +4,22 @@ import {kpTimingCheck} from './kp.js';
 import {calendarFlag,isHighSignal,signalLevel,signalLevels} from './calendar-signals.js';
 import {milestoneEvidence, milestoneCandidates, selectMilestones} from './milestones.js';
 import {travelEvidence, travelSignals, selectTravelWindows, travelTypes} from './travel.js';
+import {eligibleAge,horizonEnd,calendarHorizons} from './life-horizons.js';
 const DAY=86400000;
 const types=[
- {id:'marriage',label:'Marriage window',minAge:21,maxAge:40,domains:['relationships','home'],title:'A formal partnership has stronger support.',detail:'This period favors a major commitment or change in a formal partnership. It does not establish that a wedding will occur.'},
- {id:'children',label:'Childbirth window',minAge:21,maxAge:50,domains:['learning','home'],title:'A child joining the family has stronger support.',detail:'This window combines family and fifth-house themes. It cannot establish pregnancy, fertility, or a birth date.'},
- {id:'income',label:'Income increase window',minAge:18,maxAge:75,domains:['career','money'],title:'A substantial increase in earned income has stronger support.',detail:'Career and money indications rise together. A routine raise does not count.'},
- {id:'job',label:'Job opportunity window',minAge:18,maxAge:75,domains:['career','workload'],title:'A job opportunity or role change has chart support.',detail:'Career and daily work signals align during this window. It can point to an interview, a new role or a substantial change in responsibilities.'},
- {id:'business',label:'Business start window',minAge:18,maxAge:75,domains:['initiative','career'],title:'Starting an independent business has stronger support.',detail:'Personal initiative and work indications rise together. This does not promise business success.'}
+ {id:'marriage',label:'Marriage window',domains:['relationships','home'],title:'A formal partnership has stronger support.',detail:'This period favors a major commitment or change in a formal partnership. It does not establish that a wedding will occur.'},
+ {id:'children',label:'Childbirth window',domains:['learning','home'],title:'A child joining the family has stronger support.',detail:'This window combines family and fifth-house themes. It cannot establish pregnancy, fertility, or a birth date.'},
+ {id:'income',label:'Income increase window',domains:['career','money'],title:'A substantial increase in earned income has stronger support.',detail:'Career and money indications rise together. A routine raise does not count.'},
+ {id:'job',label:'Job opportunity window',domains:['career','workload'],title:'A job opportunity or role change has chart support.',detail:'Career and daily work signals align during this window. It can point to an interview, a new role or a substantial change in responsibilities.'},
+ {id:'business',label:'Business start window',domains:['initiative','career'],title:'Starting an independent business has stronger support.',detail:'Personal initiative and work indications rise together. This does not promise business success.'}
 ];
 const kpRule={children:'first-child',income:'career-leap',job:'first-job',business:'venture-breakthrough',marriage:'marriage'};
 
 const lifeWindowTypes=new Map(types.map(type=>[type.id,type]));
-export function lifeWindowCandidate(id,{natal,annual,monthly,age,left,right,year,month,era,visibleEnd=right}){
+export function lifeWindowCandidate(id,{natal,annual,monthly,age,left,right,year,month,era,visibleEnd=right,ageEligible=eligibleAge}){
  const type=lifeWindowTypes.get(id);
  if(!type)return null;
- if(age<type.minAge||age>type.maxAge)return null;
+ if(!ageEligible(id,age))return null;
  const rows=type.domains.map(id=>[annual.find(r=>r.id===id),monthly.find(r=>r.id===id)]);
  if(rows.some(pair=>pair.some(r=>!r)||pair[0].positive+pair[1].positive<=pair[0].negative+pair[1].negative))return null;
  const evidence=rows.flatMap(pair=>pair.flatMap(r=>r.evidence.filter(e=>e.kind==='good')));
@@ -62,13 +63,13 @@ export function yearlyMilestones(candidates, alreadySelected) {
   return picks;
  });
 }
-export function buildLifeWindows(input,A,{asOf=new Date(),location={lat:input.lat,lon:input.lon},horizonYears=10,onProgress=()=>{}}={}){
- const natal=calculate(input,A),birth=new Date(natal.date),today=new Date(asOf),to=new Date(Date.UTC(today.getUTCFullYear()+horizonYears,today.getUTCMonth(),today.getUTCDate()));
- if(!Number.isFinite(+today)||today<birth||to.getUTCFullYear()>2100)throw Error('Invalid window horizon.');
- const sun=natal.planets.find(p=>p.name==='Sun').longitude,first=Math.max(birth.getUTCFullYear(),Math.min(birth.getUTCFullYear()+12,today.getUTCFullYear()-1)),last=to.getUTCFullYear(),all=[],travel=[],milestones=[];
+export function buildLifeWindows(input,A,{asOf=new Date(),location={lat:input.lat,lon:input.lon},onProgress=()=>{}}={}){
+ const natal=calculate(input,A),birth=new Date(natal.date),today=new Date(asOf),to=horizonEnd(birth,today,'lifetime');
+ if(!Number.isFinite(+today)||today<birth||to<=today)throw Error('Invalid window horizon.');
+ const sun=natal.planets.find(p=>p.name==='Sun').longitude,first=birth.getUTCFullYear(),last=to.getUTCFullYear(),all=[],travel=[],milestones=[];
  const returnAt=year=>{const d=new Date(birth);d.setUTCFullYear(year);return solarReturn(sun,d,A);};
  for(let year=first;year<=last;year++){
-  const start=returnAt(year),end=returnAt(year+1);if(start>=to)break;
+  const start=year===first?birth:returnAt(year),end=returnAt(year+1);if(start>=to)break;
   const age=year-birth.getUTCFullYear(),past=end<=today,lat=past?input.lat:location.lat,lon=past?input.lon:location.lon;
   const annualChart=chartAt(start,lat,lon,A),muntha=munthaLongitude(natal.ascendant,age);
   const annual=chartSignals(annualChart,muntha);
@@ -82,26 +83,24 @@ export function buildLifeWindows(input,A,{asOf=new Date(),location={lat:input.la
   for(let month=0;month<12;month++){
    const left=bounds[month],right=bounds[month+1];if(left<birth||left>=to||right>today&&left<today)continue;
    const future=left>=today;if(!future&&right>today)continue;
-   const monthlyChart=chartAt(left,lat,lon,A);
-   if(future||age>=12){
-    const returnChart=!future&&!sameLocation?chartAt(left,input.lat,input.lon,A):monthlyChart;
+   const returnChart=chartAt(left,future?lat:input.lat,future?lon:input.lon,A);
     milestones.push(...milestoneCandidates({
      natal, annual:future?annualMilestones:pastAnnualMilestones, monthly:milestoneEvidence(returnChart),
      age, start:left, end:new Date(Math.min(+right,+to)), solarYear:year, solarMonth:month, era:future?'future':'past'
     }));
-    for(const signal of travelSignals(future?annualTravel:pastAnnualTravel,travelEvidence(returnChart))){
+    for(const signal of travelSignals(future?annualTravel:pastAnnualTravel,travelEvidence(returnChart)).filter(signal=>eligibleAge(signal.type,age))){
      travel.push({...signal,id:`window-${signal.type}-${year}-${month}`,age,solarYear:year,start:left,end:new Date(Math.min(+right,+to)),era:future?'future':'past'});
     }
-   }
-   if(age<18)continue;
-   const monthly=chartSignals(monthlyChart);
+   const monthly=chartSignals(returnChart);
+   const annualSignals=!future&&pastAnnualChart!==annualChart?chartSignals(pastAnnualChart,muntha):annual;
    for(const type of types){
-    const candidate=lifeWindowCandidate(type.id,{natal,annual,monthly,age,left,right,year,month,era:future?'future':'past',visibleEnd:new Date(Math.min(+right,+to))});
+    const candidate=lifeWindowCandidate(type.id,{natal,annual:annualSignals,monthly,age,left,right,year,month,era:future?'future':'past',visibleEnd:new Date(Math.min(+right,+to))});
     if(candidate)all.push(candidate);
    }
   }
   onProgress({completed:year-first+1,total:last-first+1});
  }
+ const select=(all,travel,milestones)=>{
  const groups=Object.fromEntries(types.map(t=>[t.id,rankWindows(all.filter(e=>e.type===t.id))]));
  const selectedTravel=selectTravelWindows(travel);
  const travelGroups=Object.fromEntries(travelTypes.map(({id})=>[id,selectedTravel.filter(event=>event.type===id)]));
@@ -109,7 +108,18 @@ export function buildLifeWindows(input,A,{asOf=new Date(),location={lat:input.la
  const ranked=[...Object.values(groups).flat(),...Object.values(milestoneGroups).flat()];
  const yearly=yearlyMilestones([...all,...milestones],ranked);
  const events=[...ranked,...yearly,...selectedTravel].sort((a,b)=>+a.start-+b.start);
- return {version:'life-windows-8',asOf:today,to,groups,travelGroups,milestoneGroups,events,
+ return {groups,travelGroups,milestoneGroups,events};
+ };
+ const full=select(all,travel,milestones);
+ // Life Signals rank future candidates independently of the calendar display.
+ const signalGroups=Object.fromEntries(types.map(t=>[t.id,rankWindows(all.filter(e=>e.type===t.id&&e.era==='future'))]));
+ const signalMilestones=selectMilestones(milestones.filter(e=>e.era==='future'));
+ const calendarViews=Object.fromEntries(calendarHorizons.map(horizon=>{
+  const end=new Date(Math.min(+to,+horizonEnd(birth,today,horizon)));
+  const within=events=>events.filter(e=>e.start<end).map(e=>e.end>end?{...e,end}:e);
+  return [horizon,{to:end,events:select(within(all),within(travel),within(milestones)).events}];
+ }));
+ return {version:'life-windows-9',asOf:today,to,...full,signalGroups,signalMilestones,calendarViews,
   limits:['Signal strength describes chart evidence, not a probability.',
    'Each solar-return year can show up to two strong and two mild travel windows across all travel types.',
    'Calendar coverage uses additional strong life windows in years with fewer than three supported topics.',
