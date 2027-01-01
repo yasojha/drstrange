@@ -7,7 +7,7 @@ for(const [source,translation] of [
  ['Explore your kundali.','अपनी कुंडली देखें।'],['Start with your birth date, time and place, or open a saved profile.','अपनी जन्म तिथि, समय और स्थान दर्ज करें, या सहेजी गई प्रोफ़ाइल खोलें।'],
  ['Enter birth details','जन्म विवरण दर्ज करें'],['Name','नाम'],
  ['Technical charts','तकनीकी कुंडलियाँ'],['Locations','स्थान'],
- ['Overview','सारांश'],['Show icon sidebar','आइकन साइडबार दिखाएँ'],['Expand sidebar','साइडबार फैलाएँ'],
+ ['Show bottom navigation','नीचे का नेविगेशन दिखाएँ'],['Overview','सारांश'],['Show icon sidebar','आइकन साइडबार दिखाएँ'],['Expand sidebar','साइडबार फैलाएँ'],
  ['Income and health charts','आय और स्वास्थ्य चार्ट'],['Event timeline','घटनाओं की समयरेखा'],['View kundali ↗','कुंडली देखें ↗'],['View evidence','साक्ष्य देखें'],
  ['Minimise sidebar','साइडबार छोटा करें'],['Hide sidebar','साइडबार छिपाएँ'],
  ['Guest chart','अतिथि कुंडली'],['optional for guest charts','अतिथि कुंडली के लिए वैकल्पिक'],

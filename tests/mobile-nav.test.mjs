@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readFileSync} from 'node:fs';
-import {MOBILE_NAV_QUERY,outsidePanel,navigationGroups,setupMobileNavigation,RAIL_DESTINATIONS,MOBILE_TABS,SIDEBAR_ICONS,SIDEBAR_NEXT} from '../src/mobile-nav.js';
+import {MOBILE_NAV_QUERY,outsidePanel,setupBottomTabVisibility,navigationGroups,setupMobileNavigation,RAIL_DESTINATIONS,MOBILE_TABS,SIDEBAR_ICONS,SIDEBAR_NEXT} from '../src/mobile-nav.js';
 import {JSDOM} from 'jsdom';
 import {renderAccountLinks} from '../src/account-client.js';
 import {translateText} from '../src/i18n.js';
@@ -23,7 +23,7 @@ test('backdrop dismissal detects outside panel without closing on drawer whitesp
  assert.equal(outsidePanel(rect,389,839),false);
 });
 test('menu labels are available in Hindi',()=>{
- for(const label of ['Navigation','Open navigation menu','Close navigation menu','Open profiles','Quick navigation','Bottom navigation','Sky','Timeline','Profile','Overview','Show icon sidebar','Expand sidebar','Hide sidebar']){
+ for(const label of ['Navigation','Open navigation menu','Close navigation menu','Open profiles','Quick navigation','Bottom navigation','Show bottom navigation','Sky','Timeline','Profile','Overview','Show icon sidebar','Expand sidebar','Hide sidebar']){
   assert.notEqual(translateText(label,'hi'),label);
  }
 });
@@ -151,4 +151,25 @@ test('single-card workspace starts at landing, only displays selected card and s
  assert.equal(doc.body.dataset.workspaceSection,'life-section');
  ui.show('astrocartography');assert.deepEqual(visible(),['astrocartography']);
  dom.window.close();
+});
+
+test('mobile tabs hide on downward scroll, show on upward scroll or restore tap, and ignore jitter',()=>{
+ const dom=new JSDOM('<body class="sidebar-ready"><div id="tabs"><a href="#one">One</a></div><button id="restore" hidden>Show navigation</button></body>',{url:'https://example.test',pretendToBeVisual:true});
+ const {window}=dom,doc=window.document,media={matches:true};
+ const bottom=doc.getElementById('tabs'),restore=doc.getElementById('restore');
+ const controller=setupBottomTabVisibility(doc,media,bottom,restore);
+ const scroll=y=>{Object.defineProperty(window,'scrollY',{configurable:true,value:y});window.dispatchEvent(new window.Event('scroll'));};
+ const hidden=()=>doc.body.classList.contains('mobile-tabs-hidden');
+ try{
+  scroll(5);assert.equal(hidden(),false);
+  scroll(10);assert.equal(hidden(),false);
+  scroll(26);assert.equal(hidden(),true);assert.equal(restore.hidden,false);assert.equal(bottom.hasAttribute('inert'),true);
+  scroll(23);assert.equal(hidden(),true);
+  scroll(9);assert.equal(hidden(),false);assert.equal(restore.hidden,true);
+  scroll(40);assert.equal(hidden(),true);
+  restore.click();assert.equal(hidden(),false);assert.equal(bottom.hasAttribute('inert'),false);
+  scroll(53);assert.equal(hidden(),true);
+  media.matches=false;controller.reset();assert.equal(hidden(),false);scroll(110);assert.equal(hidden(),false);
+  media.matches=true;controller.reset();scroll(140);assert.equal(hidden(),true);scroll(0);assert.equal(hidden(),false);
+ }finally{dom.window.close();}
 });
