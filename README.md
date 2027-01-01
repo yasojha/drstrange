@@ -304,3 +304,12 @@ each divisional Lagna and whole-sign house independently from the birth
 longitudes, treats intervals as start-inclusive/end-exclusive, and compares
 all supported divisions. These are traditional mappings and do not add to
 or change event prediction or birth-time calibration scores.
+
+### Ojayugma Rashi-amsha Bala
+
+Following [BPHS 27.5](https://www.parasharahora.app/learn/bphs/read/27),
+Moon and Venus obtain 15 Virupas in even signs; the other five classical
+planets obtain 15 in odd signs (Aries is sign 1). The same rule applies
+independently to Rasi and Navamsha, so the component ranges from 0 to 30.
+The strength panel shows both placements and contributions separately. Nodes
+are excluded. This is not a complete Shadbala or an event-prediction weight.

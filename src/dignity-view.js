@@ -21,11 +21,16 @@ export function setDignityUnknown(value,root=document.querySelector('#planetary-
 
 // The existing dignity table stays separate from other Shadbala components.
 export function renderAdditionalStrengths(chart,midheaven,root=document.querySelector('#planetary-strength')){
- const strengthCell=(value,label)=>`<div class="dignity-value"><span class="mono">${value.toFixed(2)} / 60</span><meter min="0" max="60" value="${value}" aria-label="${label}"></meter></div>`;
+ const strengthCell=(value,label,max=60)=>`<div class="dignity-value"><span class="mono">${value.toFixed(2)} / ${max}</span><meter min="0" max="${max}" value="${value}" aria-label="${label}"></meter></div>`;
  const angleLabel=angle=>`<span>${SIGNS[Math.floor(angle/30)]}</span> <span class="mono">${(Math.floor((angle%30)*100)/100).toFixed(2)}°</span>`;
  const axes={1:'Ascendant (Lagna)',4:'IC (Nadir)',7:'Descendant',10:'MC (Midheaven)'};
- root.querySelector('#additional-strength-rows').innerHTML=additionalStrengths(chart,midheaven).map(row=>`<tr><th scope="row">${row.name}</th>
+ const rows=additionalStrengths(chart,midheaven);
+ root.querySelector('#additional-strength-rows').innerHTML=rows.map(row=>`<tr><th scope="row">${row.name}</th>
  <td>${strengthCell(row.digBala,'Dig Bala')}</td>
  <td><span>${axes[row.house]}</span><br>${angleLabel(row.peak)}</td>
  <td>${strengthCell(row.naisargikaBala,'Naisargika Bala')}</td></tr>`).join('');
+ const parityCell=(sign,bala)=>`<td><span>${SIGNS[sign]}</span><br><span class="mono">${bala} / 15</span></td>`;
+ root.querySelector('#parity-strength-rows').innerHTML=rows.map(row=>`<tr><th scope="row">${row.name}</th><td>${row.preferredParity}</td>
+ ${parityCell(row.rasiSign,row.rasiBala)}${parityCell(row.navamshaSign,row.navamshaBala)}
+ <td>${strengthCell(row.ojayugmaBala,'Ojayugma Bala',30)}</td></tr>`).join('');
 }
