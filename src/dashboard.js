@@ -1,10 +1,12 @@
 // An editorial summary of return-chart signals, not a measured life outcome.
 export function buildDashboard(future,windows){
  const groups=windows.signalGroups??windows.groups;
- const top=type=>groups[type]?.find(e=>e.rank===1)||null;
+ const upcoming=type=>(groups[type]??[]).filter(e=>e.era!=='past').sort((a,b)=>+a.start-+b.start);
+ const top=type=>upcoming(type)[0]??null;
+ const marriageWindows=upcoming('marriage');
  const series=future.annualSeries.filter(p=>p.to>future.from&&p.from<future.to).sort((a,b)=>+a.from-+b.from);
  const best=(key)=>[...series].filter(p=>Number.isFinite(p[key])).sort((a,b)=>b[key]-a[key])[0]??null;
- return {marriage:top('marriage'),children:groups.children||[],income:top('income'),business:top('business'),stability:best('income'),series};
+ return {marriage:marriageWindows[0]??null,marriageWindows,children:upcoming('children'),job:top('job'),income:top('income'),business:top('business'),stability:best('income'),series};
 }
 export function lineChart(series,key,label,marakaWindows=[]){
  const points=series.filter(p=>Number.isFinite(p[key])).map((p,i)=>({year:p.year,value:p[key],from:p.from,x:36+i*42})),max=Math.max(3,...points.map(p=>Math.abs(p.value))),toY=v=>80-v/max*48;

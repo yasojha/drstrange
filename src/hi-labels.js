@@ -990,4 +990,13 @@ Later-life transition|उत्तर जीवन में बदलाव
 Life signals use independent age ranges, not the calendar horizon. Windows are traditional interpretations, not predictions of outcomes.|जीवन संकेत स्वतंत्र आयु सीमाओं पर आधारित हैं, कैलेंडर अवधि पर नहीं। ये पारंपरिक व्याख्याएँ हैं, निश्चित भविष्यवाणी नहीं।
 Show navigation|नेविगेशन दिखाएँ
 Show sidebar|साइडबार दिखाएँ
+A formal partnership theme is highlighted.|औपचारिक साझेदारी का विषय प्रमुख है।
+Next marriage window|अगला विवाह योग
+Next childbirth window|अगला संतान योग
+Show in calendar|कैलेंडर में देखें
+Score|स्कोर
+Childbirth|संतान जन्म
+Marriage: all · Job: Strong+|विवाह: सभी · नौकरी: प्रबल और ऊपर
+Long gap before the next identified window|अगले पहचाने गए योग तक लंबा अंतर
+Consider opportunities when personally ready; this is not a deadline.|अपनी तैयारी होने पर अवसरों पर विचार करें; यह कोई समय सीमा नहीं है।
 `;

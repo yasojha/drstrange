@@ -39,10 +39,10 @@ export function outsidePanel(rect, x, y) {
 
 // The header and tabs follow scroll direction; the rail stays tucked away
 // until explicitly restored. The user's chosen sidebar mode is unchanged.
-export function setupBottomTabVisibility(doc,media,bottom,restore,{header,sidebar,restoreSidebar,onHide=()=>{}}={}) {
+export function setupBottomTabVisibility(doc,media,bottom,restore,{header,sidebar,restoreSidebar,onHide=()=>{},sidebarRestoreGraceMs=3000,now=()=>doc.defaultView.performance.now()}={}) {
  const view=doc.defaultView,body=doc.body;
  const scrollPosition=()=>Math.max(0,view.scrollY||0);
- let hidden=false,sidebarHidden=false,lastY=scrollPosition(),travel=0;
+ let hidden=false,sidebarHidden=false,lastY=scrollPosition(),travel=0,sidebarProtectedUntil=0;
  const surfaces=[header,bottom].filter(Boolean);
  const inWorkspace=()=>!body.classList.contains('single-card-workspace')||body.classList.contains('workspace-started');
  function setSurfaceHidden(surface,next) {
@@ -77,7 +77,7 @@ export function setupBottomTabVisibility(doc,media,bottom,restore,{header,sideba
  }
  function reset({showSidebar=false}={}) {
   rebase();setHidden(false);
-  if(showSidebar||!media.matches||!inWorkspace())setSidebarHidden(false);
+  if(showSidebar||!media.matches||!inWorkspace()){sidebarProtectedUntil=0;setSidebarHidden(false);}
  }
  function onScroll() {
   const y=scrollPosition(),delta=y-lastY;
@@ -89,7 +89,7 @@ export function setupBottomTabVisibility(doc,media,bottom,restore,{header,sideba
   travel=Math.sign(travel)===Math.sign(delta)?travel+delta:delta;
   if(travel>=12&&y>=Math.max(12,header?.offsetHeight||0)){
    setHidden(true);
-   if(body.dataset.sidebarMode==='minimised')setSidebarHidden(true);
+   if(body.dataset.sidebarMode==='minimised'&&now()>=sidebarProtectedUntil)setSidebarHidden(true);
    travel=0;
   }else if(travel<=-12){setHidden(false);travel=0;}
  }
@@ -99,6 +99,7 @@ export function setupBottomTabVisibility(doc,media,bottom,restore,{header,sideba
  });
  restoreSidebar?.addEventListener('click',()=>{
   if(!sidebarHidden)return;
+  sidebarProtectedUntil=now()+sidebarRestoreGraceMs;
   setSidebarHidden(false);
   (sidebar.querySelector('.quick-rail [aria-current]')||sidebar.querySelector('.quick-rail a')||sidebar.querySelector('a'))?.focus({preventScroll:true});
  });
@@ -113,14 +114,15 @@ export function setupBottomTabVisibility(doc,media,bottom,restore,{header,sideba
 
 // A tooltip lives outside the overflow-scrolling rail, so labels are never
 // clipped by the sidebar. Long presses preview, short taps navigate.
-export function setupRailPreview(doc,rail,{holdMs=475,lingerMs=1400}={}){
+export function setupRailPreview(doc,rail,{holdMs=475,lingerMs=3000}={}){
  const view=doc.defaultView;
  const tip=doc.createElement('div');
  tip.className='rail-preview';tip.setAttribute('role','tooltip');tip.hidden=true;
  doc.body.append(tip);
  let pending=null,anchor=null,suppress=null,linger=null;
  const target=event=>event.target.closest?.('a[data-destination]');
- function cancelHold(){if(pending)view.clearTimeout(pending.timer);pending=null;}
+ function clearHoldTimer(){if(pending)view.clearTimeout(pending.timer);}
+ function cancelHold(){clearHoldTimer();pending=null;}
  function dismiss(){cancelHold();view.clearTimeout(linger);anchor=null;tip.hidden=true;}
  function show(link){
   if(!link||rail.hidden||rail.closest('[inert]'))return;
@@ -131,7 +133,7 @@ export function setupRailPreview(doc,rail,{holdMs=475,lingerMs=1400}={}){
   tip.style.left=Math.max(8,Math.min(rect.right+8,view.innerWidth-tip.offsetWidth-8))+'px';
   tip.style.top=Math.max(8,Math.min(rect.top+(rect.height-tip.offsetHeight)/2,view.innerHeight-tip.offsetHeight-8))+'px';
  }
- function activate(link){suppress=link;show(link);}
+ function activate(link){if(!pending)return;clearHoldTimer();suppress=link;show(link);}
  rail.addEventListener('pointerdown',event=>{
   const link=target(event);
   if(!link||event.isPrimary===false||event.button!==0)return;
@@ -140,32 +142,32 @@ export function setupRailPreview(doc,rail,{holdMs=475,lingerMs=1400}={}){
   pending={link,id:event.pointerId,x:event.clientX,y:event.clientY,timer:view.setTimeout(()=>activate(link),holdMs)};
  });
  doc.addEventListener('pointermove',event=>{
-  if(pending?.id===event.pointerId&&Math.hypot(event.clientX-pending.x,event.clientY-pending.y)>10)dismiss();
+  if(pending?.id===event.pointerId&&!anchor&&Math.hypot(event.clientX-pending.x,event.clientY-pending.y)>10)dismiss();
  },{passive:true});
  for(const type of ['pointerup','pointercancel'])doc.addEventListener(type,event=>{
   if(pending?.id!==event.pointerId)return;
   cancelHold();
-  if(anchor)linger=view.setTimeout(dismiss,lingerMs);
+  if(anchor)linger=view.setTimeout(()=>{dismiss();suppress=null;},lingerMs);
  },{passive:true});
  rail.addEventListener('contextmenu',event=>{
   const link=target(event);
   if(!link||(!pending&&suppress!==link))return;
   event.preventDefault();
-  if(pending){activate(link);cancelHold();linger=view.setTimeout(dismiss,lingerMs);}
+  if(pending)activate(link);
  });
  rail.addEventListener('click',event=>{
   const link=target(event);
-  if(link&&link===suppress&&(event.detail!==0||event.pointerType)){
-   event.preventDefault();event.stopImmediatePropagation();suppress=null;
+  if(link&&link===suppress){
+   event.preventDefault();event.stopImmediatePropagation();
   }else dismiss();
  },true);
  rail.addEventListener('pointerover',event=>{if(event.pointerType==='mouse')show(target(event));});
  rail.addEventListener('pointerout',event=>{if(event.pointerType==='mouse'&&!target(event)?.contains(event.relatedTarget))dismiss();});
  rail.addEventListener('focusin',event=>{const link=target(event);if(link?.matches(':focus-visible'))show(link);});
- rail.addEventListener('focusout',dismiss);
+ rail.addEventListener('focusout',()=>{if(!pending&&!suppress)dismiss();});
  doc.addEventListener('pointerdown',event=>{if(!rail.contains(event.target)){dismiss();suppress=null;}},true);
- doc.addEventListener('keydown',event=>{if(event.key==='Escape')dismiss();});
- view.addEventListener('scroll',dismiss,{capture:true,passive:true});
+ doc.addEventListener('keydown',event=>{if(event.key==='Escape'){dismiss();suppress=null;}else if(event.key==='Enter'||event.key===' '){suppress=null;}});
+ view.addEventListener('scroll',()=>{if(!pending&&!suppress)dismiss();else if(pending&&!anchor)dismiss();},{capture:true,passive:true});
  view.addEventListener('resize',dismiss);
  return {dismiss,tip};
 }
