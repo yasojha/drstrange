@@ -20,6 +20,6 @@ export function accountInput(action: AccountAction, input: unknown): AccountInpu
   }
   if (result.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(result.email)) throw new Error('Invalid email address.');
   if ((action === 'register' || action === 'reset-password') && result.password.length < 12) throw new Error('Choose a password with at least 12 characters.');
-  if (action === 'google' && !['/','/#profile-section','/#chart-section'].includes(result.returnTo)) throw new Error('Invalid return path.');
+  if (action === 'google' && !['/','/#profile-section','/#chart-section','/explore.html'].includes(result.returnTo)) throw new Error('Invalid return path.');
   return result;
 }

@@ -84,3 +84,24 @@ environment loaded.
 ```bash
 sudo systemd-run --quiet --wait --pipe --collect --uid=vedim --property=WorkingDirectory=/opt/vedim/app --property=EnvironmentFile=/etc/vedim/vedim.env --setenv=PATH=/opt/nodejs/node24/bin:/usr/local/bin:/usr/bin:/bin /opt/nodejs/node24/bin/node --import tsx scripts/smoke-dynamodb.ts
 ```
+
+## Explore Profiles
+
+The independent public-profile repository uses reserved partitions
+`explore:catalogue` and `explore:favourites:<account UUID>`. The default uses
+the existing profile table to avoid an infrastructure migration; these keys
+cannot overlap UUID account IDs and records do not have the private profile
+GSI sort key. For physical isolation, provision a separate on-demand table
+with string keys `userId` and `profileId`, grant the API role Query, PutItem
+and DeleteItem, and configure `DYNAMODB_PUBLIC_PROFILES_TABLE`. Migrate any
+existing Explore records before switching tables.
+
+The initial editorial catalogue is server-side and source-linked. Published
+DynamoDB records override a seed with the same slug. Favourites are scoped to
+the authenticated account; no browser storage is used as identity. To enable
+publishing, set `EXPLORE_ADMIN_SUBJECTS` to the comma-separated UUIDs of trusted
+accounts (from the users table), not email addresses. The default permits no
+administrators. Admins can publish validated JSON at /explore.html. Source
+verification and license review remain editorial responsibilities. Birth-time
+ratings use the Rodden scale independently; no Astro-Databank dataset was
+imported. Unknown/poorly sourced times cannot generate timed charts.

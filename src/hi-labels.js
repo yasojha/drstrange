@@ -969,6 +969,7 @@ The chart gives symbolic clues to explore. Start with the last confirmed sightin
 Privacy|गोपनीयता
 Guest calculations stay in your browser. Only profiles you explicitly save or import are sent to your account. Downloaded reports can include dates and chart positions, so review a file before sharing it.|अतिथि गणना ब्राउज़र में रहती है। केवल आपकी सहेजी या आयात की गई प्रोफ़ाइल आपके खाते में भेजी जाती हैं। डाउनलोड की गई रिपोर्ट में तिथियाँ और ग्रहों की स्थितियाँ हो सकती हैं। फ़ाइल साझा करने से पहले उसे देख लें।
 Open profiles|प्रोफ़ाइल खोलें
+Explore Profiles|प्रसिद्ध व्यक्तित्व
 Quick navigation|त्वरित नेविगेशन
 Bottom navigation|नीचे का नेविगेशन
 Sky|आकाश
