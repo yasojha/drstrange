@@ -10,3 +10,10 @@ test('dashboard annual points cover the selected future horizon',()=>{
  assert.equal(dashboard.marriage,null);assert.deepEqual(dashboard.children,[]);
  for(const key of ['income','wellbeing']){const svg=lineChart(dashboard.series,key,key);assert.match(svg,/<polyline/);assert.doesNotMatch(svg,/NaN|undefined/);}
 });
+
+test('dashboard shows the earliest future marriage opportunity without hiding a later stronger one',()=>{
+ const mid={era:'future',start:new Date('2049-01-01'),signalLevel:'Mid',rank:2},strong={era:'future',start:new Date('2056-01-01'),signalLevel:'Strong',rank:1};
+ const result=buildDashboard(future,{signalGroups:{marriage:[strong,mid]}});
+ assert.equal(result.marriage,mid);
+ assert.deepEqual(result.marriageWindows,[mid,strong]);
+});

@@ -2,7 +2,7 @@ import {reviewSummary} from './history.js';
 import {calendarAgeLabel,calendarBounds,calendarPeriodTracks,calendarYears,groupRelocationWindows,periodSegment,scheduleEventStrips,spansMonths,visiblePeriodRange} from './timeline.js';
 import {buildDashboard,lineChart} from './dashboard.js';
 import {renderMaraka} from './maraka-view.js';
-import {calendarFlag,calendarSignal,defaultCalendarFilters,defaultCalendarLevel,filterCalendarEvents,flagLabels} from './calendar-signals.js';
+import {calendarFlag,calendarSignal,calendarFilterKey,defaultCalendarFilters,defaultCalendarLevel,filterCalendarEvents,flagLabels} from './calendar-signals.js';
 import {calendarIcon} from './calendar-icons.js';
 import {setupCalendarPreview} from './calendar-preview.js';
 const $=s=>document.querySelector(s);
@@ -150,6 +150,23 @@ function returnEvidence(event){
  return `<details class="return-evidence"><summary>Annual and monthly evidence</summary><ul>${items.map(reason=>`<li>${escape(reason)}</li>`).join('')}</ul></details>`;
 }
 
+const marriageGapLabel=event=>event.nextWindowAfterGap
+ ? `Long gap before the next identified window · ${date(event.nextWindowAfterGap)}`:'';
+function marriageGapNote(event){
+ const label=marriageGapLabel(event);
+ return label?`<p class="marriage-gap-note"><span aria-hidden="true">⚠️</span> <strong>${escape(label)}</strong> <span>Consider opportunities when personally ready; this is not a deadline.</span></p>`:'';
+}
+// Summary links identify an existing calculated event, never a synthetic label.
+function overviewWindowLink(event,{primary=false}={}){
+ const level=calendarSignal(event);
+ return `<button type="button" class="overview-window-link${primary?' overview-window-primary':''}" data-overview-event="${escape(event.id)}" title="Show in calendar">${primary?`<strong>${new Date(event.start).getUTCFullYear()}</strong>`:''}<span>${escape(range(event))}</span><span>Age ${event.age}</span> ${signalBadge(level)}<span>Score ${event.score.toFixed(1)}</span></button>`;
+}
+function windowPill(label,events){
+ const [event,...rest]=events??[];
+ if(!event)return `<div class="dashboard-pill"><span>${escape(label)}</span><strong>No selected window</strong><small>The current rules found none</small></div>`;
+ return `<div class="dashboard-pill life-window-pill"><span>${escape(label)}</span>${overviewWindowLink(event,{primary:true})}${marriageGapNote(event)}${rest.length?`<details class="life-window-list"><summary>More windows (${rest.length})</summary><ul>${rest.map(e=>`<li>${overviewWindowLink(e)}${marriageGapNote(e)}</li>`).join('')}</ul></details>`:''}</div>`;
+}
+
 function renderEventButton({event,past,signal,primaryEvent,related},year,segment){
  const attr=past?'data-event':'data-future';
  const flag=calendarFlag(event);
@@ -157,7 +174,8 @@ function renderEventButton({event,past,signal,primaryEvent,related},year,segment
  const era=past?'Past candidate':event.era==='past'?'Past window':'Future candidate';
  const level=signal?.level??event.strength;
  const dates=range(primaryEvent??event);
- const metadata=[dates,flagLabels[flag],level,era,past&&(states[status(event)]||'Not reviewed')].filter(Boolean).join(' · ');
+ const gap=marriageGapLabel(event);
+ const metadata=[dates,flagLabels[flag],level,era,past&&(states[status(event)]||'Not reviewed'),gap].filter(Boolean).join(' · ');
  const title=`${event.label}${relatedCount} · ${metadata}`;
  const strength=event.strength&&!signal?` ${event.strength}`:'';
  const rank=event.rank?` · #${event.rank}${strength}`:strength?` ·${strength}`:'';
@@ -165,9 +183,9 @@ function renderEventButton({event,past,signal,primaryEvent,related},year,segment
  const label=escape(event.label+rank+relatedCount);
  const content=segment?`<span class="calendar-item-copy">${label}</span>`:`<span class="calendar-item-copy">${label}<small>${escape(dates)}</small></span>`;
  const icon=calendarIcon(event.type??event.ruleId,event.kind==='watch');
- const previewDetail=[event.title,...(related??[]).map(({event})=>event.label)].filter(Boolean).join(' · ');
+ const previewDetail=[event.title,...(related??[]).map(({event})=>event.label),gap?'Consider opportunities when personally ready; this is not a deadline.':''].filter(Boolean).join(' · ');
  const signalData=signal?`data-signal-type="${signal.category}" data-signal-level="${escape(signal.level)}"`:'';
- return `<button type="button" ${style} data-flag="${flag}" ${signalData} ${attr}="${escape(event.id)}" data-year="${year}" ${previewAttributes(event.label,metadata,previewDetail)} aria-pressed="${selected===event.id}" aria-label="${escape(title)}" title="${escape(title)}">${icon}${signalBadge(signal)}${content}</button>`;
+ return `<button type="button" ${style} data-flag="${flag}" ${signalData} ${attr}="${escape(event.id)}" data-year="${year}" ${previewAttributes(event.label,metadata,previewDetail)} aria-pressed="${selected===event.id}" aria-label="${escape(title)}" title="${escape(title)}">${icon}${gap?'<span class="calendar-gap-marker" aria-hidden="true">⚠️</span>':''}${signalBadge(signal)}${content}</button>`;
 }
 
 function renderEventTracks(lanes,year,firstMonth,lastMonth){
@@ -257,6 +275,9 @@ function drawCalendar(){
   const eventLabel=eventTracks.length?`<span style="grid-row:${firstEventRow}">Events</span>`:'';
   return `<section class="calendar-year" aria-label="${year}"><div class="calendar-year-labels"><strong>${year}<small class="calendar-year-age">${calendarAgeLabel(report.birth,year,bounds)}</small></strong>${labels}${eventLabel}</div><div class="calendar-year-grid"><div class="calendar-months">${months.join('')}</div>${mobilePeriods}${periodRows}${eventRows}</div></section>`;
  }).join('');
+ for(const button of document.querySelectorAll('button[data-overview-event]')){
+  if(button.dataset.overviewEvent===selected)button.setAttribute('aria-current','true');else button.removeAttribute('aria-current');
+ }
  const periodLegend=[
   ['saturn','sade-sati','Shani Sade Sati'],
   ['saturn','dhaiya','Shani Dhaiya'],
@@ -307,20 +328,18 @@ function render(){
 }
 function renderDashboard(){
  if(!futureReport||!windowsReport)return;
- const summary=buildDashboard(futureReport,windowsReport),pill=(label,value,detail)=>`<div class="dashboard-pill"><span>${escape(label)}</span><strong>${escape(value)}</strong><small>${escape(detail)}</small></div>`;
- const year=e=>new Date(e.start).getUTCFullYear();
- const milestonePill=(topic,label)=>{const events=windowsReport.signalMilestones[topic]||[],event=[...events].sort((a,b)=>Number(b.strength==='Super Strong')-Number(a.strength==='Super Strong')||Number(b.strength==='Strong')-Number(a.strength==='Strong')||b.score-a.score)[0];return pill(label,event?String(year(event)):'No selected window',event?'Age '+event.age+' · '+event.strength:'No qualifying signal in the age range');};
+ const summary=buildDashboard(futureReport,windowsReport);
+ const milestonePill=(topic,label)=>windowPill(label,windowsReport.signalMilestones[topic]||[]);
  $('#dashboard-pills').innerHTML=[
   ...(profileAge<18?[milestonePill(profileAge<6?'early-learning':'education',profileAge<6?'Early learning':'Education'),...(profileAge<13?[milestonePill('family-support','Family environment')]:[]),milestonePill('recognition','Recognition')]:profileAge>=60?[milestonePill('retirement-transition','Later-life transition'),milestonePill('happiness-gain','Enjoyment and comfort')]:[]),
-  pill('Child-related windows',String(summary.children.length),'Ranked timing windows'),
-  pill('Marriage timing hypothesis',summary.marriage?String(year(summary.marriage)):'No selected window',summary.marriage?`${date(summary.marriage.start)} – ${date(new Date(+summary.marriage.end-1))}`:'The current rules found none'),
-  pill('Career stability theme',summary.stability?String(summary.stability.year):'No signal','Highest combined career and money return'),
-  pill('Income rise window',summary.income?String(year(summary.income)):'No selected window',summary.income?'Top-ranked window in its category':'The current rules found none'),
-  pill('Business start window',summary.business?String(year(summary.business)):'No selected window',summary.business?'Top-ranked window in its category':'The current rules found none')
+  windowPill('Next marriage window',summary.marriageWindows),
+  windowPill('Next childbirth window',summary.children),
+  windowPill('Job opportunity window',summary.job?[summary.job]:[]),
+  windowPill('Income rise window',summary.income?[summary.income]:[]),
+  windowPill('Business start window',summary.business?[summary.business]:[])
  ].join('');
  $('#income-chart').innerHTML=lineChart(summary.series,'income','Income opportunity signal');
  $('#health-chart').innerHTML=lineChart(summary.series,'wellbeing','Health theme signal',futureReport.maraka?.subjects.find(s=>s.id==='self')?.windows);
-
  $('#insight-dashboard').hidden=false;
 }
 function renderHeadlines(){
@@ -329,7 +348,7 @@ function renderHeadlines(){
  $('#reading-note').textContent=`${isExample?'Example profile · ':''}Highest-ranked turning-point candidates.`;
  const childhood=profileAge<18?Object.values(windowsReport.signalMilestones).flat().filter(e=>e.age<18&&['early-learning','family-support','education','recognition','relocation'].includes(e.type)&&['Strong','Super Strong'].includes(e.strength)).sort((a,b)=>b.score-a.score).slice(0,3):[];
  const headlines=[...childhood,...futureReport.headlines.slice(0,5-childhood.length)];
- $('#headlines').innerHTML=headlines.length?headlines.map((event,i)=>`<article class="headline"><span class="headline-number">${String(i+1).padStart(2,'0')}</span><div><div class="headline-meta">${flagBadge(event)} ${signalBadge(calendarSignal(event))}<span>${escape(event.label)}</span></div><h3>${escape(event.title)}</h3><details class="overview-turning-detail"><summary>View evidence</summary><p>${escape(event.detail)}</p><p class="kp-status">KP timing (partial): ${escape(event.kp.status)}</p></details></div><span class="headline-date">${escape(range(event))}</span></article>`).join(''):'<p class="empty">No major turning point cleared the current signal threshold. Explore the calendar for other supported themes.</p>';
+ $('#headlines').innerHTML=headlines.length?headlines.map((event,i)=>`<article class="headline" data-overview-event="${escape(event.id)}"><span class="headline-number">${String(i+1).padStart(2,'0')}</span><div><div class="headline-meta">${flagBadge(event)} ${signalBadge(calendarSignal(event))}<span>${escape(event.label)}</span></div><h3><button type="button" class="overview-headline-link" data-overview-event="${escape(event.id)}" title="Show in calendar">${escape(event.title)}</button></h3><details class="overview-turning-detail"><summary>View evidence</summary><p>${escape(event.detail)}</p><p class="kp-status">KP timing (partial): ${escape(event.kp.status)}</p></details></div><span class="headline-date">${escape(range(event))}<small>Age ${event.age}</small></span></article>`).join(''):'<p class="empty">No major turning point cleared the current signal threshold. Explore the calendar for other supported themes.</p>';
 }
 function renderFuture(event,related){
  const detail=$('#future-detail');detail.hidden=false;
@@ -343,7 +362,7 @@ function renderFuture(event,related){
   ? `<ul>${event.evidence.map(item=>`<li>${escape(item)}</li>`).join('')}</ul>` : '';
  const supportingWindows=related?.map(({event:window,signal})=>`<li><strong>${escape(window.label)}</strong> ${signalBadge(signal||{level:window.strength})}<br>${escape(range(window))}<p>${escape(window.detail)}</p><ul>${window.evidence.map(item=>`<li>${escape(item)}</li>`).join('')}</ul></li>`).join('');
  const relatedDetails=supportingWindows?`<details><summary>Related calendar signals</summary><ul>${supportingWindows}</ul></details>`:'';
- detail.innerHTML=`<article class="month-card"><div class="month-top">${flag} <span class="eyebrow">${escape(event.label)} · ${signal?`${signalBadge(signal)}${event.rank?`Rank ${event.rank}`:''}`:event.rank?`#${event.rank} · ${escape(event.strength)} relative signal`:event.strength?escape(event.strength)+' signal':event.tier==='stronger'?'Stronger Tajika match':'Exploratory Tajika match'}</span></div><h3>${escape(event.title)}</h3><p class="month-date">${escape(range(event))}</p><p>${escape(event.detail)}</p>${milestoneEvidence}${returnEvidence(event)}<p class="kp-status">KP timing (partial): ${event.kp.status==='supports'?'supports this event type':event.kp.status==='mixed'?'mixed':'no supporting period'} · ${escape(event.kp.period.maha)}/${escape(event.kp.period.bhukti)}</p><div class="match-definition"><strong>What this would mean</strong><p>${escape(event.check||'Ranked by the chart signals for this category.')}</p></div>${relatedDetails}${event.rank?`<p class="kp-status">Rank ${event.rank} within ${escape(event.label.toLowerCase())} · ${event.era==='past'?'Past hypothesis':'Future hypothesis'} · Relative signal ${event.score.toFixed(1)}. ${escape(event.signalSummary||'')}</p>`:''}</article>`;
+ detail.innerHTML=`<article class="month-card"><div class="month-top">${flag} <span class="eyebrow">${escape(event.label)} · ${signal?`${signalBadge(signal)}${event.rank?`Rank ${event.rank}`:''}`:event.rank?`#${event.rank} · ${escape(event.strength)} relative signal`:event.strength?escape(event.strength)+' signal':event.tier==='stronger'?'Stronger Tajika match':'Exploratory Tajika match'}</span></div><h3>${escape(event.title)}</h3><p class="month-date">${escape(range(event))}</p><p>${escape(event.detail)}</p>${marriageGapNote(event)}${milestoneEvidence}${returnEvidence(event)}${event.signalSummary&&Array.isArray(event.evidence)?`<details class="return-evidence"><summary>Annual and monthly evidence</summary><ul>${[...new Set(event.evidence.map(e=>e.reason))].map(reason=>`<li>${escape(reason)}</li>`).join('')}</ul></details>`: ''}<p class="kp-status">KP timing (partial): ${event.kp.status==='supports'?'supports this event type':event.kp.status==='mixed'?'mixed':'no supporting period'} · ${escape(event.kp.period.maha)}/${escape(event.kp.period.bhukti)}</p><div class="match-definition"><strong>What this would mean</strong><p>${escape(event.check||'Ranked by the chart signals for this category.')}</p></div>${relatedDetails}${event.rank||event.signalSummary?`<p class="kp-status">${event.rank?`Rank ${event.rank} within ${escape(event.label.toLowerCase())} · `:''}${event.era==='past'?'Past hypothesis':'Future hypothesis'} · Relative signal ${event.score.toFixed(1)}. ${escape(event.signalSummary||'')}</p>`:''}</article>`;
 }
 function renderPeriod(period){
  const detail=$('#future-detail');
@@ -390,6 +409,43 @@ $('#drawer-close').addEventListener('click',()=>closeDrawer());
 $('#mobile-detail').addEventListener('cancel',e=>{e.preventDefault();closeDrawer();});
 $('#mobile-detail').addEventListener('click',e=>{if(e.target.id==='mobile-detail')closeDrawer();});
 matchMedia('(max-width:760px)').addEventListener('change',e=>{if(!e.matches)closeDrawer(true);});
+function jumpToCalendar(id){
+ const event=[...report.events,...futureReport.events,...windowsReport.events].find(e=>e.id===id);
+ if(!event)return;
+ closeDrawer(true);
+ const horizons=Object.keys(windowsReport.calendarViews);
+ const current=windowsReport.calendarViews[horizonFilter.value];
+ if(event.end>current.to){
+  const next=horizons.find(h=>windowsReport.calendarViews[h].to>=event.end);
+  if(next)horizonFilter.value=next;
+ }
+ const signal=calendarSignal(event);
+ selectedFilters.add(calendarFilterKey(signal));
+ if(flagFilter.value&&flagFilter.value!==calendarFlag(event))flagFilter.value='';
+ if(!filterCalendarEvents([{event,signal}],selectedFilters,levelFilter.value,flagFilter.value).length)levelFilter.value='';
+ updateFilterButtons();
+ document.dispatchEvent(new document.defaultView.CustomEvent('workspace:navigate',{cancelable:true,detail:{destination:'life-section'}}));
+ selected=id;
+ selectedYear=String(new Date(event.start).getUTCFullYear());
+ $('#timeline-prompt').hidden=true;
+ document.querySelectorAll('[data-card]').forEach(card=>{card.hidden=card.dataset.card!==id;card.classList.toggle('selected',card.dataset.card===id);});
+ if(report.events.some(e=>e.id===id))$('#future-detail').hidden=true;
+ drawCalendar();
+ // A selection must match an actual calendar button; use the visible mobile
+ // marker or desktop strip for the earliest year, not a separate overlay.
+ const buttons=[...calendar.querySelectorAll('[data-event],[data-future]')].filter(button=>(button.dataset.event??button.dataset.future)===id&&button.dataset.year===selectedYear);
+ const button=buttons.find(b=>b.getClientRects().length)||buttons[0];
+ if(button){
+  button.scrollIntoView({behavior:'instant',block:'center',inline:'center'});
+  button.focus({preventScroll:true});
+  dismissPreview();
+ }
+}
+for(const container of [$('#dashboard-pills'),$('#headlines')])container.addEventListener('click',event=>{
+ if(event.target.closest('.overview-turning-detail,summary'))return;
+ const button=event.target.closest('[data-overview-event]');
+ if(button&&report)jumpToCalendar(button.dataset.overviewEvent);
+});
 function choose(id){selected=id;revealSelection('past');}
 function chooseFuture(id){selected=id;revealSelection('future');}
 calendar.addEventListener('click',e=>{

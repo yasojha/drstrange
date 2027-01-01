@@ -1,5 +1,5 @@
 import {calculate,chartAt} from './engine.js';
-import {solarReturn,solarMonthReturn,munthaLongitude,chartSignals} from './forecast.js';
+import {solarReturn,solarMonthReturn,munthaLongitude,chartSignals,addMonths} from './forecast.js';
 import {kpTimingCheck} from './kp.js';
 import {calendarFlag,isHighSignal,signalLevel,signalLevels} from './calendar-signals.js';
 import {milestoneEvidence, milestoneCandidates, selectMilestones} from './milestones.js';
@@ -7,7 +7,7 @@ import {travelEvidence, travelSignals, selectTravelWindows, travelTypes} from '.
 import {eligibleAge,horizonEnd,calendarHorizons} from './life-horizons.js';
 const DAY=86400000;
 const types=[
- {id:'marriage',label:'Marriage window',domains:['relationships','home'],title:'A formal partnership has stronger support.',detail:'This period favors a major commitment or change in a formal partnership. It does not establish that a wedding will occur.'},
+ {id:'marriage',label:'Marriage window',domains:['relationships','home'],title:'A formal partnership theme is highlighted.',detail:'This period favors a major commitment or change in a formal partnership. It does not establish that a wedding will occur.'},
  {id:'children',label:'Childbirth window',domains:['learning','home'],title:'A child joining the family has stronger support.',detail:'This window combines family and fifth-house themes. It cannot establish pregnancy, fertility, or a birth date.'},
  {id:'income',label:'Income increase window',domains:['career','money'],title:'A substantial increase in earned income has stronger support.',detail:'Career and money indications rise together. A routine raise does not count.'},
  {id:'job',label:'Job opportunity window',domains:['career','workload'],title:'A job opportunity or role change has chart support.',detail:'Career and daily work signals align during this window. It can point to an interview, a new role or a substantial change in responsibilities.'},
@@ -44,6 +44,18 @@ export function rankWindows(candidates,limit=5){
   picked.push(c);
  }
  return picked.map((e,i)=>({...e,strength:e.signalLevel??(i===0?'Strongest':i<3?'Potential':'Lower signal'),rank:i+1})).sort((a,b)=>+a.start-+b.start);
+}
+// Marriage opportunities must not disappear just because a later window gets a
+// higher relative score. Keep every qualifying month, and only flag a real gap
+// to a known future candidate (not an artificial gap between top-ranked picks).
+export const marriageGapMonths=36;
+export function marriageTimeline(candidates){
+ const sorted=candidates.filter(e=>e.type==='marriage').sort((a,b)=>+a.start-+b.start);
+ return sorted.map((event,i)=>{
+  const next=sorted[i+1];
+  if(event.era!=='future'||next?.era!=='future'||next.start<addMonths(event.end,marriageGapMonths))return event;
+  return {...event,nextWindowAfterGap:next.start};
+ });
 }
 export function yearlyMilestones(candidates, alreadySelected) {
  const buckets=Map.groupBy(candidates.filter(event=>isHighSignal(event.strength)),event=>event.solarYear);
@@ -100,29 +112,32 @@ export function buildLifeWindows(input,A,{asOf=new Date(),location={lat:input.la
   }
   onProgress({completed:year-first+1,total:last-first+1});
  }
- const select=(all,travel,milestones)=>{
+ // Build the canonical calendar set once. Summary cards and every calendar
+ // horizon use the same dated candidates, rather than reranking per horizon.
+ const marriages=marriageTimeline(all);
+ const chronological=events=>[...events].sort((a,b)=>+a.start-+b.start);
+ const children=chronological(all.filter(e=>e.type==='children'));
  const groups=Object.fromEntries(types.map(t=>[t.id,rankWindows(all.filter(e=>e.type===t.id))]));
+ const eraGroups=era=>Object.fromEntries(types.map(t=>[t.id,t.id==='marriage'
+  ?marriages.filter(e=>e.era===era):t.id==='children'?children.filter(e=>e.era===era)
+  :rankWindows(all.filter(e=>e.type===t.id&&e.era===era))]));
+ const signalGroups=eraGroups('future'),pastGroups=eraGroups('past');
  const selectedTravel=selectTravelWindows(travel);
  const travelGroups=Object.fromEntries(travelTypes.map(({id})=>[id,selectedTravel.filter(event=>event.type===id)]));
  const milestoneGroups=selectMilestones(milestones);
- const ranked=[...Object.values(groups).flat(),...Object.values(milestoneGroups).flat()];
- const yearly=yearlyMilestones([...all,...milestones],ranked);
- const events=[...ranked,...yearly,...selectedTravel].sort((a,b)=>+a.start-+b.start);
- return {groups,travelGroups,milestoneGroups,events};
- };
- const full=select(all,travel,milestones);
- // Life Signals rank future candidates independently of the calendar display.
- const signalGroups=Object.fromEntries(types.map(t=>[t.id,rankWindows(all.filter(e=>e.type===t.id&&e.era==='future'))]));
- const signalMilestones=selectMilestones(milestones.filter(e=>e.era==='future'));
+ const signalMilestones=Object.fromEntries(Object.entries(milestoneGroups).map(([id,events])=>[id,events.filter(e=>e.era==='future')]));
+ const ranked=[...Object.values(pastGroups).flat(),...Object.values(signalGroups).flat(),...Object.values(milestoneGroups).flat()];
+ const yearly=yearlyMilestones(all.filter(e=>!['marriage','children'].includes(e.type)).concat(milestones),ranked);
+ const events=chronological([...ranked,...yearly,...selectedTravel]);
  const calendarViews=Object.fromEntries(calendarHorizons.map(horizon=>{
   const end=new Date(Math.min(+to,+horizonEnd(birth,today,horizon)));
-  const within=events=>events.filter(e=>e.start<end).map(e=>e.end>end?{...e,end}:e);
-  return [horizon,{to:end,events:select(within(all),within(travel),within(milestones)).events}];
+  return [horizon,{to:end,events:events.filter(e=>e.start<end).map(e=>e.end>end?{...e,end}:e)}];
  }));
- return {version:'life-windows-9',asOf:today,to,...full,signalGroups,signalMilestones,calendarViews,
+ return {version:'life-windows-11',asOf:today,to,groups,travelGroups,milestoneGroups,events,signalGroups,signalMilestones,calendarViews,
   limits:['Signal strength describes chart evidence, not a probability.',
    'Each solar-return year can show up to two strong and two mild travel windows across all travel types.',
    'Calendar coverage uses additional strong life windows in years with fewer than three supported topics.',
+   'All qualifying marriage and childbirth windows are shown; a gap warning describes a known spacing between chart candidates, not a deadline or likelihood.',
    'Past locations use birthplace; future residence is held fixed',
    'The chart does not establish illnesses, financial losses, or lifespan']};
 }

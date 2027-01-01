@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
-import {buildLifeWindows,rankWindows,yearlyMilestones} from '../src/windows.js';
+import {buildLifeWindows,rankWindows,yearlyMilestones,marriageTimeline} from '../src/windows.js';
 import {milestoneCandidates} from '../src/milestones.js';
 import {calculate} from '../src/engine.js';
 const ctx={Date};vm.createContext(ctx);vm.runInContext(fs.readFileSync(new URL('../src/vendor/astronomy.js',import.meta.url),'utf8'),ctx);const A=ctx.Astronomy;
@@ -108,4 +108,24 @@ test('a supported caution may coexist with an opportunity in the same solar mont
  const opportunity={...base,type:'promotion',kind:'good'};
  const caution={...base,type:'agreement-delay',kind:'watch'};
  assert.deepEqual(yearlyMilestones([caution],[opportunity]),[caution]);
+});
+
+test('marriage timeline keeps every qualifying candidate and warns only before a known gap of at least three years',()=>{
+ const make=(id,start,end,era='future',signalLevel='Mid',type='marriage')=>({id,type,start:new Date(start),end:new Date(end),era,signalLevel,score:2,age:25});
+ const past=make('past','2000-01-01','2000-02-01','past');
+ const early=make('early','2030-01-01','2030-02-01');
+ const near=make('near','2031-01-01','2031-02-01','future','Strong');
+ const later=make('later','2034-02-01','2034-03-01');
+ const last=make('last','2037-02-28','2037-03-28');
+ const unrelated=make('other','2032-01-01','2032-02-01','future','Mid','job');
+ const timeline=marriageTimeline([later,past,last,near,early,unrelated]);
+ assert.deepEqual(timeline.map(e=>e.id),['past','early','near','later','last']);
+ assert.equal(timeline[0].nextWindowAfterGap,undefined);
+ assert.equal(timeline[1].nextWindowAfterGap,undefined);
+ assert.equal(+timeline[2].nextWindowAfterGap,+later.start);
+ assert.equal(timeline[3].nextWindowAfterGap,undefined);
+ assert.equal(timeline[4].nextWindowAfterGap,undefined);
+ assert.equal(near.nextWindowAfterGap,undefined);
+ assert.equal(timeline[1].signalLevel,'Mid');
+ assert.deepEqual(marriageTimeline([]),[]);
 });

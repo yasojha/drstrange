@@ -20,9 +20,9 @@ const entries = [
   {type:'vehicle'}
 ].map(event=>({event,signal:calendarSignal(event)}));
 
-test('defaults show stronger travel and existing life events, with astrology periods off',()=>{
- assert.deepEqual(defaultCalendarFilters,['job','marriage','other','foreign-travel-high','long-distance-travel-high','domestic-travel-high','relocation-high','promotion-high','major-contract-high']);
- assert.deepEqual(filterCalendarEvents(entries,new Set(defaultCalendarFilters)),[0,1,3,5,7].map(index=>entries[index]));
+test('defaults show Mid marriage windows while retaining stronger job and travel filters',()=>{
+ assert.deepEqual(defaultCalendarFilters,['job','marriage','children','other','foreign-travel-high','long-distance-travel-high','domestic-travel-high','relocation-high','promotion-high','major-contract-high']);
+ assert.deepEqual(filterCalendarEvents(entries,new Set(defaultCalendarFilters)),[0,1,2,3,5,7].map(index=>entries[index]));
 });
 
 test('new milestones use travel-style bands independently of the job and marriage strength setting',()=>{
@@ -76,4 +76,20 @@ test('red requires a strict setback and event tone is independent of strength',(
  assert.deepEqual(filterCalendarEvents(entries,new Set(defaultCalendarFilters),'high','red'),[entries[2]]);
  assert.deepEqual(filterCalendarEvents(entries,new Set(defaultCalendarFilters),'high','amber'),[entries[0]]);
  assert.deepEqual(filterCalendarEvents(entries,new Set(['other-low']),'high','amber'),[entries[1]]);
+});
+
+test('Mid marriage is visible by default without enabling Mid jobs or overriding explicit strengths',()=>{
+ const windows=['marriage','job'].map(type=>{const event={type,signalLevel:'Mid'};return {event,signal:calendarSignal(event)};});
+ const selected=new Set(defaultCalendarFilters);
+ assert.deepEqual(filterCalendarEvents(windows,selected),[windows[0]]);
+ assert.deepEqual(filterCalendarEvents(windows,selected,'high'),[]);
+ assert.deepEqual(filterCalendarEvents(windows,selected,'Mid'),windows);
+ assert.deepEqual(filterCalendarEvents(windows,new Set(['job'])),[]);
+});
+
+test('Childbirth windows have their own all-strength filter and can be toggled independently',()=>{
+ const children=['Mid','Strong'].map(signalLevel=>{const event={type:'children',signalLevel};return {event,signal:calendarSignal(event)};});
+ assert.deepEqual(filterCalendarEvents(children,new Set(defaultCalendarFilters)),children);
+ assert.deepEqual(filterCalendarEvents(children,new Set(['children']),'high'),children);
+ assert.deepEqual(filterCalendarEvents(children,new Set(['other'])),[]);
 });

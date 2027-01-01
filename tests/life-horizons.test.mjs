@@ -27,6 +27,15 @@ for(const [name,date,age,defaultRange] of [['infant','2025-12-03',1,'lifetime'],
     assert.ok(event.era==='past'?event.end<=now:event.start>=now,event.id);
    }
   }
+  // Every summary candidate is present in the canonical lifetime timeline
+  // and every shorter view is a projection of that same event set.
+  for(const event of [...Object.values(report.signalGroups).flat(),...Object.values(report.signalMilestones).flat()]){
+   assert.ok(report.events.some(e=>e.id===event.id&&+e.start===+event.start&&e.score===event.score),event.id);
+  }
+  for(const horizon of calendarHorizons){
+   const {events,to}=report.calendarViews[horizon];
+   assert.deepEqual(events.map(e=>e.id),report.events.filter(e=>e.start<to).map(e=>e.id));
+  }
   for(const event of Object.values(report.signalGroups).flat()){
    assert.equal(event.era,'future');
    assert.ok(eligibleAge(event.type,event.age));
@@ -40,6 +49,17 @@ for(const [name,date,age,defaultRange] of [['infant','2025-12-03',1,'lifetime'],
    assert.equal(buildLifeHistory(input,A,{asOf:now}).events.length,0);
    const dashboard=buildDashboard({annualSeries:[],from:now,to:report.to},report);
    assert.ok(dashboard.marriage&&dashboard.marriage.era==='future');
+   assert.equal(dashboard.marriage.start.getUTCFullYear(),2045);
+   assert.equal(dashboard.marriage.signalLevel,'Mid');
+   assert.equal(dashboard.marriageWindows.length,25);
+   for(const horizon of calendarHorizons){
+    const view=report.calendarViews[horizon];
+    const expected=dashboard.marriageWindows.filter(e=>e.start<view.to).map(e=>e.id);
+    assert.deepEqual(view.events.filter(e=>e.type==='marriage'&&e.era==='future').map(e=>e.id),expected);
+   }
+   assert.ok(dashboard.marriageWindows.some(e=>e.nextWindowAfterGap&&e.start.getUTCFullYear()===2050&&e.nextWindowAfterGap.getUTCFullYear()===2056));
+   assert.ok(!dashboard.marriageWindows.at(-1).nextWindowAfterGap);
+
   }
   if(name==='teen')assert.ok(report.signalMilestones.education.length>0);
   if(name==='senior'){

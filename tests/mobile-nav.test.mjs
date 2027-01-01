@@ -204,8 +204,8 @@ test('mobile sidebar stays hidden through scroll-up, top and navigation until th
  const {window}=dom,doc=window.document,media={matches:true};
  const header=doc.querySelector('header'),sidebar=doc.querySelector('aside'),bottom=doc.querySelector('nav'),restore=doc.querySelector('#restore'),restoreSidebar=doc.querySelector('#restore-sidebar');
  Object.defineProperty(header,'offsetHeight',{value:60});
- let hides=0;
- const controller=setupBottomTabVisibility(doc,media,bottom,restore,{header,sidebar,restoreSidebar,onHide:()=>hides++});
+ let hides=0,clock=0;
+ const controller=setupBottomTabVisibility(doc,media,bottom,restore,{header,sidebar,restoreSidebar,onHide:()=>hides++,now:()=>clock});
  const scroll=y=>{Object.defineProperty(window,'scrollY',{configurable:true,value:y});window.dispatchEvent(new window.Event('scroll'));};
  const hidden=()=>doc.body.classList.contains('mobile-tabs-hidden');
  const railHidden=()=>doc.body.classList.contains('mobile-sidebar-hidden');
@@ -225,15 +225,18 @@ test('mobile sidebar stays hidden through scroll-up, top and navigation until th
   restoreSidebar.click();assert.equal(railHidden(),false);assert.equal(restoreSidebar.hidden,true);
   assert.equal(sidebar.hasAttribute('inert'),false);assert.equal(doc.activeElement,sidebar.querySelector('a'));
   doc.body.classList.add('mobile-nav-open');scroll(110);assert.equal(hidden(),false);assert.equal(railHidden(),false);
-  doc.body.classList.remove('mobile-nav-open');scroll(130);assert.equal(hidden(),true);assert.equal(railHidden(),true);
+  doc.body.classList.remove('mobile-nav-open');scroll(130);assert.equal(hidden(),true);assert.equal(railHidden(),false);
+  clock=2999;scroll(150);assert.equal(railHidden(),false);
+  clock=3000;scroll(170);assert.equal(railHidden(),true);
   restoreSidebar.click();assert.equal(hidden(),true);assert.equal(railHidden(),false);
-  scroll(150);assert.equal(railHidden(),true);assert.equal(hides,3);
+  scroll(190);assert.equal(railHidden(),false);
+  clock=6000;scroll(210);assert.equal(railHidden(),true);assert.equal(hides,3);
   controller.reset({showSidebar:true});assert.equal(hidden(),false);assert.equal(railHidden(),false);
-  doc.body.dataset.sidebarMode='collapsed';scroll(180);assert.equal(hidden(),true);assert.equal(railHidden(),false);
+  doc.body.dataset.sidebarMode='collapsed';scroll(230);assert.equal(hidden(),true);assert.equal(railHidden(),false);
   controller.reset({showSidebar:true});assert.equal(doc.body.dataset.sidebarMode,'collapsed');
-  doc.body.dataset.sidebarMode='minimised';scroll(200);assert.equal(railHidden(),true);
+  doc.body.dataset.sidebarMode='minimised';scroll(250);assert.equal(railHidden(),true);
   media.matches=false;controller.reset();assert.equal(hidden(),false);assert.equal(railHidden(),false);assert.equal(restoreSidebar.hidden,true);
-  media.matches=true;scroll(250);assert.equal(railHidden(),true);
+  media.matches=true;scroll(300);assert.equal(railHidden(),true);
   doc.body.classList.remove('workspace-started');controller.reset();assert.equal(railHidden(),false);assert.equal(restoreSidebar.hidden,true);
  }finally{dom.window.close();}
 });
@@ -252,6 +255,12 @@ test('rail long press previews the accessible label without navigating; short ta
   pointer('pointerup');click();assert.equal(clicks,0);assert.equal(tip.hidden,false);
   pointer('pointerdown');pointer('pointerup');click();assert.equal(clicks,1);assert.equal(tip.hidden,true);
   pointer('pointerdown');pointer('pointermove',link,30);await pause(30);assert.equal(tip.hidden,true);pointer('pointercancel');
+  pointer('pointerdown');await pause(30);assert.equal(tip.hidden,false);
+  link.dispatchEvent(new window.MouseEvent('contextmenu',{bubbles:true,cancelable:true}));
+  await pause(90);assert.equal(tip.hidden,false,'native contextmenu must not start the release timer early');
+  pointer('pointermove',link,15);assert.equal(tip.hidden,false);
+  pointer('pointerup');click();assert.equal(tip.hidden,false);
+  await pause(85);assert.equal(tip.hidden,true,'tooltip lingers after release then dismisses');
   pointer('pointerdown');await pause(30);assert.equal(tip.hidden,false);
   dismiss();assert.equal(tip.hidden,true);
  }finally{dom.window.close();}

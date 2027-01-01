@@ -1422,7 +1422,7 @@ body.sidebar-ready[data-sidebar-mode=expanded]{--sidebar-width:248px}
 .workspace-overview .reading-heading{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;padding:0}
 .workspace-overview .reading-heading h2{font:550 clamp(17px,2vw,23px)/1.25 var(--body);margin:0}
 .workspace-overview .reading-heading>p,.workspace-overview .reading-note{font-size:11px;line-height:1.5;margin:5px 0}
-.workspace-overview .headline-list{margin-top:9px;max-height:264px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.workspace-overview .headline-list{margin-top:9px}
 .workspace-overview .headline{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;padding:10px 0;align-items:start}
 .workspace-overview .headline-number{display:none}
 .workspace-overview .headline-meta{gap:4px 7px}
@@ -1444,7 +1444,6 @@ body.sidebar-ready[data-sidebar-mode=expanded]{--sidebar-width:248px}
 @media(max-width:760px){
  .workspace-overview .overview-grid{grid-template-columns:minmax(0,1fr)}
  .workspace-overview .overview-grid>:is(.unified-headlines,.insight-dashboard,.life-section){padding:10px}
- .workspace-overview .headline-list{max-height:208px}
  .workspace-overview .headline h3{font-size:14px}
  .workspace-overview .headline-date{max-width:76px}
  .workspace-overview .dashboard-pills{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -1558,3 +1557,28 @@ body.sidebar-ready[data-sidebar-mode=expanded]{--sidebar-width:248px}
  .sidebar-ready.mobile-sidebar-hidden[data-sidebar-mode=minimised]>header{padding-left:8px}
  html:has(body.sidebar-ready.mobile-tabs-hidden){scroll-padding-top:8px}
 }
+
+/* Marriage timing opportunities: signal strength stays independent of a gap warning. */
+.life-window-pill .calendar-signal-badge{color:var(--ink);font-size:10px}
+.life-window-pill small{display:flex;align-items:center;flex-wrap:wrap;gap:3px 5px}
+.life-window-list{font-size:11px;color:var(--muted);min-width:0}
+.life-window-list summary{cursor:pointer;color:var(--ink);padding-block:4px}
+.life-window-list ul{list-style:none;margin:4px 0 0;padding:0;}
+.life-window-list li{padding:6px 0;border-top:1px solid var(--line);display:flex;align-items:center;flex-wrap:wrap;gap:3px 5px}
+.marriage-gap-note{display:block;flex-basis:100%;margin:4px 0 0;color:var(--warning);font-size:.8rem;line-height:1.4;overflow-wrap:anywhere}
+.marriage-gap-note strong,.marriage-gap-note span,.workspace-overview .marriage-gap-note strong{font:inherit;color:inherit}
+.marriage-gap-note strong{font-weight:650}
+.calendar-gap-marker{display:inline-flex;flex:none;font-size:10px;line-height:1;align-items:center}
+@media(max-width:760px){
+ .calendar-year .calendar-month button:has(.calendar-gap-marker){position:relative}
+ .calendar-gap-marker{position:absolute;top:2px;right:2px}
+}
+
+.overview-window-link{display:flex;flex-wrap:wrap;align-items:center;gap:3px 6px;width:100%;min-width:0;padding:6px 4px;border:1px solid var(--line);border-radius:5px;background:transparent;color:var(--ink);text-align:left;cursor:pointer}
+.overview-window-link:hover,.overview-window-link:focus-visible,.overview-headline-link:hover,.overview-headline-link:focus-visible{border-color:var(--accent);color:var(--accent)}
+.overview-window-primary{flex-direction:column;align-items:flex-start}
+.overview-headline-link{display:block;padding:0;border:0;background:none;color:inherit;text-align:left;font:inherit;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.headline-date small{display:block;color:var(--muted);margin-top:3px}
+
+.headline[data-overview-event]{cursor:pointer}
+button[data-overview-event][aria-current=true]{outline:1px solid var(--accent);outline-offset:2px}
