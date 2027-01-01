@@ -95,13 +95,18 @@ export function setupBirthTimeDial(form, astronomy, onTimeChange) {
   previewError.textContent = message ?? '';
  }
 
+ function adjustTime() {
+  dock.pinOnInteraction();
+  updateTime();
+ }
+
  function selectSegment(segment) {
   const firstMinute = Math.ceil(segment.start / MINUTE);
   const lastMinute = Math.min(lastMinuteOfDay, Math.ceil(segment.end / MINUTE) - 1);
   slider.value = String(firstMinute <= lastMinute
    ? Math.floor((firstMinute + lastMinute) / 2)
    : Math.min(lastMinuteOfDay, Math.floor(segment.start / MINUTE)));
-  updateTime();
+  adjustTime();
  }
 
  function renderWindows() {
@@ -192,11 +197,14 @@ export function setupBirthTimeDial(form, astronomy, onTimeChange) {
   });
  }
  form.addEventListener('birthdetailschange', () => refresh());
- slider.addEventListener('input', updateTime);
+ slider.addEventListener('pointerdown',event=>{
+  if(event.isPrimary&&event.button===0)dock.pinOnInteraction();
+ });
+ slider.addEventListener('input', adjustTime);
  for (const [button, delta] of [[minus,-1],[plus,1]]) {
   setupHoldRepeat(button, () => {
    slider.value = String(Math.max(0,Math.min(lastMinuteOfDay,Number(slider.value) + delta)));
-   updateTime();
+   adjustTime();
   });
  }
  for (const hour of hours) {

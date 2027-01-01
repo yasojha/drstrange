@@ -641,7 +641,7 @@ html[lang=hi] h1,html[lang=hi] h2,html[lang=hi] .eyebrow{letter-spacing:normal}
 /* The optional dock keeps the same dial accessible beside any output. */
 .pin-dial-button{display:inline-flex;align-items:center;padding:8px 12px;margin:0 0 14px;border:1px solid var(--line);border-radius:9px;background:var(--field);color:var(--accent);font-size:14px;font-weight:600}
 .pin-dial-button[aria-pressed=true]{background:var(--action);color:var(--action-ink);border-color:var(--action)}
-.dial-dock{position:fixed;z-index:25;bottom:max(8px,env(safe-area-inset-bottom));right:max(12px,env(safe-area-inset-right));width:min(430px,calc(100% - 24px));padding:10px 12px;border:1px solid #547793;border-radius:14px;background:var(--surface);box-shadow:0 8px 38px #0009}
+.dial-dock{--dial-dock-left-gap:max(12px,env(safe-area-inset-left,0px));--dial-dock-right-gap:max(12px,env(safe-area-inset-right,0px));--dial-dock-ideal-width:430px;position:fixed;z-index:25;bottom:max(8px,env(safe-area-inset-bottom));right:var(--dial-dock-right-gap);width:min(var(--dial-dock-ideal-width),calc(100% - var(--sidebar-width,0px) - var(--dial-dock-left-gap) - var(--dial-dock-right-gap)));min-width:0;padding:10px 12px;border:1px solid #547793;border-radius:14px;background:var(--surface);box-shadow:0 8px 38px #0009}
 .dial-docked{padding-bottom:var(--dial-dock-space,170px)}
 .dial-dock-heading,.dial-dock-current{display:flex;align-items:center;gap:8px;min-width:0}
 .dial-dock-heading{justify-content:space-between;margin-bottom:2px}
@@ -659,11 +659,11 @@ html[lang=hi] h1,html[lang=hi] h2,html[lang=hi] .eyebrow{letter-spacing:normal}
 .dial-dock-jump button{border:1px solid var(--line);border-radius:8px;background:var(--field);color:var(--accent);padding:7px 10px;font-weight:600}
 #dock-status{margin:5px 0 0}
 @media(max-width:480px){
- .dial-dock{right:8px;width:calc(100% - 16px);padding:8px 10px}
+ .dial-dock{--dial-dock-left-gap:max(8px,env(safe-area-inset-left,0px));--dial-dock-right-gap:max(8px,env(safe-area-inset-right,0px));--dial-dock-ideal-width:100%;padding:8px 10px}
  .dial-dock-current{column-gap:6px}
 }
 @media(max-height:390px) and (orientation:landscape){
- .dial-dock{max-width:330px;padding:6px 8px}
+ .dial-dock{--dial-dock-ideal-width:330px;padding:6px 8px}
  #dock-chart-summary{display:none}
 }
 html:has(body.dial-docked){scroll-padding-bottom:var(--dial-dock-space,170px)}
@@ -1367,7 +1367,6 @@ body.sidebar-ready[data-sidebar-mode=expanded]{--sidebar-width:248px}
  .sidebar-ready>header .header-account-link{max-width:88px;padding:7px;font-size:11px}
  .profile-workspace #cloud-profile-controls:not([hidden]){grid-template-columns:minmax(0,1fr)}
  .profile-workspace .profile-save-actions{grid-column:1/-1}
- .sidebar-ready[data-sidebar-mode=minimised] .dial-dock{left:calc(var(--sidebar-width) + 8px)}
  .sidebar-ready[data-sidebar-mode=minimised] .profile-workspace #birth-details{grid-template-columns:minmax(0,1fr)}
 }
 
@@ -1474,4 +1473,21 @@ body.sidebar-ready[data-sidebar-mode=expanded]{--sidebar-width:248px}
  .sidebar-ready .mobile-nav-drawer .sidebar-group-title{margin:8px 12px 4px;line-height:1.4}
  .sidebar-ready .mobile-nav-drawer .drawer-preferences .sidebar-group-title{margin:0}
  .sidebar-ready .mobile-nav-drawer nav a{min-height:44px;padding-block:8px}
+}
+
+/* Dial layout responds to its available panel width, not just the screen width. */
+#birth-time-dial{container:birth-dial / inline-size;min-width:0;max-width:100%}
+#birth-time-dial :is(.birth-time-heading,.birth-time-rail,.birth-time-lanes,.birth-time-values,.birth-time-window-lists){min-width:0;max-width:100%}
+#birth-time-dial :is(.birth-time-date,.birth-time-values dd,.birth-time-window-lists button){overflow-wrap:anywhere}
+#birth-time-dial .birth-time-date{flex-shrink:1}
+#birth-time-dial .birth-time-window-lists>div{min-width:0}
+#birth-time-dial .birth-time-values [data-value="lagna"]{flex-wrap:wrap}
+.dial-dock-jump select{min-width:0}
+@container birth-dial (max-width:520px){
+ .birth-time-heading{display:block}
+ .birth-time-date{margin-top:8px}
+ .birth-time-values,.birth-time-window-lists{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@container birth-dial (max-width:240px){
+ .birth-time-values,.birth-time-window-lists{grid-template-columns:minmax(0,1fr)}
 }

@@ -35,8 +35,9 @@ export function minuteClock(minute) {
  return String(Math.floor(minute/60)).padStart(2,'0')+':'+String(minute%60).padStart(2,'0');
 }
 
-export function setupDialDock(onMinuteChange) {
- const $ = selector => document.querySelector(selector);
+export function setupDialDock(onMinuteChange, doc=document) {
+ const view=doc.defaultView;
+ const $ = selector => doc.querySelector(selector);
  const dock = $('#dial-dock');
  const toggle = $('#pin-birth-dial');
  const close = $('#unpin-birth-dial');
@@ -47,21 +48,21 @@ export function setupDialDock(onMinuteChange) {
  const jump = $('#dock-jump');
  const status = $('#dock-status');
  let storage;
- try { storage = window.localStorage; } catch { /* Storage can be blocked. */ }
+ try { storage = view.localStorage; } catch { /* Storage can be blocked. */ }
  let preferences = readDockPreferences(storage);
  let ready = false;
- for (const [id,label] of outputWidgets) favorite.add(new Option(label,id));
+ for (const [id,label] of outputWidgets) favorite.add(new view.Option(label,id));
  favorite.value = preferences.favorite;
 
  function measure() {
-  if (!dock.hidden) document.documentElement.style.setProperty('--dial-dock-space', dock.offsetHeight + 20 + 'px');
+  if (!dock.hidden) doc.documentElement.style.setProperty('--dial-dock-space', dock.offsetHeight + 20 + 'px');
  }
  function renderPinned() {
   dock.hidden = !preferences.pinned;
   toggle.setAttribute('aria-pressed', String(preferences.pinned));
-  document.body.classList.toggle('dial-docked',preferences.pinned);
+  doc.body.classList.toggle('dial-docked',preferences.pinned);
   if (preferences.pinned) measure();
-  else document.documentElement.style.removeProperty('--dial-dock-space');
+  else doc.documentElement.style.removeProperty('--dial-dock-space');
  }
  function setPinned(pinned) {
   preferences = {...preferences,pinned};
@@ -69,15 +70,15 @@ export function setupDialDock(onMinuteChange) {
   renderPinned();
  }
  function jumpToFavorite() {
-  const target = document.getElementById(preferences.favorite);
-  if(target&&document.body.classList.contains('single-card-workspace')){document.dispatchEvent(new CustomEvent('workspace:navigate',{cancelable:true,detail:{destination:preferences.favorite}}));return;}
+  const target = doc.getElementById(preferences.favorite);
+  if(target&&doc.body.classList.contains('single-card-workspace')){doc.dispatchEvent(new view.CustomEvent('workspace:navigate',{cancelable:true,detail:{destination:preferences.favorite}}));return;}
   if (!target || target.hidden) {
    status.textContent = 'This widget is not available yet.';
    return;
   }
   status.textContent = '';
-  target.dispatchEvent(new Event('expandwidget'));
-  target.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  target.dispatchEvent(new view.Event('expandwidget'));
+  target.scrollIntoView({block:'start',behavior:view.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
  }
  function selectMinute(value) {
   if (!ready) return;
@@ -86,7 +87,9 @@ export function setupDialDock(onMinuteChange) {
  toggle.addEventListener('click',()=>setPinned(!preferences.pinned));
  close.addEventListener('click',()=>{
   setPinned(false);
-  toggle.focus({preventScroll:true});
+  // The workspace can navigate away from the original dial while it is pinned.
+  const focusTarget=toggle.getClientRects().length?toggle:doc.querySelector('header .mobile-nav-toggle');
+  focusTarget?.focus({preventScroll:true});
  });
  favorite.addEventListener('change',()=>{
   preferences = {...preferences,favorite:favorite.value};
@@ -97,11 +100,14 @@ export function setupDialDock(onMinuteChange) {
  slider.addEventListener('input',()=>selectMinute(slider.value));
  setupHoldRepeat(minus,()=>selectMinute(Number(slider.value)-1));
  setupHoldRepeat(plus,()=>selectMinute(Number(slider.value)+1));
- if (typeof ResizeObserver === 'function') new ResizeObserver(measure).observe(dock);
- window.addEventListener('resize',measure);
+ if (typeof view.ResizeObserver === 'function') new view.ResizeObserver(measure).observe(dock);
+ view.addEventListener('resize',measure);
  renderPinned();
 
  return {
+  pinOnInteraction() {
+   if (ready && !preferences.pinned) setPinned(true);
+  },
   sync({minute,lagna,nakshatra,message='',valid=true}) {
    ready=valid;
    if (valid) {
