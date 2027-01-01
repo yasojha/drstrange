@@ -12,6 +12,8 @@ import {AuthRateLimitError} from '../../server/auth/port.ts';
 import {createDynamoGoogleAuth} from '../../server/auth/dynamodb-google-auth.ts';
 import {createGoogleOidc} from '../../server/auth/google-oidc.ts';
 import {createDynamoProfileRepository} from '../../server/profiles/dynamodb-repository.ts';
+import {createDynamoPublicProfileRepository} from '../../server/explore/repository.ts';
+import {initialProfiles} from '../../server/explore/seed.ts';
 import {createProfileService} from '../../server/profiles/service.ts';
 import {createApp} from '../../server/bootstrap.ts';
 import type {SavedProfile} from '../../server/profiles/domain.ts';
@@ -256,6 +258,24 @@ test('DynamoDB Google accounts, durable sessions and owner-scoped profile CRUD t
         assert.equal(result.length, 106);
         assert.equal(result[0].label, 'Paged 104');
       });
+    });
+
+    await t.test('Explore catalogue and favourites persist without crossing private profile partitions', async () => {
+      const owner = (await auth.gateway.session({cookie: cookieA}))!.subject;
+      const other = (await auth.gateway.session({cookie: cookieB}))!.subject;
+      const explore = createDynamoPublicProfileRepository(db, tables.profiles);
+      const privateBefore = await repository.list(owner);
+      assert.equal((await explore.list()).length, initialProfiles.length);
+      const profile = {...initialProfiles[0], description: 'Updated test description'};
+      await explore.publish(profile);
+      await explore.favourite(owner, profile.id, true);
+      const restarted = createDynamoPublicProfileRepository(db, tables.profiles);
+      assert.equal((await restarted.list()).find(p => p.id === profile.id)?.description, profile.description);
+      assert.deepEqual(await restarted.favourites(owner), [profile.id]);
+      assert.deepEqual(await restarted.favourites(other), []);
+      assert.deepEqual(await repository.list(owner), privateBefore);
+      await restarted.favourite(owner, profile.id, false);
+      assert.deepEqual(await restarted.favourites(owner), []);
     });
 
     await t.test('deployment smoke utility uses configured tables and removes its temporary records', async () => {
