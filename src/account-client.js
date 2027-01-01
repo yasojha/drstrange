@@ -2,7 +2,7 @@
 // localStorage as proof of authentication.
 export const PROFILE_RETURN = '/#profile-section';
 export function safeReturnPath(value) {
- return ['/#profile-section','/#chart-section','/'].includes(value) ? value : PROFILE_RETURN;
+ return ['/#profile-section','/#chart-section','/explore.html','/'].includes(value) ? value : PROFILE_RETURN;
 }
 export function createAccountClient(fetcher = fetch) {
  async function request(path, input) {

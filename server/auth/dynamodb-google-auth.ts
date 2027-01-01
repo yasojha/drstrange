@@ -7,7 +7,7 @@ import type {GoogleOidc} from './google-oidc.js';
 const randomToken = () => randomBytes(32).toString('base64url');
 const lifetime = 60 * 60 * 24 * 7;
 const validToken = (value: string | null): value is string => !!value && /^[A-Za-z0-9_-]{43}$/.test(value);
-const returnPaths = ['/', '/#profile-section', '/#chart-section'];
+const returnPaths = ['/', '/#profile-section', '/#chart-section','/explore.html'];
 type Headers = Readonly<Record<string, string | string[] | undefined>>;
 
 function cookieValue(headers: Headers, name: string): string | null {

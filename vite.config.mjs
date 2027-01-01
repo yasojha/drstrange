@@ -15,7 +15,8 @@ export default defineConfig({
     index: projectPath('./src/index.html'),
     prasna: projectPath('./src/prasna.html'),
     about: projectPath('./src/about.html'),
-    signin: projectPath('./src/signin.html')
+    signin: projectPath('./src/signin.html'),
+    explore: projectPath('./src/explore.html')
    }
   }
  }

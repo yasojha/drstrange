@@ -2,7 +2,7 @@
 import {readAccountSession,renderAccountLinks} from './account-client.js';
 export const MOBILE_NAV_QUERY = '(max-width: 760px)';
 export const navigationGroups = [
- ['Your workspace', [['profile-section','Open profiles','user'],['workspace-overview','Overview','overview'],['unified-headlines','Big turning points','spark'],['life-section','Past and future calendar','calendar'],['insight-dashboard','Life signals','activity'],['maraka-panel','Maraka Windows','activity']]],
+ ['Your workspace', [['profile-section','Open profiles','user'],['explore.html','Explore Profiles','users'],['workspace-overview','Overview','overview'],['unified-headlines','Big turning points','spark'],['life-section','Past and future calendar','calendar'],['insight-dashboard','Life signals','activity'],['maraka-panel','Maraka Windows','activity']]],
  ['Technical charts', [['kundali-output','Your kundali','chart'],['house-lords','House lords','house'],['planetary-strength','Planetary strength','activity'],['divisional-charts','Divisional charts','layers'],['bhav-chalit','Bhav Chalit','chart']]],
  ['Explore', [['birth-universe','Birth perspective','globe'],['appearance','Appearance cues','user'],['mind-map','Mind map','spark'],['time-machine','Time machine','clock'],['prasna.html','Prasna Kundali','spark']]],
  ['Birth time & research', [['birth-time-dial','Birth time dial','clock'],['event-calibration','Event Calibration','calendar'],['family-check','Family count check','users'],['blind-replay','Blind Replay','timeline']]],
@@ -221,7 +221,7 @@ export function setupMobileNavigation(doc = document, media = window.matchMedia(
  breadcrumb.className = 'workspace-breadcrumb';
  breadcrumb.textContent = view.location.pathname.endsWith('prasna.html') ? 'Prasna Kundali'
   : view.location.pathname.endsWith('about.html') ? 'About this experiment'
-  : view.location.pathname.endsWith('signin.html') ? 'My account' : 'Your workspace';
+  : view.location.pathname.endsWith('signin.html') ? 'My account' : view.location.pathname.endsWith('explore.html') ? 'Explore Profiles' : 'Your workspace';
  if(!header.querySelector('#workspace-active-profile'))header.insertBefore(breadcrumb, actions);
  const sidebar = doc.createElement('aside');
  sidebar.className = 'app-sidebar';
@@ -426,7 +426,9 @@ export function setupMobileNavigation(doc = document, media = window.matchMedia(
   for(let node=target;node&&node!==doc.body;node=node.parentElement)observer.observe(node,{attributes:true,attributeFilter:['hidden']});
  }
  schedule();
- if(typeof view.fetch==='function')readAccountSession().then(session=>renderAccountLinks(doc,session.user)).catch(()=>{});
+ const exploreLinks=[...allLinks.filter(link=>link.dataset.destination==='explore.html'),...doc.querySelectorAll('[data-explore-link]')];
+ for(const link of exploreLinks)link.hidden=true;
+ if(typeof view.fetch==='function')readAccountSession().then(session=>{renderAccountLinks(doc,session.user);for(const link of exploreLinks)link.hidden=!session.user;}).catch(()=>{});
  return {dialog, toggle, dismiss, sidebar, rail, bottom, restoreTabs, restoreSidebar, setMode, get mode(){return mode;}};
 }
 if (typeof document !== 'undefined') setupMobileNavigation();
