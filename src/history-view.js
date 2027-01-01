@@ -1,5 +1,5 @@
 import {reviewSummary} from './history.js';
-import {calendarBounds,calendarPeriodTracks,calendarYears,groupRelocationWindows,periodSegment,scheduleEventStrips,spansMonths,visiblePeriodRange} from './timeline.js';
+import {calendarAgeLabel,calendarBounds,calendarPeriodTracks,calendarYears,groupRelocationWindows,periodSegment,scheduleEventStrips,spansMonths,visiblePeriodRange} from './timeline.js';
 import {buildDashboard,lineChart} from './dashboard.js';
 import {renderMaraka} from './maraka-view.js';
 import {calendarFlag,calendarSignal,defaultCalendarFilters,defaultCalendarLevel,filterCalendarEvents,flagLabels} from './calendar-signals.js';
@@ -255,7 +255,7 @@ function drawCalendar(){
   const mobilePeriods=renderMobilePeriods(availablePeriods,year,rowStart,rowEnd);
   const periodRows=availablePeriods.map((track,index)=>renderPeriodTrack(track,year,index+2)).join('');
   const eventLabel=eventTracks.length?`<span style="grid-row:${firstEventRow}">Events</span>`:'';
-  return `<section class="calendar-year" aria-label="${year}"><div class="calendar-year-labels"><strong>${year}</strong>${labels}${eventLabel}</div><div class="calendar-year-grid"><div class="calendar-months">${months.join('')}</div>${mobilePeriods}${periodRows}${eventRows}</div></section>`;
+  return `<section class="calendar-year" aria-label="${year}"><div class="calendar-year-labels"><strong>${year}<small class="calendar-year-age">${calendarAgeLabel(report.birth,year,bounds)}</small></strong>${labels}${eventLabel}</div><div class="calendar-year-grid"><div class="calendar-months">${months.join('')}</div>${mobilePeriods}${periodRows}${eventRows}</div></section>`;
  }).join('');
  const periodLegend=[
   ['saturn','sade-sati','Shani Sade Sati'],

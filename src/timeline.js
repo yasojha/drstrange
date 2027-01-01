@@ -1,3 +1,5 @@
+import {completedAge} from './life-horizons.js';
+
 export function calendarBounds(events,forecast,asOf){
  const first=events.reduce((earliest,event)=>earliest===null||+event.start<+earliest?event.start:earliest,forecast?.from??null);
  const last=events.reduce((latest,event)=>+event.end>+latest?event.end:latest,forecast?.to??forecast?.from??asOf);
@@ -9,6 +11,14 @@ export function calendarBounds(events,forecast,asOf){
   endYear:lastVisible.getUTCFullYear(),endMonth:lastVisible.getUTCMonth(),
   first:start,last:end
  };
+}
+
+// Show the completed ages covered by the visible portion of a calendar year.
+export function calendarAgeLabel(birth,year,{first,last}){
+ const start=new Date(Math.max(+birth,+first,Date.UTC(year,0,1)));
+ const end=new Date(Math.min(+last,Date.UTC(year+1,0,1))-1);
+ const firstAge=completedAge(birth,start),lastAge=completedAge(birth,end);
+ return firstAge===lastAge?`Age ${firstAge}`:`Age ${firstAge}–${lastAge}`;
 }
 
 export function calendarYears({startYear,endYear},matchingEvents){

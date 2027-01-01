@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {calendarBounds,calendarPeriodTracks,calendarYears,groupRelocationWindows,periodSegment,scheduleEventStrips,spansMonths,visiblePeriodRange} from '../src/timeline.js';
+import {calendarAgeLabel,calendarBounds,calendarPeriodTracks,calendarYears,groupRelocationWindows,periodSegment,scheduleEventStrips,spansMonths,visiblePeriodRange} from '../src/timeline.js';
 
 test('shared calendar begins with the earliest past prediction and continues through the selected forecast horizon',()=>{
  const past=[{start:new Date('2018-04-01')},{start:new Date('2014-09-19')}];
@@ -93,4 +93,15 @@ test('mobile period labels show the dates within each displayed year',()=>{
  assert.deepEqual(visiblePeriodRange(period,2028,0,4),{start:new Date('2028-01-01'),end:new Date('2028-06-01')});
  assert.deepEqual(visiblePeriodRange(period,2028,0,11),{start:new Date('2028-01-01'),end:period.end});
  assert.equal(visiblePeriodRange(period,2029,0,11),null);
+});
+
+test('calendar ages follow birthdays and clip to the visible calendar boundaries',()=>{
+ const birth=new Date('2025-12-03T09:10:00Z');
+ const bounds={first:birth,last:new Date('2032-01-01T00:00:00Z')};
+ assert.equal(calendarAgeLabel(birth,2025,bounds),'Age 0');
+ assert.equal(calendarAgeLabel(birth,2027,bounds),'Age 1–2');
+ assert.equal(calendarAgeLabel(birth,2031,bounds),'Age 5–6');
+ assert.equal(calendarAgeLabel(birth,2031,{...bounds,last:new Date('2031-07-01')}),'Age 5');
+ const newYearBirth=new Date('2000-01-01T00:00:00Z');
+ assert.equal(calendarAgeLabel(newYearBirth,2027,{first:newYearBirth,last:bounds.last}),'Age 27');
 });

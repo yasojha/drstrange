@@ -52,6 +52,7 @@ const patterns = [
  [/^(.+?) (Signal strength describes agreement between charts\. Evidence can come from different solar months in a combined window\.)$/, ([detail, appendix]) =>
   `${fragment(detail)} ${hindi.get(appendix)}`],
  [/^AGE (\d+)$/, ([age]) => `उम्र ${age}`],
+ [/^Age (\d+(?:–\d+)?)$/, ([age]) => `उम्र ${age}`],
  [/^Rank (\d+)$/, ([rank]) => `क्रम ${rank}`],
  [/^Relative signal ([\d.]+)\.?(.*)$/, ([score, tail]) => `सापेक्ष संकेत ${score}${tail ? `। ${fragment(tail)}` : ''}`],
  [/^Rank (\d+) within (.+)$/, ([rank, category]) => `${fragment(category)} में क्रम ${rank}`],

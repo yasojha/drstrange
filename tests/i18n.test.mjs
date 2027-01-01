@@ -22,6 +22,7 @@ test('Hindi dial names cover every sign and preserve pada window details', () =>
 test('timeline details and astrology terms are translated while names and numbers are preserved', () => {
  assert.equal(translateText('Saturn Mahadasha · 1 January 2027 – 3 Aug 2027', 'hi'), 'शनि महादशा · 1 जनवरी 2027 – 3 अगस्त 2027');
  assert.equal(translateText('2 matching event windows.', 'hi'), '2 घटनाएँ फ़िल्टर से मेल खाती हैं।');
+ assert.equal(translateText('Age 1–2', 'hi'), 'उम्र 1–2');
  assert.equal(translateText('Yash’s kundali', 'hi'), 'Yash की कुंडली');
  assert.equal(translateText('Loaded “Marriage”. Birth details are locked.', 'hi'), '“Marriage” खुल गई। जन्म जानकारी लॉक है।');
 });

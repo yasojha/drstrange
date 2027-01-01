@@ -38,6 +38,7 @@ test('infant overview receives real worker results and switches calendar horizon
   const pills=$('#dashboard-pills').innerHTML;
   const years=()=>[...document.querySelectorAll('.calendar-year')].map(el=>Number(el.getAttribute('aria-label')));
   assert.ok(Math.max(...years())>2050);
+  assert.equal($('[aria-label="2027"] .calendar-year-labels strong .calendar-year-age').textContent,'Age 1–2');
   $('#calendar-horizon').value='5';
   $('#calendar-horizon').dispatchEvent(new dom.window.Event('change'));
   assert.ok(years().length>0);
