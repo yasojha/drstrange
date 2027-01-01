@@ -1,5 +1,5 @@
 import {DeleteCommand,PutCommand,QueryCommand,type DynamoDBDocumentClient} from '@aws-sdk/lib-dynamodb';
-import type {PublicProfile} from './domain.js';
+import {eligiblePublicProfiles,type PublicProfile} from './domain.js';
 import {initialProfiles} from './seed.js';
 export interface PublicProfileRepository {
  list():Promise<PublicProfile[]>; publish(profile:PublicProfile):Promise<void>;
@@ -16,7 +16,7 @@ export function createDynamoPublicProfileRepository(db:DynamoDBDocumentClient,ta
   return items;
  }
  return {
-  async list(){const profiles=new Map(initialProfiles.map(p=>[p.id,p]));for(const item of await read(catalogue)){const p=item.publicProfile as PublicProfile;profiles.set(p.id,p);}return [...profiles.values()].sort((a,b)=>a.name.localeCompare(b.name));},
+  async list(){const profiles=new Map(initialProfiles.map(p=>[p.id,p]));for(const item of await read(catalogue)){const p=item.publicProfile as PublicProfile;profiles.set(p.id,p);}return eligiblePublicProfiles([...profiles.values()]).sort((a,b)=>a.name.localeCompare(b.name));},
   async publish(profile){await db.send(new PutCommand({TableName:table,Item:{userId:catalogue,profileId:profile.id,publicProfile:profile}}));},
   async favourites(subject){return (await read(fav(subject))).map(item=>String(item.profileId));},
   async favourite(subject,id,enabled){const key={userId:fav(subject),profileId:id};if(enabled)await db.send(new PutCommand({TableName:table,Item:key}));else await db.send(new DeleteCommand({TableName:table,Key:key}));}

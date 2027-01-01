@@ -1584,3 +1584,13 @@ button[data-overview-event][aria-current=true]{outline:1px solid var(--accent);o
 .sidebar-ready .mobile-sidebar-restore:not([hidden]){position:fixed;z-index:34;left:0;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:32px;height:52px;padding:0;border:1px solid var(--line);border-left:0;border-radius:0 10px 10px 0;color:var(--ink);background:var(--surface);box-shadow:2px 0 12px #0005}
 .sidebar-ready .mobile-sidebar-restore svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 html:has(body.sidebar-ready:not(.mobile-header-hidden)){scroll-padding-top:56px}
+
+/* A compact, non-dismissible notice accompanies all public workspace widgets. */
+.public-chart-disclaimer:not([hidden]){position:sticky;top:var(--workspace-header-height,48px);z-index:33;display:block;margin:12px 0 16px;padding:10px 12px;border:1px solid #ba914b80;border-left:3px solid #e4bb69;border-radius:8px;background:var(--surface);color:var(--ink);line-height:1.45}
+.public-chart-disclaimer strong{display:block;color:#f0c779;font-size:13px}
+.public-chart-disclaimer p{margin:3px 0 2px;font-size:12px}
+.public-chart-disclaimer a,.public-profile-sources a{font-size:12px;color:var(--accent);text-decoration:underline}
+.public-profile-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.public-profile-sources{padding-left:18px;margin:6px 0}
+.mobile-header-hidden .public-chart-disclaimer{top:0}
+@media(max-width:760px){.public-chart-disclaimer:not([hidden]){margin:8px 0 12px;padding:8px 10px}.public-chart-disclaimer p{font-size:11.5px}}

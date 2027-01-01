@@ -24,7 +24,7 @@ export const places = [
  ['Patna','Patna','Bihar',25.5941,85.1376],
  ['Kochi','Kochi','Kerala',9.9312,76.2673]
 ];
-export function setupLocations(form, onProfileSelected, {restoreId,onSession=()=>{},onProfileChange=()=>{}}={}) {
+export function setupLocations(form, onProfileSelected, {restoreId,publicMode=false,onSession=()=>{},onProfileChange=()=>{}}={}) {
  const $=s=>document.querySelector(s), city=$('#city'), state=$('#birth-state'), status=$('#location-status');
  for(const name of [...new Set(places.map(p=>p[2]))].sort()) state.add(new Option(name,name));
  function render(preferred='') {
@@ -47,7 +47,7 @@ export function setupLocations(form, onProfileSelected, {restoreId,onSession=()=
  const deleteButton=$('#delete-profile'), locationButton=$('#use-current-location');
  let locationRequest=0;
  const repository=createProfileClient();
- let saved=new Map(), signedIn=false, busy=false;
+ let saved=new Map(), signedIn=false, busy=false, publicBirthplace=null;
  function selectedProfile(){return saved.get(selector.value.slice(6));}
  function updateHeader(){
   const profile=selectedProfile(), header=$('#workspace-active-profile');
@@ -65,10 +65,10 @@ export function setupLocations(form, onProfileSelected, {restoreId,onSession=()=
  }
  function updateProfileButtons(){
   const selected=selector.value.startsWith('cloud:');
-  saveButton.disabled=busy||!signedIn;
+  saveButton.disabled=publicMode||busy||!signedIn;
   deleteButton.disabled=busy||!signedIn||!selected;
   deleteButton.hidden=!selected;
-  editButton.disabled=busy;
+  editButton.disabled=publicMode||busy;
   selector.disabled=busy;
   importButton.disabled=busy||!signedIn;
  }
@@ -99,7 +99,7 @@ export function setupLocations(form, onProfileSelected, {restoreId,onSession=()=
  editButton.addEventListener('click',()=>{
   editBirthDetails();form.elements.name.focus();
  });
- refresh();reload().catch(()=>markGuest('Account services are not available yet.'));
+ refresh();if(publicMode){guest.hidden=true;cloud.hidden=true;locationButton.disabled=true;}else reload().catch(()=>markGuest('Account services are not available yet.'));
  saveButton.addEventListener('click',async()=>{
   if(!signedIn||busy||!form.reportValidity())return;
   const current=selectedProfile(),name=form.elements.name.value.trim();
@@ -138,10 +138,10 @@ export function setupLocations(form, onProfileSelected, {restoreId,onSession=()=
   if(locked){
    $('#profile-summary-date').textContent=new Date(form.elements.date.value+'T12:00:00Z').toLocaleDateString(document.documentElement.lang==='hi'?'hi-IN':'en-IN',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
    $('#profile-summary-time').textContent=$('#form-unknown-time').checked?'Unknown':form.elements.time.value;
-   $('#profile-summary-place').textContent=city.value==='custom'?`${form.elements.lat.value}°, ${form.elements.lon.value}°`:city.selectedOptions[0]?.textContent||'';
+   $('#profile-summary-place').textContent=publicBirthplace||(city.value==='custom'?`${form.elements.lat.value}°, ${form.elements.lon.value}°`:city.selectedOptions[0]?.textContent||'');
   }
-  editButton.hidden=!locked;
-  saveButton.hidden=locked;
+  editButton.hidden=publicMode||!locked;
+  saveButton.hidden=publicMode||locked;
   form.dispatchEvent(new Event('birthdetailschange'));
  }
  function applySelectedProfile({restoring=false}={}){
@@ -209,6 +209,12 @@ export function setupLocations(form, onProfileSelected, {restoreId,onSession=()=
   $('#return-location').dispatchEvent(new Event('change'));
   $('#location-details').open=!place;
   lockDetails(false);
+ };
+ editBirthDetails.restorePublic=(birth)=>{
+  if(!publicMode)throw Error('Public profile mode required.');
+  publicBirthplace=birth.city;
+  editBirthDetails.restoreGuest(birth);
+  lockDetails(true);updateHeader();
  };
  return editBirthDetails;
 }

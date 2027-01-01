@@ -266,11 +266,11 @@ test('DynamoDB Google accounts, durable sessions and owner-scoped profile CRUD t
       const explore = createDynamoPublicProfileRepository(db, tables.profiles);
       const privateBefore = await repository.list(owner);
       assert.equal((await explore.list()).length, initialProfiles.length);
-      const profile = {...initialProfiles[0], description: 'Updated test description'};
+      const profile = {...initialProfiles[0], ratingNote: 'Updated source reliability note'};
       await explore.publish(profile);
       await explore.favourite(owner, profile.id, true);
       const restarted = createDynamoPublicProfileRepository(db, tables.profiles);
-      assert.equal((await restarted.list()).find(p => p.id === profile.id)?.description, profile.description);
+      assert.equal((await restarted.list()).find(p => p.id === profile.id)?.ratingNote, profile.ratingNote);
       assert.deepEqual(await restarted.favourites(owner), [profile.id]);
       assert.deepEqual(await restarted.favourites(other), []);
       assert.deepEqual(await repository.list(owner), privateBefore);

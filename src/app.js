@@ -1,6 +1,7 @@
 import './vendor/astronomy.js';
 import {sourceText} from './i18n.js';
 import {setupLocations} from './locations.js';
+import {loadPublicProfile,publicBirthInput} from './public-chart.js';
 import {captureProfile} from './profiles.js';
 import {calculate,SIGNS} from './engine.js';
 import {northIndianChart} from './kundali-chart.ts';
@@ -24,9 +25,18 @@ import {setupHouseContext} from './house-context-view.js';
 const $=s=>document.querySelector(s),form=$('#birth-form');
 let chart,example=false,selected=1;
 let storage;try{storage=localStorage;}catch{}
-const previous=readLastChart(storage);
+const publicChartId=new URLSearchParams(location.search).get('publicProfile');
+const publicMode=publicChartId!==null;
+let activePublicProfile=null;
+const previous=publicMode?null:readLastChart(storage);
 const initialHash=location.hash;
 const workspace=setupWorkspaceView();
+if(publicMode){
+ document.body.classList.add('public-chart-mode');
+ $('#public-chart-disclaimer').hidden=false;
+ $('#public-profile-controls').hidden=false;
+ workspace.show('profile-section',{history:false,focus:false});
+}
 let pendingHistory=null;
 const historyDestinations=new Set(['workspace-overview','maraka-panel']);
 function ensureHistory(){
@@ -56,6 +66,7 @@ const houseContext=setupHouseContext($('#house-lords'));
 const initialUnknown=$('#form-unknown-time'),dialUnknown=$('#birth-unknown-time');
 let unknownTime=false;
 function setUnknown(value){
+ if(publicMode)value=false;
  const changed=unknownTime!==value;
  unknownTime=value;
  initialUnknown.checked=dialUnknown.checked=value;
@@ -117,7 +128,7 @@ function update(isExample,{date,time,preview=false}={}){
  refreshEventCalibration();
  $('#chart-title').textContent=isExample?'A moment, mapped.':input.name.trim()?`${input.name.trim()}’s kundali`:'Your moment, mapped.';
  const birthDate=new Date(input.date+'T12:00:00Z').toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
- const birthplace=input.city==='custom'?`${input.lat}°, ${input.lon}°`:sourceText($('#city').selectedOptions[0]);
+ const birthplace=activePublicProfile?.birth.city??(input.city==='custom'?`${input.lat}°, ${input.lon}°`:sourceText($('#city').selectedOptions[0]));
  $('#chart-subtitle').textContent=`${isExample?'Example chart · ':''}${birthDate}, ${input.time} · ${birthplace}`;
  const activeProfile=$('#workspace-active-profile'),profileSelect=$('#profile-select');
  const profileLabel=profileSelect.value?sourceText(profileSelect.selectedOptions[0]):input.name.trim();
@@ -145,9 +156,10 @@ function update(isExample,{date,time,preview=false}={}){
  if(!historyDestinations.has(workspace.active)){if(!wasPending)clearLifeHistory(forecastError||'Calculating your timeline…');}
  else ensureHistory();
  const profileId=$('#profile-select').value.slice(6);
- writeLastChart(storage,profileId?{kind:'profile',id:profileId}:{kind:'guest',birth:captureProfile(form),forecastStart:input.forecastStart});
+ if(!publicMode)writeLastChart(storage,profileId?{kind:'profile',id:profileId}:{kind:'guest',birth:captureProfile(form),forecastStart:input.forecastStart});
 }
 function applyFamilyTime(candidate,baseline){
+ if(publicMode)throw Error("Public birth details are read-only.");
  const current=captureProfile(form);
  if(birthFields.some(field=>current[field]!==baseline[field])){
   throw Error('The birth details changed. Recalculate the chart before using a suggestion.');
@@ -158,6 +170,7 @@ function applyFamilyTime(candidate,baseline){
 }
 $('#return-location').addEventListener('change',()=>{const custom=$('#return-location').value==='custom';$('#return-coordinates').hidden=!custom;form.elements.returnLat.required=custom;form.elements.returnLon.required=custom;});
 function calculateFromForm(openOutput=false,restore=false){
+ if(publicMode&&!activePublicProfile)return false;
  try{
   update(false);
   $('#form-error').textContent='';
@@ -184,6 +197,7 @@ const editBirthDetails=setupLocations(form,({restoring=false}={})=>{
   calculateFromForm(true,restoring);
  }
 },{
+ publicMode,
  restoreId:previous?.kind==='profile'?previous.id:undefined,
  onSession:user=>{
   $('#landing-profiles').hidden=!user;
@@ -194,6 +208,7 @@ const editBirthDetails=setupLocations(form,({restoring=false}={})=>{
  }
 });
 function useDialTime(time){
+ if(publicMode)return "Public birth details are read-only.";
  try{
   update(false,{time,preview:true});
   $('#form-error').textContent='';
@@ -212,7 +227,29 @@ form.addEventListener('change',event=>{
  if(event.target.id==='profile-select')setUnknown(initialUnknown.checked);
 });
 $('#download').addEventListener('click',()=>{const svg=$('#chart svg').cloneNode(true);svg.querySelectorAll('[tabindex]').forEach(n=>n.removeAttribute('tabindex'));const style=document.createElementNS('http://www.w3.org/2000/svg','style');style.textContent='.cell{fill:#faf8ef;stroke:#aaa88c;stroke-width:1.2}.sign-label{font:11px sans-serif;fill:#7f846f}.planet-label{font:600 12px sans-serif;fill:#3b503d}.asc-label{font:9px sans-serif;fill:#ae633f}';svg.prepend(style);const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml'}));const a=document.createElement('a');a.href=url;a.download='vedik-kundali.svg';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
-if(previous?.kind==='guest'){
+if(publicMode){
+ initialUnknown.disabled=dialUnknown.disabled=true;
+ (async()=>{
+  const status=$('#public-profile-status');
+  try{
+   const profile=await loadPublicProfile(publicChartId);
+   const birth=publicBirthInput(profile);
+   activePublicProfile=profile;
+   editBirthDetails.restorePublic(birth);
+   setUnknown(false);
+   $('#public-profile-rating').textContent='Rodden '+profile.rating+' · '+profile.ratingNote;
+   for(const source of profile.sources){
+    const li=document.createElement('li'),a=document.createElement('a');
+    a.href=source.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=source.label;li.append(a);$('#public-profile-sources').append(li);
+   }
+   status.textContent='Public birth details are read-only.';
+   if(!calculateFromForm(true,true))throw Error($('#form-error').textContent||'Chart calculation unavailable.');
+  }catch(error){
+   activePublicProfile=null;status.textContent=error.message;
+   if(error.status===401){const a=document.createElement('a');a.href='./signin.html?returnTo=%2Fexplore.html';a.textContent='Sign in to explore';status.append(' ',a);}
+  }
+ })();
+}else if(previous?.kind==='guest'){
  try{
   editBirthDetails.restoreGuest(previous.birth);
   if(previous.forecastStart)form.elements.forecastStart.value=previous.forecastStart;

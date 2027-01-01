@@ -5,36 +5,78 @@ import {JSDOM} from 'jsdom';
 import {initialProfiles} from '../server/explore/seed.ts';
 import '../src/vendor/astronomy.js';
 import {setupExplore,filterProfiles} from '../src/explore.js';
-test('filter directory by name, category and favourites',()=>{
- assert.deepEqual(filterProfiles(initialProfiles,{query:'obama'}).map(p=>p.id),['barack-obama']);
- assert.deepEqual(filterProfiles(initialProfiles,{category:'Sports',favouritesOnly:true,favourites:['sachin-tendulkar']}).map(p=>p.id),['sachin-tendulkar']);
+import {loadPublicProfile,publicBirthInput,publicProfileHref} from '../src/public-chart.js';
+import {translateText} from '../src/i18n.js';
+import {setupLocations} from '../src/locations.js';
+import {captureProfile} from '../src/profiles.js';
+import {calculate} from '../src/engine.js';
+
+const obama=initialProfiles[0];
+const legacy={...obama,id:'unknown-profile',name:'Unknown Person',rating:'X',birth:{...obama.birth,time:'',unknownTime:true}};
+test('filter only sourced timed profiles; search by name, category and favourites',()=>{
+ assert.deepEqual(filterProfiles([...initialProfiles,legacy],{query:'obama'}).map(p=>p.id),['barack-obama']);
+ assert.deepEqual(filterProfiles(initialProfiles,{category:'Royalty',favouritesOnly:true,favourites:['prince-william']}).map(p=>p.id),['prince-william']);
+ assert.deepEqual(filterProfiles([legacy]),[]);
 });
-test('directory renders engine charts and does not invent times; guest access stays hidden',async()=>{
+test('directory is text-only, has a persistent disclaimer and links to shared workspace',async()=>{
  const originalFetch=globalThis.fetch;
  for(const width of [390,1440]){
   const dom=new JSDOM(await readFile(new URL('../src/explore.html',import.meta.url),'utf8'),{url:'https://offplane.test/explore.html',pretendToBeVisual:true});
-  const win=dom.window;Object.defineProperty(win,'innerWidth',{value:width});win.scrollTo=()=>{};win.Astronomy=globalThis.Astronomy;
+  const win=dom.window;Object.defineProperty(win,'innerWidth',{value:width});win.scrollTo=()=>{};
   globalThis.window=win;globalThis.document=win.document;globalThis.location=win.location;globalThis.history=win.history;globalThis.Option=win.Option;
-  globalThis.fetch=async()=>new Response(JSON.stringify({profiles:initialProfiles,favourites:[],canPublish:false}),{status:200});
+  globalThis.fetch=async()=>new Response(JSON.stringify({profiles:[...initialProfiles,legacy],favourites:[],canPublish:false}),{status:200});
   try{
    await setupExplore();
-   const $=s=>win.document.querySelector(s);
-   assert.equal(win.document.querySelectorAll('.explore-card').length,3);
+   const $=s=>win.document.querySelector(s),notice=$('#explore-disclaimer');
+   assert.equal(win.document.querySelectorAll('.explore-card').length,5);
    assert.equal($('#explore-admin').hidden,true);
+   assert.equal(notice.closest('[hidden]'),null);
+   assert.match(notice.textContent,/cannot establish a person's honesty, trustworthiness, character/);
+   assert.match(notice.textContent,/No known life events/);
+   assert.notEqual(translateText(notice.querySelector('p').textContent,'hi'),notice.querySelector('p').textContent);
+   assert.equal($('img'),null);assert.equal($('#explore-events'),null);
    $('#explore-search').value='Obama';$('#explore-search').dispatchEvent(new win.Event('input'));
    assert.equal(win.document.querySelectorAll('.explore-card').length,1);
-   $('.explore-card .primary').click();
-   assert.equal(win.document.querySelectorAll('.explore-chart-grid svg').length,3,$('#explore-charts').textContent);
-   assert.equal(win.document.querySelectorAll('#explore-events li').length,2);
-   $('#explore-back').click();$('#explore-search').value='Sachin';$('#explore-search').dispatchEvent(new win.Event('input'));
-   $('.explore-card .primary').click();
-   assert.match($('#explore-charts').textContent,/No time has been assumed/);
-   assert.equal($('#explore-charts svg'),null);
+   assert.equal($('.explore-card a').getAttribute('href'),publicProfileHref(obama.id));
+   assert.match($('.explore-card').textContent,/19:24/);
    globalThis.fetch=async()=>new Response(null,{status:401});
-   $('#explore-directory').hidden=true;
    await setupExplore();
    assert.equal($('#explore-directory').hidden,true);
    assert.equal($('#explore-signin').hidden,false);
+   assert.equal(notice.closest('[hidden]'),null);
   }finally{win.close();globalThis.fetch=originalFetch;for(const key of ['window','document','location','history','Option'])delete globalThis[key];}
  }
+});
+test('public chart fetch is authenticated, and only birth inputs enter the shared form and engine',async()=>{
+ const injected={...obama,events:[{type:'job',date:'2009-01-20'}],description:'Known outcome',portrait:'x',calibration:{marriage:'2000-01'}};
+ const p=await loadPublicProfile(obama.id,async(url,options)=>{
+  assert.equal(url,'/api/explore/barack-obama');assert.equal(options.credentials,'same-origin');
+  return new Response(JSON.stringify(injected),{status:200});
+ });
+ const birth=publicBirthInput(p);
+ assert.equal('events' in birth,false);assert.equal('calibration' in birth,false);assert.equal('rating' in birth,false);
+ await assert.rejects(loadPublicProfile(legacy.id,async()=>new Response(JSON.stringify(legacy))),/unavailable/);
+ const html=await readFile(new URL('../src/index.html',import.meta.url),'utf8');
+ const originalFetch=globalThis.fetch;
+ const dom=new JSDOM(html,{url:'https://offplane.test/?publicProfile=barack-obama#workspace-overview'});
+ const win=dom.window;
+ try{
+  globalThis.window=win;globalThis.document=win.document;globalThis.Option=win.Option;globalThis.Event=win.Event;
+  globalThis.fetch=async()=>{throw Error('Public mode must not read or overwrite private profiles');};
+  const form=win.document.querySelector('#birth-form');
+  const controls=setupLocations(form,()=>{}, {publicMode:true});
+  controls.restorePublic(birth);
+  assert.equal(win.document.querySelector('#birth-details').disabled,true);
+  assert.equal(win.document.querySelector('#save-my-details').disabled,true);
+  assert.equal(win.document.querySelector('#edit-birth-details').hidden,true);
+  assert.equal(win.document.querySelector('#profile-summary-place').textContent,'Honolulu, Hawaii, USA');
+  const sharedInput=captureProfile(form);
+  assert.equal(sharedInput.time,'19:24');
+  assert.deepEqual(calculate(sharedInput,globalThis.Astronomy),calculate(birth,globalThis.Astronomy));
+  const notice=win.document.querySelector('#public-chart-disclaimer');
+  assert.ok(notice.compareDocumentPosition(win.document.querySelector('#workspace-overview'))&win.Node.DOCUMENT_POSITION_FOLLOWING);
+  assert.match(notice.textContent,/not facts or evidence of honesty, trustworthiness/);
+  assert.ok(win.document.querySelector('#personality-scores'));
+  assert.ok(win.document.querySelector('#life-timeline'));
+ }finally{win.close();globalThis.fetch=originalFetch;for(const key of ['window','document','Option','Event'])delete globalThis[key];}
 });

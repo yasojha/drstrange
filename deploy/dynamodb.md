@@ -102,6 +102,10 @@ the authenticated account; no browser storage is used as identity. To enable
 publishing, set `EXPLORE_ADMIN_SUBJECTS` to the comma-separated UUIDs of trusted
 accounts (from the users table), not email addresses. The default permits no
 administrators. Admins can publish validated JSON at /explore.html. Source
-verification and license review remain editorial responsibilities. Birth-time
-ratings use the Rodden scale independently; no Astro-Databank dataset was
-imported. Unknown/poorly sourced times cannot generate timed charts.
+verification remains an editorial responsibility. Birth-time ratings use the
+Rodden scale independently; only AA, A and B with an explicit time are eligible.
+No Astro-Databank dataset was imported. Legacy untimed or disputed records are
+excluded from the directory. Published and returned records are projected to
+birth inputs and attribution; biographies, images and known life events are not
+returned or used as calculation or calibration inputs. The shared Kundli
+workspace computes public charts with the same engine as private charts.
