@@ -18,7 +18,7 @@ self.onmessage=({data})=>{
    start:new Date(data.forecastStart),marakaEnd:horizonEnd(birth,new Date(data.forecastStart),'10'),end:horizonEnd(birth,new Date(data.forecastStart),'lifetime'),location:data.location,onProgress:p=>self.postMessage({type:'future-progress',...p})
   });
   const windows=buildLifeWindows(data.input,astronomy,{
-   asOf,location:data.location,onProgress:p=>self.postMessage({type:'window-progress',...p})
+   asOf,location:data.location,unknownBirthTime:data.unknownBirthTime,onProgress:p=>self.postMessage({type:'window-progress',...p})
   });
   const bounds=calendarBounds([...report.events,...windows.events],{from:birth,to:windows.to},report.asOf);
   self.postMessage({type:'period-progress'});

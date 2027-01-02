@@ -1048,4 +1048,16 @@ No reliable-time profiles match.|विश्वसनीय जन्म सम
 Enter a profile with a sourced birth time and Rodden rating AA, A or B. For conflicting times, use DD with disputedTime set to true and at least two sources. This publishes or updates the public record.|स्रोतयुक्त जन्म समय और Rodden AA, A या B श्रेणी वाली प्रोफ़ाइल दर्ज करें। विवादित समय के लिए DD, disputedTime true और कम से कम दो स्रोत दें। इससे सार्वजनिक रिकॉर्ड प्रकाशित या अपडेट होगा।
 Open sourced birth charts in the same workspace as your private profiles.|स्रोतयुक्त जन्म कुंडलियाँ उसी कार्यक्षेत्र में खोलें जहाँ आपकी निजी प्रोफ़ाइल हैं।
 Only birth data and its source attribution are accepted. No portraits, biographies, or known life events.|केवल जन्म विवरण और उनके स्रोत स्वीकार किए जाते हैं। चित्र, जीवनियाँ या ज्ञात जीवन की घटनाएँ नहीं।
+Authority gain|अधिकार एवं नेतृत्व में वृद्धि
+Authority gain windows|अधिकार एवं नेतृत्व के योग
+Authority gain · Super Strong / Strong|अधिकार वृद्धि · अति प्रबल / प्रबल
+Authority gain · Mid / Weak|अधिकार वृद्धि · मध्यम / कमज़ोर
+A possible step into major leadership|बड़े नेतृत्व पद की ओर संभावित कदम
+Selected Raja Yoga and tenth-house dasha themes suggest a window to review for increased decision-making authority. Solar-return agreement and scoring are modern heuristics. This is an exploratory rule, not a prediction of election, coronation, or appointment.|चुने हुए राजयोग और दशम भाव की दशा के आधार पर निर्णय लेने के अधिकार में वृद्धि के संकेत की समीक्षा करें। वर्ष और मास कुंडली का मेल और अंक आधुनिक अनुमानात्मक नियम हैं। यह चुनाव, राज्याभिषेक या नियुक्ति की भविष्यवाणी नहीं है।
+Count taking on a substantially higher formal decision-making role, such as a public office, executive appointment or formal leadership of an organization. Routine praise, a pay rise, or a title without greater authority does not count.|सरकारी पद, कार्यकारी नियुक्ति या किसी संगठन के औपचारिक नेतृत्व जैसे अधिक निर्णय लेने वाले पद को गिनें। साधारण प्रशंसा, वेतन वृद्धि या अधिकार के बिना पदनाम को न गिनें।
+Traditional sources|पारंपरिक स्रोत
+Natal|जन्म कुंडली
+Vimshottari at window midpoint|योग के मध्य में विंशोत्तरी दशा
+Authority gain requires a known birth time.|अधिकार वृद्धि के योग के लिए ज्ञात जन्म समय आवश्यक है।
+Authority gain (Raja Yoga timing)|अधिकार वृद्धि (राजयोग का समय)
 `;

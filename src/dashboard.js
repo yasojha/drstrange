@@ -21,7 +21,7 @@ export function buildDashboard(future,windows){
 export function buildAdultDashboard(review,windows){
  const group=type=>windows.events.filter(e=>e.type===type&&e.era==='past'&&withinReviewRange(e,review)).sort((a,b)=>+a.start-+b.start);
  const marriageWindows=group('marriage');
- return {marriageWindows,children:group('children'),jobWindows:group('job'),incomeWindows:group('income'),businessWindows:group('business'),series:review.annualSeries};
+ return {marriageWindows,children:group('children'),jobWindows:group('job'),incomeWindows:group('income'),businessWindows:group('business'),authorityWindows:group('authority-gain'),series:review.annualSeries};
 }
 export function lineChart(series,key,label,marakaWindows=[]){
  const points=series.filter(p=>Number.isFinite(p[key])).map((p,i)=>({year:p.year,value:p[key],from:p.from,x:36+i*42})),max=Math.max(3,...points.map(p=>Math.abs(p.value))),toY=v=>80-v/max*48;

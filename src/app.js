@@ -41,9 +41,9 @@ let pendingHistory=null;
 const historyDestinations=new Set(['workspace-overview','maraka-panel']);
 function ensureHistory(){
  if(!pendingHistory||!historyDestinations.has(workspace.active))return;
- const {input,isExample,location,delay,error}=pendingHistory;
+ const {input,isExample,location,delay,error,unknownTime}=pendingHistory;
  pendingHistory=null;
- if(error)clearLifeHistory(error);else startLifeHistory(input,isExample,location,delay,publicMode);
+ if(error)clearLifeHistory(error);else startLifeHistory(input,isExample,location,delay,publicMode,unknownTime);
 }
 document.addEventListener('workspace:viewchange',ensureHistory);
 const widgets=setupWidgets();
@@ -152,7 +152,7 @@ function update(isExample,{date,time,preview=false}={}){
  const entered=captureProfile(form);
  refreshFamily(()=>renderFamilyCheck(next,input,candidate=>applyFamilyTime(candidate,entered),time!==undefined&&!preview));
  const wasPending=!!pendingHistory;
- pendingHistory={input,isExample,location,delay:preview?220:0,error:forecastError};
+ pendingHistory={input,isExample,location,delay:preview?220:0,error:forecastError,unknownTime};
  if(!historyDestinations.has(workspace.active)){if(!wasPending)clearLifeHistory(forecastError||'Calculating your timeline…');}
  else ensureHistory();
  const profileId=$('#profile-select').value.slice(6);

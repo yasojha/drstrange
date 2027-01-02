@@ -21,12 +21,12 @@ const entries = [
 ].map(event=>({event,signal:calendarSignal(event)}));
 
 test('defaults show Mid marriage windows while retaining stronger job and travel filters',()=>{
- assert.deepEqual(defaultCalendarFilters,['job','marriage','children','other','foreign-travel-high','long-distance-travel-high','domestic-travel-high','relocation-high','promotion-high','major-contract-high']);
+ assert.deepEqual(defaultCalendarFilters,['job','marriage','children','other','foreign-travel-high','long-distance-travel-high','domestic-travel-high','relocation-high','promotion-high','major-contract-high','authority-gain-high']);
  assert.deepEqual(filterCalendarEvents(entries,new Set(defaultCalendarFilters)),[0,1,2,3,5,7].map(index=>entries[index]));
 });
 
 test('new milestones use travel-style bands independently of the job and marriage strength setting',()=>{
- for(const type of ['relocation','promotion','major-contract']){
+ for(const type of ['relocation','promotion','major-contract','authority-gain']){
   const windows=['Super Strong','Strong','Mid','Weak'].map(signalLevel=>{
    const event={type,signalLevel};
    return {event,signal:calendarSignal(event)};

@@ -41,7 +41,7 @@ test('known life events and names do not alter calculated windows',()=>{
 test('milestones reach the calendar with annual and monthly evidence and separate past and future limits', () => {
  const gains = ['early-learning','family-support','retirement-transition','home-property', 'recognition', 'education', 'vehicle-gain', 'happiness-gain'];
  const cautions = ['health-strain', 'financial-pressure', 'plan-setback', 'workload-pressure', 'agreement-delay'];
- assert.deepEqual(Object.keys(report.milestoneGroups), [...gains, ...cautions,'relocation','promotion','major-contract']);
+ assert.deepEqual(Object.keys(report.milestoneGroups), [...gains, ...cautions,'relocation','promotion','major-contract','authority-gain']);
  for (const type of [...gains, ...cautions]) {
   const events = report.milestoneGroups[type];
   assert.ok(events.length > 0, type);
