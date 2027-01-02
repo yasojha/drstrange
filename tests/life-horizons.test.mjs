@@ -74,7 +74,7 @@ for(const [name,date,age,defaultRange] of [['infant','2025-12-03',1,'lifetime'],
  });
 }
 test('age rules do not allow adult events during childhood',()=>{
- for(const type of ['marriage','children','income','business','job','promotion','vehicle-gain','home-property'])assert.equal(eligibleAge(type,1),false);
+ for(const type of ['marriage','children','income','business','job','promotion','authority-gain','vehicle-gain','home-property'])assert.equal(eligibleAge(type,1),false);
  assert.equal(eligibleAge('relocation',0),true);
  assert.equal(eligibleAge('early-learning',6),false);
  assert.equal(eligibleAge('education',3),true);

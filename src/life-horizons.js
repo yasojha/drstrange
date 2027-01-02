@@ -10,7 +10,7 @@ export const eventAgeRanges = Object.freeze({
  'happiness-gain':[0,100], 'health-strain':[0,100], 'financial-pressure':[18,100],
  'plan-setback':[6,100], 'workload-pressure':[18,75], 'agreement-delay':[18,100],
  'domestic-travel':[0,100], 'long-distance-travel':[0,100], 'foreign-travel':[0,90],
- relocation:[0,100], promotion:[18,75], 'major-contract':[18,75],
+ relocation:[0,100], promotion:[18,75], 'major-contract':[18,75], 'authority-gain':[18,100],
  'early-learning':[0,5], 'family-support':[0,12], 'retirement-transition':[55,85]
 });
 export function eligibleAge(type,age) {

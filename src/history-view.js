@@ -76,8 +76,8 @@ export function clearLifeHistory(message){
  $('#life-content').hidden=true;$('#life-export').disabled=true;
  showError(message);
 }
-export function startLifeHistory(input,example,location,delay=0,isPublic=false){
- const today=new Date(),key=JSON.stringify([input.date,input.time,input.offset,input.lat,input.lon,today.toISOString().slice(0,10),input.forecastStart,location,isPublic]);isExample=example;publicReview=isPublic;
+export function startLifeHistory(input,example,location,delay=0,isPublic=false,unknownBirthTime=false){
+ const today=new Date(),key=JSON.stringify([input.date,input.time,input.offset,input.lat,input.lon,today.toISOString().slice(0,10),input.forecastStart,location,isPublic,unknownBirthTime]);isExample=example;publicReview=isPublic;
  if(key===identity&&report){closeDrawer(true);renderSelectedHistory();return;}
  if(key===identity&&worker)return;
  clearLifeHistory('Calculating your timeline…');
@@ -99,7 +99,7 @@ export function startLifeHistory(input,example,location,delay=0,isPublic=false){
  if(data.type==='complete'){report=data.report;futureReport=data.future;windowsReport=data.windows;periods=data.periods;profileAge=data.age;horizonFilter.value=data.horizon;publicModeFilter.querySelector('[value=adult]').disabled=!report.adultReview;if(!report.adultReview)publicModeFilter.value='standard';updateReviewControls();selected=null;$('#life-progress').hidden=true;$('#life-content').hidden=false;$('#life-export').disabled=false;renderSelectedHistory();active.terminate();worker=null;}
  };
  active.onerror=()=>{if(active!==worker)return;showError('The timeline calculation could not finish. Submit your details again to retry.');active.terminate();worker=null;};
- active.postMessage({input:{date:input.date,time:input.time,offset:input.offset,lat:input.lat,lon:input.lon},asOf:today.toISOString(),forecastStart:input.forecastStart+'T00:00:00Z',location});
+ active.postMessage({input:{date:input.date,time:input.time,offset:input.offset,lat:input.lat,lon:input.lon},asOf:today.toISOString(),forecastStart:input.forecastStart+'T00:00:00Z',location,unknownBirthTime});
  }catch{showError('This browser could not start the timeline calculation.');}
  }
 }
@@ -354,7 +354,8 @@ function renderDashboard(){
    windowPill('Childbirth windows',summary.children),
    windowPill('Job opportunity windows',summary.jobWindows),
    windowPill('Income rise windows',summary.incomeWindows),
-   windowPill('Business start windows',summary.businessWindows)
+   windowPill('Business start windows',summary.businessWindows),
+   windowPill('Authority gain windows',summary.authorityWindows)
   ].join('');
   $('#income-chart').innerHTML=lineChart(summary.series,'income','Income opportunity signal');
   $('#health-chart').innerHTML=lineChart(summary.series,'wellbeing','Health theme signal');
@@ -372,7 +373,8 @@ function renderDashboard(){
   windowPill('Next childbirth window',summary.children),
   windowPill('Job opportunity window',summary.job?[summary.job]:[]),
   windowPill('Income rise window',summary.income?[summary.income]:[]),
-  windowPill('Business start window',summary.business?[summary.business]:[])
+  windowPill('Business start window',summary.business?[summary.business]:[]),
+  windowsReport.authorityRequiresTime?'<div class="dashboard-pill"><span>Authority gain windows</span><small>Authority gain requires a known birth time.</small></div>':milestonePill('authority-gain','Authority gain windows')
  ].join('');
  $('#income-chart').innerHTML=lineChart(summary.series,'income','Income opportunity signal');
  $('#health-chart').innerHTML=lineChart(summary.series,'wellbeing','Health theme signal',futureReport.maraka?.subjects.find(s=>s.id==='self')?.windows);
@@ -391,6 +393,10 @@ function renderFuture(event,related){
  const detail=$('#future-detail');detail.hidden=false;
  const signal=calendarSignal(event);
  const flag=flagBadge(event);
+ if(event.type==='authority-gain'){
+  detail.innerHTML=`<article class="month-card">${flag} ${signalBadge(signal)}<h3>${escape(event.title)}</h3><p class="month-date">${escape(range(event))}</p><p>${escape(event.detail)}</p><ul>${event.evidence.map(item=>`<li>${escape(item)}</li>`).join('')}</ul><div class="match-definition"><strong>What this would mean</strong><p>${escape(event.check)}</p></div><p class="kp-status">Score ${event.score.toFixed(1)}</p><strong>Traditional sources</strong><ul>${event.sources.map(source=>`<li><a href="${escape(source.url)}" target="_blank" rel="noopener noreferrer">${escape(source.label)}</a></li>`).join('')}</ul></article>`;
+  return;
+ }
  if(!event.kp){
   detail.innerHTML=`<article class="month-card">${flag} <span class="eyebrow">${escape(signal?.level??event.strength)} · ${event.era==='past'?'Past window':'Future window'}</span><h3>${escape(event.title)}</h3><p class="month-date">${escape(range(event))}</p><p>${escape(event.detail)} Signal strength describes agreement between charts. Evidence can come from different solar months in a combined window.</p><ul>${event.evidence.map(item=>`<li>${escape(item)}</li>`).join('')}</ul></article>`;
   return;

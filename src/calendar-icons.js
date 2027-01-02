@@ -1,5 +1,6 @@
 const paths = {
  work:'M8 7V4h8v3M3 7h18v13H3zM3 12h18m-11 0v2h4v-2',
+ crown:'M3 7l5 4 4-7 4 7 5-4-2 12H5zM5 16h14',
  promotion:'m4 10 6-6 4 4 6-6m-5 0h5v5M5 20v-5m5 5v-8m5 8v-5m5 5V9',
  contract:'M6 3h8l4 4v14H6zM14 3v5h4m-9 3h6m-6 4h6m-6 3h3',
  home:'m3 11 9-8 9 8m-2-2v12H5V9m5 12v-7h4v7',
@@ -23,7 +24,7 @@ const paths = {
 
 const eventIcons = {
  'early-learning':'education','family-support':'home','retirement-transition':'home',
- job:'work', 'first-job':'work', 'career-leap':'promotion', 'career-reversal':'work', promotion:'promotion',
+ job:'work', 'first-job':'work', 'career-leap':'promotion', 'career-reversal':'work', promotion:'promotion', 'authority-gain':'crown',
  'workload-pressure':'work', 'agreement-delay':'contract', 'major-contract':'contract', 'home-property':'home', 'home-displacement':'home', relocation:'move',
  'foreign-travel':'plane', 'long-distance-travel':'move', 'domestic-travel':'road', 'vehicle-gain':'car',
  marriage:'rings', 'relationship-rupture':'heart', children:'child', 'first-child':'child',

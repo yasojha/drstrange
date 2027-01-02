@@ -1,5 +1,5 @@
 export const signalLevels=['Super Strong','Strong','Mid'];
-const bandedTypes=['foreign-travel','long-distance-travel','domestic-travel','relocation','promotion','major-contract'];
+const bandedTypes=['foreign-travel','long-distance-travel','domestic-travel','relocation','promotion','major-contract','authority-gain'];
 export const defaultCalendarFilters=['job','marriage','children','other',...bandedTypes.map(type=>`${type}-high`)];
 export const defaultCalendarLevel='marriage-mid';
 export const flagLabels={green:'Green · Opportunity',amber:'Amber · Practical caution',red:'Red · Major setback candidate',neutral:'Neutral · Travel or move'};
