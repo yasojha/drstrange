@@ -41,9 +41,14 @@ test('directory is text-only, has a persistent disclaimer and links to shared wo
    assert.match($('.explore-card').textContent,/19:24/);
    $('#explore-search').value='';$('#explore-search').dispatchEvent(new win.Event('input'));
    $('#explore-category').value='Sports';$('#explore-category').dispatchEvent(new win.Event('change'));
-   assert.equal(win.document.querySelectorAll('.explore-card').length,2);
+   assert.equal(win.document.querySelectorAll('.explore-card').length,4);
    assert.match($('#explore-grid').textContent,/Sachin Tendulkar/);
    assert.match($('#explore-grid').textContent,/Muhammad Ali/);
+   assert.match($('#explore-grid').textContent,/Tiger Woods/);
+   assert.match($('#explore-grid').textContent,/Neymar/);
+   $('#explore-category').value='Business';$('#explore-category').dispatchEvent(new win.Event('change'));
+   assert.equal(win.document.querySelectorAll('.explore-card').length,1);
+   assert.match($('#explore-grid').textContent,/Michael Bloomberg/);
    globalThis.fetch=async()=>new Response(null,{status:401});
    await setupExplore();
    assert.equal($('#explore-directory').hidden,true);
@@ -86,7 +91,7 @@ test('public chart fetch is authenticated, and only birth inputs enter the share
  }finally{win.close();globalThis.fetch=originalFetch;for(const key of ['window','document','Option','Event'])delete globalThis[key];}
 });
 
-test('all ten new birth inputs produce a shared-engine chart at their historical UTC instant',()=>{
+test('all 18 added birth inputs produce a shared-engine chart at their historical UTC instant',()=>{
  const expected={
   'john-f-kennedy':'1917-05-29T20:00',
   'donald-trump':'1946-06-14T14:54',
@@ -97,7 +102,15 @@ test('all ten new birth inputs produce a shared-engine chart at their historical
   'elvis-presley':'1935-01-08T10:35',
   'sachin-tendulkar':'1973-04-24T07:30',
   'anupam-kher':'1955-03-07T15:30',
-  'karan-thapar':'1955-11-05T03:10'
+  'karan-thapar':'1955-11-05T03:10',
+  'salman-khan':'1965-12-27T05:15',
+  'tiger-woods':'1975-12-31T06:50',
+  'michael-bloomberg':'1942-02-14T19:40',
+  'carl-xvi-gustaf':'1946-04-30T09:20',
+  'antonia-fraser':'1932-08-27T01:45',
+  'neymar':'1992-02-05T04:15',
+  'edith-piaf':'1915-12-19T05:00',
+  'abhinava-vidyatirtha':'1917-11-13T01:15'
  };
  for(const [id,utc] of Object.entries(expected)){
   const profile=initialProfiles.find(p=>p.id===id);
