@@ -14,3 +14,6 @@
 @media(max-width:650px){.explore-disclaimer{gap:8px;margin:12px 0 16px;padding:10px}.explore-disclaimer p{font-size:12px}}
 .explore-heading p{color:var(--muted);line-height:1.6}.explore-card{min-width:0;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:16px}.explore-badge{color:var(--positive)!important;font-size:12px;font-weight:600}.explore-star{border:1px solid var(--line);border-radius:7px;background:var(--field);font-size:22px;padding:8px 13px;min-height:42px}.explore-star[aria-pressed=true]{color:#f6c763}.explore-card-actions a{text-align:center;min-width:0}
 @media(max-width:650px){.explore-filters{grid-template-columns:minmax(0,1fr);gap:10px}.explore-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:9px}.explore-card{padding:12px}.explore-card h2{font-size:18px}.explore-card-actions{flex-wrap:wrap}.explore-heading h1{font-size:29px}}
+
+.explore-disputed-section{margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}
+.explore-disputed-section h2{margin:0 0 8px;color:#f0c779}.explore-disputed-section>p{color:var(--muted);line-height:1.5}.explore-card-disputed{border-color:#ba914b80}.explore-card .explore-disputed-badge{color:#f0c779;font-weight:650;font-size:12px}

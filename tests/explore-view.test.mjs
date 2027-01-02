@@ -12,11 +12,14 @@ import {captureProfile} from '../src/profiles.js';
 import {calculate} from '../src/engine.js';
 
 const obama=initialProfiles[0];
+const modi=initialProfiles.find(p=>p.id==='narendra-modi');
 const legacy={...obama,id:'unknown-profile',name:'Unknown Person',rating:'X',birth:{...obama.birth,time:'',unknownTime:true}};
 test('filter only sourced timed profiles; search by name, category and favourites',()=>{
  assert.deepEqual(filterProfiles([...initialProfiles,legacy],{query:'obama'}).map(p=>p.id),['barack-obama']);
  assert.deepEqual(filterProfiles(initialProfiles,{category:'Royalty',favouritesOnly:true,favourites:['prince-william']}).map(p=>p.id),['prince-william']);
  assert.deepEqual(filterProfiles([legacy]),[]);
+ assert.deepEqual(filterProfiles([{...modi,disputedTime:undefined}]),[]);
+ assert.deepEqual(filterProfiles(initialProfiles,{query:'modi'}).map(p=>p.id),['narendra-modi']);
 });
 test('directory is text-only, has a persistent disclaimer and links to shared workspace',async()=>{
  const originalFetch=globalThis.fetch;
@@ -29,6 +32,16 @@ test('directory is text-only, has a persistent disclaimer and links to shared wo
    await setupExplore();
    const $=s=>win.document.querySelector(s),notice=$('#explore-disclaimer');
    assert.equal(win.document.querySelectorAll('.explore-card').length,initialProfiles.length);
+   assert.equal(win.document.querySelectorAll('#explore-grid .explore-card').length,31);
+   assert.equal(win.document.querySelectorAll('#explore-disputed-grid .explore-card').length,1);
+   assert.equal($('#explore-disputed').hidden,false);
+   assert.match($('#explore-disputed-grid').textContent,/Narendra Modi.*09:35.*Disputed birth time/);
+   assert.equal($('#explore-disputed-grid a').getAttribute('href'),publicProfileHref(modi.id));
+   assert.match($('#explore-disputed').textContent,/Do not use them to validate prediction accuracy/);
+   assert.notEqual(translateText('Disputed birth time','hi'),'Disputed birth time');
+   $('#explore-search').value='Modi';$('#explore-search').dispatchEvent(new win.Event('input'));
+   assert.equal(win.document.querySelectorAll('#explore-grid .explore-card').length,0);
+   assert.equal(win.document.querySelectorAll('#explore-disputed-grid .explore-card').length,1);
    assert.equal($('#explore-admin').hidden,true);
    assert.equal(notice.closest('[hidden]'),null);
    assert.match(notice.textContent,/cannot establish a person's honesty, trustworthiness, character/);
@@ -50,7 +63,8 @@ test('directory is text-only, has a persistent disclaimer and links to shared wo
    assert.equal(win.document.querySelectorAll('.explore-card').length,1);
    assert.match($('#explore-grid').textContent,/Michael Bloomberg/);
    $('#explore-category').value='Politics';$('#explore-category').dispatchEvent(new win.Event('change'));
-   assert.equal(win.document.querySelectorAll('.explore-card').length,11);
+   assert.equal(win.document.querySelectorAll('#explore-grid .explore-card').length,11);
+   assert.equal(win.document.querySelectorAll('#explore-disputed-grid .explore-card').length,1);
    assert.match($('#explore-grid').textContent,/Emmanuel Macron/);
    assert.match($('#explore-grid').textContent,/Volodymyr Zelenskyy/);
    assert.match($('#explore-grid').textContent,/Cristina Fernández de Kirchner/);
@@ -97,7 +111,7 @@ test('public chart fetch is authenticated, and only birth inputs enter the share
  }finally{win.close();globalThis.fetch=originalFetch;for(const key of ['window','document','Option','Event'])delete globalThis[key];}
 });
 
-test('all 26 added birth inputs produce a shared-engine chart at their historical UTC instant',()=>{
+test('all 27 added birth inputs produce a shared-engine chart at their historical UTC instant',()=>{
  const expected={
   'john-f-kennedy':'1917-05-29T20:00',
   'donald-trump':'1946-06-14T14:54',
@@ -124,13 +138,15 @@ test('all 26 added birth inputs produce a shared-engine chart at their historica
   'mauricio-macri':'1959-02-08T18:02',
   'carlos-salinas-de-gortari':'1948-04-04T03:15',
   'george-w-bush':'1946-07-06T11:26',
-  'jimmy-carter':'1924-10-01T13:00'
+  'jimmy-carter':'1924-10-01T13:00',
+  'narendra-modi':'1950-09-17T04:05'
  };
  for(const [id,utc] of Object.entries(expected)){
   const profile=initialProfiles.find(p=>p.id===id);
   assert.ok(profile,id);
   const input=publicBirthInput(profile);
   assert.equal('ratingNote' in input,false);
+  assert.equal('disputedTime' in input,false);
   assert.equal('sources' in input,false);
   const chart=calculate(input,globalThis.Astronomy);
   assert.equal(new Date(chart.date).toISOString().slice(0,16),utc,id);

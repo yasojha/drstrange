@@ -1038,6 +1038,14 @@ Back to Explore Profiles|सार्वजनिक प्रोफ़ाइल
 Public birth details are read-only.|सार्वजनिक जन्म विवरण केवल अवलोकन के लिए हैं।
 Open private profiles|निजी प्रोफ़ाइल खोलें
 Open kundali|कुंडली खोलें
+Disputed birth times|विवादित जन्म समय
+Disputed birth time|विवादित जन्म समय
+Disputed birth time (DD)|विवादित जन्म समय (DD)
+These experimental charts use reported, unverified times. Do not use them to validate prediction accuracy.|इन प्रयोगात्मक कुंडलियों में असत्यापित जन्म समय का उपयोग किया गया है। इनसे भविष्यवाणियों की सटीकता की पुष्टि न करें।
+Reported time is unverified; the chart and its timing may change substantially. Do not use this chart to validate prediction accuracy.|बताया गया जन्म समय असत्यापित है; कुंडली और उसके समय-संकेत काफी बदल सकते हैं। इससे भविष्यवाणियों की सटीकता की पुष्टि न करें।
+Open experimental chart|प्रयोगात्मक कुंडली खोलें
+No reliable-time profiles match.|विश्वसनीय जन्म समय वाली कोई मिलती प्रोफ़ाइल नहीं है।
+Enter a profile with a sourced birth time and Rodden rating AA, A or B. For conflicting times, use DD with disputedTime set to true and at least two sources. This publishes or updates the public record.|स्रोतयुक्त जन्म समय और Rodden AA, A या B श्रेणी वाली प्रोफ़ाइल दर्ज करें। विवादित समय के लिए DD, disputedTime true और कम से कम दो स्रोत दें। इससे सार्वजनिक रिकॉर्ड प्रकाशित या अपडेट होगा।
 Open sourced birth charts in the same workspace as your private profiles.|स्रोतयुक्त जन्म कुंडलियाँ उसी कार्यक्षेत्र में खोलें जहाँ आपकी निजी प्रोफ़ाइल हैं।
 Only birth data and its source attribution are accepted. No portraits, biographies, or known life events.|केवल जन्म विवरण और उनके स्रोत स्वीकार किए जाते हैं। चित्र, जीवनियाँ या ज्ञात जीवन की घटनाएँ नहीं।
 `;
