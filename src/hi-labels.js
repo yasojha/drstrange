@@ -230,6 +230,13 @@ D7 · Saptamsha|D7 · सप्तमांश
 D9 · Navamsha|D9 · नवांश
 D10 · Dashamsha|D10 · दशमांश
 D12 · Dwadashamsha|D12 · द्वादशांश
+D16 · Shodashamsha|D16 · षोडशांश
+D24 · Chaturvimshamsha|D24 · चतुर्विंशांश
+Vehicles and comforts (traditional theme)|वाहन और सुख-सुविधाएँ (पारंपरिक विषय)
+Learning and education (traditional theme)|विद्या और शिक्षा (पारंपरिक विषय)
+Each portion is 1°52′30″. Count forwards from Aries for movable signs, Leo for fixed signs and Sagittarius for dual signs.|हर अंश 1°52′30″ का है। चर राशि में मेष, स्थिर राशि में सिंह और द्विस्वभाव राशि में धनु से क्रमशः आगे गिनें।
+Each portion is 1°15′. Count forwards from Leo for odd-numbered signs and Cancer for even-numbered signs.|हर अंश 1°15′ का है। विषम राशि में सिंह और सम राशि में कर्क से क्रमशः आगे गिनें।
+BPHS 7.1–4|बृहत् पाराशर होरा शास्त्र 7.1–4
 Children and descendants|संतान और वंशज
 Marriage and partnership|विवाह और साझेदारी
 Career and position|कार्य और पद

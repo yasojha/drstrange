@@ -1,4 +1,4 @@
-// Parashari varga sign mappings: BPHS 6.6, 6.8–10, 6.12–13 and 6.15.
+// Parashari varga sign mappings: BPHS 6.6, 6.8–10, 6.12–13, 6.15–16 and 6.22.
 // Whole-sign houses are recomputed from each division's own Lagna.
 import {moonPadaIndex,wrap} from './engine.js';
 
@@ -9,7 +9,9 @@ export const VARGAS=Object.freeze([
  {id:7,name:'D7 · Saptamsha',theme:'Children and descendants',verse:'6/10'},
  {id:9,name:'D9 · Navamsha',theme:'Marriage and partnership',verse:'6/12'},
  {id:10,name:'D10 · Dashamsha',theme:'Career and position',verse:'6/13'},
- {id:12,name:'D12 · Dwadashamsha',theme:'Parents and ancestry',verse:'6/15'}
+ {id:12,name:'D12 · Dwadashamsha',theme:'Parents and ancestry',verse:'6/15'},
+ {id:16,name:'D16 · Shodashamsha',theme:'Vehicles and comforts (traditional theme)',verse:'6/16',mapping:'Each portion is 1°52′30″. Count forwards from Aries for movable signs, Leo for fixed signs and Sagittarius for dual signs.'},
+ {id:24,name:'D24 · Chaturvimshamsha',theme:'Learning and education (traditional theme)',verse:'6/22',mapping:'Each portion is 1°15′. Count forwards from Leo for odd-numbered signs and Cancer for even-numbered signs.'}
 ]);
 
 export function vargaPlacement(longitude,division){
@@ -24,6 +26,10 @@ export function vargaPlacement(longitude,division){
  // BPHS 6.6: odd-numbered signs (zero-based even indices) start with
  // Sun Hora (Leo); even-numbered signs start with Moon Hora (Cancer).
  if(division===2)return {sign:segment===natalSign%2?4:3,segment:segment+1,natalSign};
+ // D16 starts from the modality-specific sign; D24 from the parity-specific
+ // sign. The assignments proceed zodiacally; deity sequences are not used.
+ if(division===16)return {sign:([0,4,8][natalSign%3]+segment)%12,segment:segment+1,natalSign};
+ if(division===24)return {sign:([4,3][natalSign%2]+segment)%12,segment:segment+1,natalSign};
  const shift=division===7?(natalSign%2)*6:division===9?[0,8,4][natalSign%3]:
   division===10?(natalSign%2)*8:0;
  // D3 follows the trinal signs (1st, 5th, 9th); D4 follows the
