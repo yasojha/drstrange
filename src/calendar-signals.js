@@ -1,8 +1,9 @@
 export const signalLevels=['Super Strong','Strong','Mid'];
-const bandedTypes=['foreign-travel','long-distance-travel','domestic-travel','relocation','promotion','major-contract','authority-gain'];
+import {yogaThemeTypes} from './classical-yogas.js';
+const bandedTypes=['foreign-travel','long-distance-travel','domestic-travel','relocation','promotion','major-contract','authority-gain',...yogaThemeTypes];
 export const defaultCalendarFilters=['job','marriage','children','other',...bandedTypes.map(type=>`${type}-high`)];
 export const defaultCalendarLevel='marriage-mid';
-export const flagLabels={green:'Green · Opportunity',amber:'Amber · Practical caution',red:'Red · Major setback candidate',neutral:'Neutral · Travel or move'};
+export const flagLabels={green:'Green · Opportunity',amber:'Amber · Practical caution',red:'Red · Major setback candidate',neutral:'Neutral · Movement or reflection'};
 export const isHighSignal=level=>level==='Super Strong'||level==='Strong';
 
 export function signalLevel(confirmed,kp,bothReturns=confirmed){
@@ -14,7 +15,7 @@ export function signalLevel(confirmed,kp,bothReturns=confirmed){
 export function calendarFlag(event){
  const type=event.type??event.ruleId;
  if(event.kind==='watch')return event.tier==='stronger'?'red':'amber';
- if(type==='relocation'||type?.endsWith('-travel'))return 'neutral';
+ if(event.kind==='neutral'||type==='relocation'||type?.endsWith('-travel'))return 'neutral';
  return 'green';
 }
 

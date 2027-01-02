@@ -132,7 +132,7 @@ test('chart is the first output and birth adjustment tools are secondary',()=>{
  assert.equal(doc.getElementById('edit-birth-details').parentElement,doc.getElementById('delete-profile').parentElement);
  assert.ok(doc.getElementById('life-chart-panel').compareDocumentPosition(doc.getElementById('birth-universe'))&dom.window.Node.DOCUMENT_POSITION_FOLLOWING);
  assert.equal(doc.querySelector('main').lastElementChild.id,'astrocartography');
- assert.equal(navigationGroups.find(([name])=>name==='Technical charts')[1].length,5);
+ assert.equal(navigationGroups.find(([name])=>name==='Technical charts')[1].length,6);
  dom.window.close();
 });
 

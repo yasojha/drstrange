@@ -82,6 +82,12 @@ test('senior public chart opens retrospective overview; standard mode restores o
   assert.notEqual(translateText('Authority gain windows','hi'),'Authority gain windows');
   headers[0].click();
   assert.ok($(`[data-event="${headers[0].dataset.overviewEvent}"][aria-pressed="true"]`));
+  const yoga=Array.from(document.querySelectorAll('#yoga-timing-pills button[data-overview-event]')).find(b=>b.dataset.overviewEvent.startsWith('milestone-fortune-reversal-'));
+  assert.ok(yoga);$('#yoga-timing-summary').open=true;yoga.click();
+  assert.ok($(`[data-future="${yoga.dataset.overviewEvent}"][aria-pressed="true"]`));
+  assert.match($('#future-detail').textContent,/experimental reflection window/);
+  assert.ok($('#future-detail a[href*="phaladeepika"]'));
+  assert.ok(result.windows.yogaGroups['fortune-reversal'].every(e=>e.age>=18&&e.score>=4&&result.windows.events.includes(e)));
   const select=$('#public-review-mode');
   select.value='standard';select.dispatchEvent(new dom.window.Event('change'));
   assert.equal($('#calendar-horizon').hidden,false);

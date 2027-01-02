@@ -4,6 +4,7 @@ import {kpTimingCheck} from './kp.js';
 import {calendarFlag,isHighSignal,signalLevel,signalLevels} from './calendar-signals.js';
 import {milestoneEvidence, milestoneCandidates, selectMilestones} from './milestones.js';
 import {travelEvidence, travelSignals, selectTravelWindows, travelTypes} from './travel.js';
+import {classicalYogaInventory,yogaThemeCandidates,selectYogaThemeWindows,yogaThemeTypes} from './classical-yogas.js';
 import {authorityNatalFactors,authorityReturnEvidence,authorityCandidate,selectAuthorityWindows} from './authority.js';
 import {eligibleAge,horizonEnd,calendarHorizons} from './life-horizons.js';
 const DAY=86400000;
@@ -80,8 +81,9 @@ export function yearlyMilestones(candidates, alreadySelected) {
 export function buildLifeWindows(input,A,{asOf=new Date(),location={lat:input.lat,lon:input.lon},onProgress=()=>{},unknownBirthTime=false}={}){
  const natal=calculate(input,A),birth=new Date(natal.date),today=new Date(asOf),to=horizonEnd(birth,today,'lifetime');
  if(!Number.isFinite(+today)||today<birth||to<=today)throw Error('Invalid window horizon.');
- const sun=natal.planets.find(p=>p.name==='Sun').longitude,first=birth.getUTCFullYear(),last=to.getUTCFullYear(),all=[],travel=[],milestones=[],authority=[];
+ const sun=natal.planets.find(p=>p.name==='Sun').longitude,first=birth.getUTCFullYear(),last=to.getUTCFullYear(),all=[],travel=[],milestones=[],authority=[],yogaThemes=[];
  const natalAuthority=unknownBirthTime?[]:authorityNatalFactors(natal);
+ const natalYogas=unknownBirthTime?[]:classicalYogaInventory(natal).filter(r=>r.status==='present');
  const returnAt=year=>{const d=new Date(birth);d.setUTCFullYear(year);return solarReturn(sun,d,A);};
  for(let year=first;year<=last;year++){
   const start=year===first?birth:returnAt(year),end=returnAt(year+1);if(start>=to)break;
@@ -94,6 +96,8 @@ export function buildLifeWindows(input,A,{asOf=new Date(),location={lat:input.la
   const pastAnnualTravel=pastAnnualChart===annualChart?annualTravel:travelEvidence(pastAnnualChart,muntha);
   const annualAuthority=natalAuthority.length?authorityReturnEvidence(annualChart):[];
   const pastAnnualAuthority=pastAnnualChart===annualChart?annualAuthority:natalAuthority.length?authorityReturnEvidence(pastAnnualChart):[];
+  const annualYogas=natalYogas.length?classicalYogaInventory(annualChart):[];
+  const pastAnnualYogas=pastAnnualChart===annualChart?annualYogas:natalYogas.length?classicalYogaInventory(pastAnnualChart):[];
   const annualMilestones=milestoneEvidence(annualChart,muntha);
   const pastAnnualMilestones=pastAnnualChart===annualChart?annualMilestones:milestoneEvidence(pastAnnualChart,muntha);
   const bounds=[start];for(let m=1;m<12;m++)bounds.push(solarMonthReturn(sun,start,m,A));bounds.push(end);
@@ -109,6 +113,10 @@ export function buildLifeWindows(input,A,{asOf=new Date(),location={lat:input.la
      const candidate=authorityCandidate({natalFactors:natalAuthority,natal,annual:future?annualAuthority:pastAnnualAuthority,
       monthly:authorityReturnEvidence(returnChart),age,start:left,end:new Date(Math.min(+right,+to)),solarYear:year,solarMonth:month,era:future?'future':'past'});
      if(candidate&&candidate.score>=minimumLifeWindowScore)authority.push(candidate);
+    }
+    if(natalYogas.length&&age>=18){
+     yogaThemes.push(...yogaThemeCandidates({natal,natalRows:natalYogas,annualRows:future?annualYogas:pastAnnualYogas,monthlyRows:classicalYogaInventory(returnChart),
+      age,start:left,end:new Date(Math.min(+right,+to)),solarYear:year,solarMonth:month,era:future?'future':'past'}).filter(e=>e.score>=minimumLifeWindowScore));
     }
     for(const signal of travelSignals(future?annualTravel:pastAnnualTravel,travelEvidence(returnChart)).filter(signal=>eligibleAge(signal.type,age))){
      travel.push({...signal,id:`window-${signal.type}-${year}-${month}`,age,solarYear:year,start:left,end:new Date(Math.min(+right,+to)),era:future?'future':'past'});
@@ -141,16 +149,20 @@ export function buildLifeWindows(input,A,{asOf=new Date(),location={lat:input.la
  const authorityWindows=selectAuthorityWindows(authority);
  milestoneGroups['authority-gain']=authorityWindows;
  signalMilestones['authority-gain']=rankWindows(authorityWindows.filter(e=>e.era==='future'));
- const events=chronological([...ranked,...yearly,...selectedTravel,...authorityWindows]);
+ const yogaWindows=selectYogaThemeWindows(yogaThemes);
+ const yogaGroups=Object.fromEntries(yogaThemeTypes.map(id=>[id,yogaWindows.filter(e=>e.type===id)]));
+ const signalYogas=Object.fromEntries(yogaThemeTypes.map(id=>[id,rankWindows(yogaGroups[id].filter(e=>e.era==='future'))]));
+ const events=chronological([...ranked,...yearly,...selectedTravel,...authorityWindows,...yogaWindows]);
  const calendarViews=Object.fromEntries(calendarHorizons.map(horizon=>{
   const end=new Date(Math.min(+to,+horizonEnd(birth,today,horizon)));
   return [horizon,{to:end,events:events.filter(e=>e.start<end).map(e=>e.end>end?{...e,end}:e)}];
  }));
- return {version:'life-windows-13',authorityRequiresTime:unknownBirthTime,minimumScore:minimumLifeWindowScore,asOf:today,to,groups,travelGroups,milestoneGroups,events,signalGroups,signalMilestones,calendarViews,
+ return {version:'life-windows-14',authorityRequiresTime:unknownBirthTime,yogaGroups,signalYogas,minimumScore:minimumLifeWindowScore,asOf:today,to,groups,travelGroups,milestoneGroups,events,signalGroups,signalMilestones,calendarViews,
   limits:['Signal strength describes chart evidence, not a probability.',
    'Each solar-return year can show up to two strong and two mild travel windows across all travel types.',
    'Calendar coverage uses additional strong life windows in years with fewer than three supported topics.',
    'Life and milestone windows require a relative score of at least 4.',
+   'Classical yoga themes require an uncancelled natal pattern, a participating active Vimshottari lord and a repeat pattern in a return chart; they are reflection windows only.',
    'Authority gain uses selected traditional natal combinations, Vimshottari activation and heuristic solar-return corroboration. It is not a prediction of office or power.',
    'All qualifying marriage and childbirth windows are shown; a gap warning describes a known spacing between chart candidates, not a deadline or likelihood.',
    'Past locations use birthplace; future residence is held fixed',
