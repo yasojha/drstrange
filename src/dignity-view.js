@@ -1,6 +1,6 @@
 import {SIGNS} from './engine.js';
 import {chartDignities} from './planetary-dignity.js';
-import {additionalStrengths} from './planetary-strength.js';
+import {additionalStrengths,kendradiStrengths} from './planetary-strength.js';
 
 const badge=tag=>`<span class="dignity-tag">${tag}</span>`;
 const tags=values=>values.length?values.map(badge).join(''):'<span class="muted">Other sign</span>';
@@ -33,4 +33,6 @@ export function renderAdditionalStrengths(chart,midheaven,root=document.querySel
  root.querySelector('#parity-strength-rows').innerHTML=rows.map(row=>`<tr><th scope="row">${row.name}</th><td>${row.preferredParity}</td>
  ${parityCell(row.rasiSign,row.rasiBala)}${parityCell(row.navamshaSign,row.navamshaBala)}
  <td>${strengthCell(row.ojayugmaBala,'Ojayugma Bala',30)}</td></tr>`).join('');
+ const houseCell=entry=>`<td><span class="mono">${entry.house}</span> · <span>${entry.houseClass}</span>${strengthCell(entry.kendradiBala,'Kendradi Bala')}</td>`;
+ root.querySelector('#kendradi-strength-rows').innerHTML=kendradiStrengths(chart,midheaven).map(row=>`<tr><th scope="row">${row.name}</th>${houseCell(row.wholeSign)}${houseCell(row.sripati)}${houseCell(row.equal)}</tr>`).join('');
 }
