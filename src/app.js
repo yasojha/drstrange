@@ -43,7 +43,7 @@ function ensureHistory(){
  if(!pendingHistory||!historyDestinations.has(workspace.active))return;
  const {input,isExample,location,delay,error}=pendingHistory;
  pendingHistory=null;
- if(error)clearLifeHistory(error);else startLifeHistory(input,isExample,location,delay);
+ if(error)clearLifeHistory(error);else startLifeHistory(input,isExample,location,delay,publicMode);
 }
 document.addEventListener('workspace:viewchange',ensureHistory);
 const widgets=setupWidgets();

@@ -1,6 +1,8 @@
 import {calculate,chartAt,wrap} from './engine.js';
 import {solarReturn,munthaLongitude,chartSignals} from './forecast.js';
 import {kpTimingCheck} from './kp.js';
+import {adultReviewRange,withinReviewRange} from './life-horizons.js';
+import {annualSignalPoint} from './dashboard.js';
 const DAY=86400000;
 // Editorial major-event hypotheses. These are not classical event-certainty
 // rules. Eligibility requires multiple domains and distinct evidence in both
@@ -83,7 +85,7 @@ export function buildLifeHistory(input,A,{asOf=new Date(),onProgress=()=>{}}={})
  const birthChart=calculate(input,A),birth=new Date(birthChart.date),cutoff=new Date(asOf);
  if(!Number.isFinite(+cutoff)||cutoff<birth||cutoff.getUTCFullYear()>2100)throw Error('Past-event review needs a valid date after birth, no later than 2100.');
  const target=birthChart.planets.find(p=>p.name==='Sun').longitude,firstYear=birth.getUTCFullYear()+12,lastYear=cutoff.getUTCFullYear();
- const candidates=[],annualReturns=[];let annualCount=0;
+ const candidates=[],annualReturns=[],annualSeries=[];let annualCount=0;
  const returnAt=year=>{const near=new Date(birth);near.setUTCFullYear(year);return solarReturn(target,near,A);};
  let start=firstYear<=lastYear?returnAt(firstYear):null;
  for(let year=firstYear;year<=lastYear;year++){
@@ -91,6 +93,7 @@ export function buildLifeHistory(input,A,{asOf=new Date(),onProgress=()=>{}}={})
  const end=returnAt(year+1),age=year-birth.getUTCFullYear();
  const annual=chartAt(start,input.lat,input.lon,A),muntha=munthaLongitude(birthChart.ascendant,age),annualSignals=chartSignals(annual,muntha);
  annualReturns.push({year,start,end,age,muntha,ascendant:annual.ascendant});annualCount++;
+ annualSeries.push(annualSignalPoint(year,age,start,end,annualSignals));
  const boundaries=[start];for(let m=1;m<12;m++)boundaries.push(solarReturn(wrap(target+30*m),new Date(+start+m*365.25636/12*DAY),A));boundaries.push(end);
  const yearBest=new Map();
  for(let month=0;month<12;month++){
@@ -111,5 +114,11 @@ export function buildLifeHistory(input,A,{asOf=new Date(),onProgress=()=>{}}={})
  candidates.push(...yearBest.values());start=end;onProgress({completed:year-firstYear+1,total:Math.max(1,lastYear-firstYear+1)});
  }
  const events=selectLifeEvents(candidates);
- return {version:'retrospective-major-4',birth,asOf:cutoff,events,annualReturns,annualCount,candidateCount:candidates.length,requestedCount:10,location:{lat:Number(input.lat),lon:Number(input.lon),assumption:'Birthplace used for every past return. Historical residences are not known.'},selection:'Up to ten distinct claims are ranked from strict annual/monthly matches first and broader exploratory matches second. Exploratory matches require partial KP stellar-period support. KP check is incomplete without Placidus cusps and KP ayanamsa.',limits:['Retrospective hypotheses, not established biography','Solar-month windows are not exact event dates','Past locations assumed; missing historical residence can change houses','Only completed solar months from age twelve onward','KP timing check is partial, not independent validation','This review is not a controlled test of predictive accuracy']};
+ const range=adultReviewRange(birth,cutoff);
+ // Rank only candidates in the chosen generic adult review window, with
+ // exactly the same selector and scores as the full retrospective report.
+ const adultCandidates=range?candidates.filter(e=>withinReviewRange(e,range)):[];
+ const adultReview=range?{...range,events:selectLifeEvents(adultCandidates),candidateCount:adultCandidates.length,
+  annualSeries:annualSeries.filter(p=>p.from>=range.from&&p.to<=range.to)}:null;
+ return {adultReview,version:'retrospective-major-4',birth,asOf:cutoff,events,annualReturns,annualCount,candidateCount:candidates.length,requestedCount:10,location:{lat:Number(input.lat),lon:Number(input.lon),assumption:'Birthplace used for every past return. Historical residences are not known.'},selection:'Up to ten distinct claims are ranked from strict annual/monthly matches first and broader exploratory matches second. Exploratory matches require partial KP stellar-period support. KP check is incomplete without Placidus cusps and KP ayanamsa.',limits:['Retrospective hypotheses, not established biography','Solar-month windows are not exact event dates','Past locations assumed; missing historical residence can change houses','Only completed solar months from age twelve onward','KP timing check is partial, not independent validation','This review is not a controlled test of predictive accuracy']};
 }

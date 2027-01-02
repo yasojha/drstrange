@@ -986,6 +986,16 @@ Calculate kundali|कुंडली बनाएँ
 Explore your birth chart, sky and life timeline.|अपनी जन्म कुंडली, आकाश और जीवन समयरेखा देखें।
 BIRTH PERSPECTIVE|जन्म का परिप्रेक्ष्य
 
+Public profile view|सार्वजनिक प्रोफ़ाइल दृश्य
+Adult-life review (ages 20–60)|वयस्क जीवन की समीक्षा (20–60 वर्ष)
+Standard outlook (past and future)|सामान्य दृष्टि (अतीत और भविष्य)
+Adult review shows elapsed adult years only. Switch to the standard outlook for future or lifetime calendar horizons. The same calculation engine is used; no known events are supplied.|वयस्क समीक्षा केवल बीते वयस्क वर्षों को दिखाती है। भविष्य या जीवनकाल की कैलेंडर अवधि के लिए सामान्य दृष्टि चुनें। गणना इंजन वही है; ज्ञात घटनाएँ नहीं दी जातीं।
+Highest-ranked candidates in elapsed adult years, for retrospective review.|बीते वयस्क वर्षों के सबसे अधिक अंक वाले अनुमान, समीक्षा के लिए।
+Marriage windows|विवाह योग
+Childbirth windows|संतान योग
+Job opportunity windows|नौकरी के अवसर
+Income rise windows|आय वृद्धि योग
+Business start windows|व्यवसाय आरंभ योग
 Calendar horizon|कैलेंडर अवधि
 Next 5 years|अगले 5 वर्ष
 Next 10 years|अगले 10 वर्ष

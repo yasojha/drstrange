@@ -22,6 +22,16 @@ export function completedAge(birth,at) {
  if(addMonths(birth,age*12)>at)age--;
  return Math.max(0,age);
 }
+// A retrospective viewing range, not an age gate for a prediction rule.
+// Inclusive ages 20–60 means the 61st birthday is the exclusive upper bound.
+export function adultReviewRange(birth,asOf) {
+ const from=addMonths(birth,20*12);
+ const to=new Date(Math.min(+asOf,+addMonths(birth,61*12),+supportedEnd));
+ return from<to?{from,to}:null;
+}
+export function withinReviewRange(event,range) {
+ return !!range&&event.start>=range.from&&event.end<=range.to;
+}
 export function defaultHorizon(age) {
  return age<13?'lifetime':age<18?'25':age<60?'10':'5';
 }
