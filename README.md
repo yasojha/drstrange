@@ -305,6 +305,16 @@ longitudes, treats intervals as start-inclusive/end-exclusive, and compares
 all supported divisions. These are traditional mappings and do not add to
 or change event prediction or birth-time calibration scores.
 
+D16 (Shodashamsha) divides each sign into 1°52′30″ portions; count
+forwards from Aries, Leo or Sagittarius for movable, fixed or dual signs
+respectively ([BPHS 6.16](https://www.siva.sh/brihat-parashara-hora-shastra/6/16)).
+D24 (Chaturvimshamsha) uses 1°15′ portions and counts forwards from Leo
+for odd signs and Cancer for even signs ([BPHS 6.22](https://www.siva.sh/brihat-parashara-hora-shastra/6/22)).
+Classical topics are conveyances/comforts and learning respectively
+([BPHS 7.3–4](https://www.siva.sh/brihat-parashara-hora-shastra/7/1-5)).
+Both can be particularly sensitive to birth time and are not separate
+validated predictions.
+
 ### Ojayugma Rashi-amsha Bala
 
 Following [BPHS 27.5](https://www.parasharahora.app/learn/bphs/read/27),
