@@ -1,3 +1,11 @@
+import {eligibleAge,withinReviewRange} from './life-horizons.js';
+
+// Shared annual-series formula for past and future, without observed outcomes.
+export function annualSignalPoint(year,age,from,to,annualSignals){
+ const net=id=>{const row=annualSignals.find(r=>r.id===id);return row?row.positive-row.negative:0;};
+ return {year,age,from,to,income:eligibleAge('income',age)?net('career')+net('money'):null,wellbeing:net('workload')+net('home')};
+}
+
 // An editorial summary of return-chart signals, not a measured life outcome.
 export function buildDashboard(future,windows){
  const groups=windows.signalGroups??windows.groups;
@@ -7,6 +15,13 @@ export function buildDashboard(future,windows){
  const series=future.annualSeries.filter(p=>p.to>future.from&&p.from<future.to).sort((a,b)=>+a.from-+b.from);
  const best=(key)=>[...series].filter(p=>Number.isFinite(p[key])).sort((a,b)=>b[key]-a[key])[0]??null;
  return {marriage:marriageWindows[0]??null,marriageWindows,children:upcoming('children'),job:top('job'),income:top('income'),business:top('business'),stability:best('income'),series};
+}
+// Use the canonical calendar candidates already calculated by the same rules.
+// Presentation scope changes, not scores, categories, or event generation.
+export function buildAdultDashboard(review,windows){
+ const group=type=>windows.events.filter(e=>e.type===type&&e.era==='past'&&withinReviewRange(e,review)).sort((a,b)=>+a.start-+b.start);
+ const marriageWindows=group('marriage');
+ return {marriageWindows,children:group('children'),jobWindows:group('job'),incomeWindows:group('income'),businessWindows:group('business'),series:review.annualSeries};
 }
 export function lineChart(series,key,label,marakaWindows=[]){
  const points=series.filter(p=>Number.isFinite(p[key])).map((p,i)=>({year:p.year,value:p[key],from:p.from,x:36+i*42})),max=Math.max(3,...points.map(p=>Math.abs(p.value))),toY=v=>80-v/max*48;

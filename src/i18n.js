@@ -96,6 +96,7 @@ const patterns = [
  [/^Checking the next ten years$/, () => 'अगले दस साल की जाँच'],
  [/^Ranking life windows$/, () => 'जीवन के योगों की तुलना'],
  [/^(\d+) of (\d+)$/, ([count, total]) => `${total} में से ${count}`],
+ [/^Adult-life review · (\d+) past candidates, (\d+) life and travel windows\.$/, ([past, windows]) => `वयस्क जीवन समीक्षा · बीती घटनाओं के ${past} अनुमान और जीवन व यात्रा के ${windows} योग।`],
  [/^Your timeline · (\d+) past candidates, (\d+) future turning points, (\d+) life and travel windows\.$/, ([past, future, windows]) => `आपकी समयरेखा · बीती घटनाओं के ${past} अनुमान, आने वाले ${future} बड़े बदलाव और जीवन व यात्रा के ${windows} योग।`],
  [/^Saturn’s sidereal transit relative to your natal Moon in (.+?)\. Retrograde crossings can change the phase or interrupt the period\.$/, ([sign]) => `${fragment(sign)} में स्थित जन्म के चंद्रमा के सापेक्ष शनि का निरयन गोचर। वक्री चाल चरण बदल सकती है या अवधि को बीच में रोक सकती है।`],
  [/^KP timing \(partial\): (.+)$/, ([status]) => `केपी समय (आंशिक) · ${fragment(status)}`],

@@ -323,3 +323,14 @@ planets obtain 15 in odd signs (Aries is sign 1). The same rule applies
 independently to Rasi and Navamsha, so the component ranges from 0 to 30.
 The strength panel shows both placements and contributions separately. Nodes
 are excluded. This is not a complete Shadbala or an event-prediction weight.
+
+### Public-profile adult-life review
+
+Explore Profiles opens the public chart's retrospective overview for elapsed ages
+20–60 (the 61st birthday is the exclusive end; younger adults stop at today).
+The same retrospective candidates and score rules are used for all profiles; a
+second generic date-range selection ranks the adult review without names,
+biography, outcomes, or calibration. Life Signals are a projection of the
+canonical past calendar windows; annual graphs use the same net-signal formula
+as future graphs. Reviewers can switch to the normal past-and-future outlook
+and choose the lifetime calendar. Private and guest defaults are unchanged.

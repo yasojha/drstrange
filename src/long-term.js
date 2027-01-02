@@ -2,7 +2,8 @@ import {calculate,chartAt,wrap} from './engine.js';
 import {solarReturn,munthaLongitude,chartSignals,addMonths} from './forecast.js';
 import {majorEventMatches,exploratoryMatches,selectLifeEvents} from './history.js';
 import {kpTimingCheck} from './kp.js';
-import {eligibleAge,supportedEnd} from './life-horizons.js';
+import {supportedEnd} from './life-horizons.js';
+import {annualSignalPoint} from './dashboard.js';
 import {buildMarakaTimeline} from './maraka.js';
 const DAY=86400000;
 // Only unusually large, repeatable changes. A birth chart alone cannot tell us
@@ -17,8 +18,7 @@ export function buildLongTermForecast(input,A,{start=new Date(),location={lat:in
  for(let year=firstYear;year<=lastYear;year++){
   const annualStart=year===birth.getUTCFullYear()?birth:returnAt(year),annualEnd=returnAt(year+1);if(annualEnd<=from||annualStart>=to)continue;
   const age=year-birth.getUTCFullYear(),annual=chartAt(annualStart,location.lat,location.lon,A),muntha=munthaLongitude(natal.ascendant,age),annualSignals=chartSignals(annual,muntha);
-  const net=id=>{const row=annualSignals.find(r=>r.id===id);return row?row.positive-row.negative:0;};
-  annualSeries.push({year,age,from:annualStart,to:annualEnd,income:eligibleAge('income',age)?net('career')+net('money'):null,wellbeing:net('workload')+net('home')});
+  annualSeries.push(annualSignalPoint(year,age,annualStart,annualEnd,annualSignals));
   const boundaries=[annualStart];for(let m=1;m<12;m++)boundaries.push(solarReturn(wrap(sun+30*m),new Date(+annualStart+m*365.25636/12*DAY),A));boundaries.push(annualEnd);
   const best=new Map();
   for(let month=0;month<12;month++){
