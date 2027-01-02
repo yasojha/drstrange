@@ -49,6 +49,12 @@ test('directory is text-only, has a persistent disclaimer and links to shared wo
    $('#explore-category').value='Business';$('#explore-category').dispatchEvent(new win.Event('change'));
    assert.equal(win.document.querySelectorAll('.explore-card').length,1);
    assert.match($('#explore-grid').textContent,/Michael Bloomberg/);
+   $('#explore-category').value='Politics';$('#explore-category').dispatchEvent(new win.Event('change'));
+   assert.equal(win.document.querySelectorAll('.explore-card').length,11);
+   assert.match($('#explore-grid').textContent,/Emmanuel Macron/);
+   assert.match($('#explore-grid').textContent,/Volodymyr Zelenskyy/);
+   assert.match($('#explore-grid').textContent,/Cristina Fernández de Kirchner/);
+   assert.match($('#explore-grid').textContent,/Carlos Salinas de Gortari/);
    globalThis.fetch=async()=>new Response(null,{status:401});
    await setupExplore();
    assert.equal($('#explore-directory').hidden,true);
@@ -91,7 +97,7 @@ test('public chart fetch is authenticated, and only birth inputs enter the share
  }finally{win.close();globalThis.fetch=originalFetch;for(const key of ['window','document','Option','Event'])delete globalThis[key];}
 });
 
-test('all 18 added birth inputs produce a shared-engine chart at their historical UTC instant',()=>{
+test('all 26 added birth inputs produce a shared-engine chart at their historical UTC instant',()=>{
  const expected={
   'john-f-kennedy':'1917-05-29T20:00',
   'donald-trump':'1946-06-14T14:54',
@@ -110,7 +116,15 @@ test('all 18 added birth inputs produce a shared-engine chart at their historica
   'antonia-fraser':'1932-08-27T01:45',
   'neymar':'1992-02-05T04:15',
   'edith-piaf':'1915-12-19T05:00',
-  'abhinava-vidyatirtha':'1917-11-13T01:15'
+  'abhinava-vidyatirtha':'1917-11-13T01:15',
+  'emmanuel-macron':'1977-12-21T09:40',
+  'francois-mitterrand':'1916-10-26T04:00',
+  'volodymyr-zelenskyy':'1978-01-25T11:00',
+  'cristina-fernandez-de-kirchner':'1953-02-19T15:15',
+  'mauricio-macri':'1959-02-08T18:02',
+  'carlos-salinas-de-gortari':'1948-04-04T03:15',
+  'george-w-bush':'1946-07-06T11:26',
+  'jimmy-carter':'1924-10-01T13:00'
  };
  for(const [id,utc] of Object.entries(expected)){
   const profile=initialProfiles.find(p=>p.id===id);
