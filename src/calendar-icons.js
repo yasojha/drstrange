@@ -1,5 +1,8 @@
 const paths = {
  work:'M8 7V4h8v3M3 7h18v13H3zM3 12h18m-11 0v2h4v-2',
+ retreat:'M12 3C8 7 6 11 6 15a6 6 0 0 0 12 0c0-4-2-8-6-12zM9 16h6',
+ cycle:'M20 8a8 8 0 0 0-14-3L3 8m0-5v5h5m-4 8a8 8 0 0 0 14 3l3-3m0 5v-5h-5',
+ restriction:'M7 11V7a5 5 0 0 1 10 0v4M5 11h14v10H5zM12 15v2',
  crown:'M3 7l5 4 4-7 4 7 5-4-2 12H5zM5 16h14',
  promotion:'m4 10 6-6 4 4 6-6m-5 0h5v5M5 20v-5m5 5v-8m5 8v-5m5 5V9',
  contract:'M6 3h8l4 4v14H6zM14 3v5h4m-9 3h6m-6 4h6m-6 3h3',
@@ -24,7 +27,7 @@ const paths = {
 
 const eventIcons = {
  'early-learning':'education','family-support':'home','retirement-transition':'home',
- job:'work', 'first-job':'work', 'career-leap':'promotion', 'career-reversal':'work', promotion:'promotion', 'authority-gain':'crown',
+ job:'work', 'first-job':'work', 'career-leap':'promotion', 'career-reversal':'work', promotion:'promotion', 'authority-gain':'crown', comeback:'promotion','fortune-reversal':'cycle','spiritual-withdrawal':'retreat','obstacle-recovery':'award','solitude-reflection':'retreat','restriction-theme':'restriction',
  'workload-pressure':'work', 'agreement-delay':'contract', 'major-contract':'contract', 'home-property':'home', 'home-displacement':'home', relocation:'move',
  'foreign-travel':'plane', 'long-distance-travel':'move', 'domestic-travel':'road', 'vehicle-gain':'car',
  marriage:'rings', 'relationship-rupture':'heart', children:'child', 'first-child':'child',

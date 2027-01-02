@@ -4,7 +4,7 @@ const definitions=[
  ['#birth-universe','.universe-heading','Birth perspective'],
  ['.birth-card','.profile-heading, h2','Profiles & birth details'],['#birth-time-dial','.birth-time-heading','Birth time dial'],
  ['#event-calibration','.birth-time-heading','Event Calibration'],['#blind-replay','.reading-heading','Blind Replay'],['#appearance','.profile-panel-heading','Appearance cues'],
- ['#mind-map','.profile-panel-heading','Mind map'],['#kundali-output','.card-heading','Kundali'],['#house-lords','.card-heading','House lords & Graha Drishti'],['#planetary-strength','.card-heading','Planetary dignity & strength'],['#divisional-charts','.card-heading','Divisional kundalis'],['#bhav-chalit','.card-heading','Bhav Chalit'],
+ ['#mind-map','.profile-panel-heading','Mind map'],['#kundali-output','.card-heading','Kundali'],['#house-lords','.card-heading','House lords & Graha Drishti'],['#planetary-strength','.card-heading','Planetary dignity & strength'],['#classical-yogas','.card-heading','Classical Yoga Explorer'],['#divisional-charts','.card-heading','Divisional kundalis'],['#bhav-chalit','.card-heading','Bhav Chalit'],
  ['#time-machine','.reading-heading','Kundali time machine'],['#family-check','h2','Family count check'],['#astrocartography','.reading-heading','Astrocartography'],
  ['#insight-dashboard','.reading-heading','Life signals'],['#life-section','.reading-heading','Life timeline'],
  ['.unified-headlines','.reading-heading','Big turning points'],['.life-chart-panel','.life-chart-heading','Past and future calendar']

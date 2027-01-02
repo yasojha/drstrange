@@ -71,5 +71,5 @@ test('real engine: authority appears for a sourced chart, with same identity-fre
  const unknown=buildLifeWindows(input,globalThis.Astronomy,{...opts,unknownBirthTime:true});
  assert.deepEqual(unknown.milestoneGroups['authority-gain'],[]);
  assert.equal(unknown.authorityRequiresTime,true);
- assert.deepEqual(unknown.events,result.events.filter(e=>e.type!=='authority-gain'));
+ assert.deepEqual(unknown.events,result.events.filter(e=>e.type!=='authority-gain'&&!e.yogaTheme));
 });

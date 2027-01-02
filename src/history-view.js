@@ -5,6 +5,7 @@ import {withinReviewRange} from './life-horizons.js';
 import {renderMaraka} from './maraka-view.js';
 import {calendarFlag,calendarSignal,calendarFilterKey,defaultCalendarFilters,defaultCalendarLevel,filterCalendarEvents,flagLabels} from './calendar-signals.js';
 import {calendarIcon} from './calendar-icons.js';
+import {classicalYogaDefinitions} from './classical-yogas.js';
 import {setupCalendarPreview} from './calendar-preview.js';
 const $=s=>document.querySelector(s);
 const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -66,6 +67,7 @@ const levelFilter=$('#calendar-signal-level');
 const flagFilter=$('#calendar-flag');
 const calendar=$('#life-timeline');
 const dismissPreview=setupCalendarPreview(calendar,$('#calendar-quick-preview'));
+ document.querySelector('[data-yoga-open]')?.addEventListener('click',()=>document.dispatchEvent(new document.defaultView.CustomEvent('workspace:navigate',{cancelable:true,detail:{destination:'classical-yogas'}})));
 const states={match:'Matches',miss:'Doesn’t match',unsure:'Not sure'};
 export function clearLifeHistory(message){
  closeDrawer(true);
@@ -347,6 +349,14 @@ function render(){
 }
 function renderDashboard(){
  if(!futureReport||!windowsReport)return;
+ const yogaPills=$('#yoga-timing-pills');
+ if(yogaPills){
+  const scope=adultMode()?report.adultReview:null;
+  yogaPills.innerHTML=windowsReport.authorityRequiresTime?'<p class="small">Yoga timing requires a known birth time.</p>':classicalYogaDefinitions.map(def=>
+    windowPill(def.label,scope?(windowsReport.yogaGroups?.[def.id]??[]).filter(e=>e.era==='past'&&withinReviewRange(e,scope)):(windowsReport.signalYogas?.[def.id]??[]))
+  ).join('');
+ }
+
  if(adultMode()){
   const summary=buildAdultDashboard(report.adultReview,windowsReport);
   $('#dashboard-pills').innerHTML=[
@@ -393,8 +403,8 @@ function renderFuture(event,related){
  const detail=$('#future-detail');detail.hidden=false;
  const signal=calendarSignal(event);
  const flag=flagBadge(event);
- if(event.type==='authority-gain'){
-  detail.innerHTML=`<article class="month-card">${flag} ${signalBadge(signal)}<h3>${escape(event.title)}</h3><p class="month-date">${escape(range(event))}</p><p>${escape(event.detail)}</p><ul>${event.evidence.map(item=>`<li>${escape(item)}</li>`).join('')}</ul><div class="match-definition"><strong>What this would mean</strong><p>${escape(event.check)}</p></div><p class="kp-status">Score ${event.score.toFixed(1)}</p><strong>Traditional sources</strong><ul>${event.sources.map(source=>`<li><a href="${escape(source.url)}" target="_blank" rel="noopener noreferrer">${escape(source.label)}</a></li>`).join('')}</ul></article>`;
+ if(event.type==='authority-gain'||event.yogaTheme){
+  detail.innerHTML=`<article class="month-card">${flag} ${signalBadge(signal)}<h3>${escape(event.title)}</h3><p class="month-date">${escape(range(event))}</p><p>${escape(event.detail)}</p><ul>${event.evidence.map(item=>`<li>${escape(item)}</li>`).join('')}</ul>${event.check?`<div class="match-definition"><strong>What this would mean</strong><p>${escape(event.check)}</p></div>`:''}<p class="kp-status">Score ${event.score.toFixed(1)}</p><strong>Traditional sources</strong><ul>${event.sources.map(source=>`<li><a href="${escape(source.url)}" target="_blank" rel="noopener noreferrer">${escape(source.label)}</a></li>`).join('')}</ul></article>`;
   return;
  }
  if(!event.kp){
@@ -484,7 +494,7 @@ function jumpToCalendar(id){
   dismissPreview();
  }
 }
-for(const container of [$('#dashboard-pills'),$('#headlines')])container.addEventListener('click',event=>{
+for(const container of [$('#dashboard-pills'),$('#headlines'),$('#yoga-timing-pills')])container.addEventListener('click',event=>{
  if(event.target.closest('.overview-turning-detail,summary'))return;
  const button=event.target.closest('[data-overview-event]');
  if(button&&report)jumpToCalendar(button.dataset.overviewEvent);

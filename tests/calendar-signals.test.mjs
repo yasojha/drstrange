@@ -21,7 +21,7 @@ const entries = [
 ].map(event=>({event,signal:calendarSignal(event)}));
 
 test('defaults show Mid marriage windows while retaining stronger job and travel filters',()=>{
- assert.deepEqual(defaultCalendarFilters,['job','marriage','children','other','foreign-travel-high','long-distance-travel-high','domestic-travel-high','relocation-high','promotion-high','major-contract-high','authority-gain-high']);
+ assert.deepEqual(defaultCalendarFilters,['job','marriage','children','other','foreign-travel-high','long-distance-travel-high','domestic-travel-high','relocation-high','promotion-high','major-contract-high','authority-gain-high','comeback-high','fortune-reversal-high','spiritual-withdrawal-high','obstacle-recovery-high','solitude-reflection-high','restriction-theme-high']);
  assert.deepEqual(filterCalendarEvents(entries,new Set(defaultCalendarFilters)),[0,1,2,3,5,7].map(index=>entries[index]));
 });
 

@@ -3,7 +3,7 @@ import {readAccountSession,renderAccountLinks} from './account-client.js';
 export const MOBILE_NAV_QUERY = '(max-width: 760px)';
 export const navigationGroups = [
  ['Your workspace', [['profile-section','Open profiles','user'],['explore.html','Explore Profiles','users'],['workspace-overview','Overview','overview'],['unified-headlines','Big turning points','spark'],['life-section','Past and future calendar','calendar'],['insight-dashboard','Life signals','activity'],['maraka-panel','Maraka Windows','activity']]],
- ['Technical charts', [['kundali-output','Your kundali','chart'],['house-lords','House lords','house'],['planetary-strength','Planetary strength','activity'],['divisional-charts','Divisional charts','layers'],['bhav-chalit','Bhav Chalit','chart']]],
+ ['Technical charts', [['kundali-output','Your kundali','chart'],['house-lords','House lords','house'],['planetary-strength','Planetary strength','activity'],['classical-yogas','Classical Yoga Explorer','spark'],['divisional-charts','Divisional charts','layers'],['bhav-chalit','Bhav Chalit','chart']]],
  ['Explore', [['birth-universe','Birth perspective','globe'],['appearance','Appearance cues','user'],['mind-map','Mind map','spark'],['time-machine','Time machine','clock'],['prasna.html','Prasna Kundali','spark']]],
  ['Birth time & research', [['birth-time-dial','Birth time dial','clock'],['event-calibration','Event Calibration','calendar'],['family-check','Family count check','users'],['blind-replay','Blind Replay','timeline']]],
  ['Locations', [['astrocartography','Astrocartography','map']]],
@@ -379,7 +379,7 @@ export function setupMobileNavigation(doc = document, media = window.matchMedia(
  const allLinks=[...nav.querySelectorAll('a[data-destination]'),...rail.querySelectorAll('a'),...bottom.querySelectorAll('a')];
  function setActive(current) {
   const destination=current?.dataset.destination;
-  const primary={'life-chart-panel':'workspace-overview','life-section':'workspace-overview','unified-headlines':'workspace-overview','maraka-panel':'workspace-overview','appearance':'kundali-output','mind-map':'kundali-output','house-lords':'kundali-output','planetary-strength':'kundali-output','divisional-charts':'kundali-output','bhav-chalit':'kundali-output','insight-dashboard':'workspace-overview','birth-time-dial':'profile-section','event-calibration':'profile-section','family-check':'profile-section','blind-replay':'workspace-overview','astrocartography':'time-machine'};
+  const primary={'life-chart-panel':'workspace-overview','life-section':'workspace-overview','unified-headlines':'workspace-overview','maraka-panel':'workspace-overview','appearance':'kundali-output','mind-map':'kundali-output','house-lords':'kundali-output','planetary-strength':'kundali-output','classical-yogas':'kundali-output','divisional-charts':'kundali-output','bhav-chalit':'kundali-output','insight-dashboard':'workspace-overview','birth-time-dial':'profile-section','event-calibration':'profile-section','family-check':'profile-section','blind-replay':'workspace-overview','astrocartography':'time-machine'};
   for (const link of allLinks) {
    if(link.getAttribute('aria-current')==='page')continue;
    if (destination&&(link.dataset.destination===destination||(bottom.contains(link)&&link.dataset.destination===primary[destination]))) link.setAttribute('aria-current', 'location'); else link.removeAttribute('aria-current');

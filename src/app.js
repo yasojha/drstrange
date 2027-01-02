@@ -22,6 +22,7 @@ import {setupBhavaView} from './bhava-view.js';
 import {renderDignity,renderAdditionalStrengths,setDignityUnknown} from './dignity-view.js';
 import {siderealMidheaven} from './bhava.js';
 import {setupHouseContext} from './house-context-view.js';
+import {renderYogaExplorer} from './yoga-view.js';
 const $=s=>document.querySelector(s),form=$('#birth-form');
 let chart,example=false,selected=1;
 let storage;try{storage=localStorage;}catch{}
@@ -56,6 +57,7 @@ const refreshProfile=viewport.register(['appearance','mind-map']);
 const refreshVargas=viewport.register(['divisional-charts']);
 const refreshBhava=viewport.register(['bhav-chalit']);
 const refreshDignity=viewport.register(['planetary-strength']);
+const refreshYogas=viewport.register(['classical-yogas']);
 const refreshMachine=viewport.register(['time-machine']);
 const refreshMap=viewport.register(['astrocartography']);
 function collapseBirthAdjusters(){for(const id of birthAdjustmentWidgets)if(workspace.active!==id)widgets.set(id,true,false);}
@@ -146,6 +148,7 @@ function update(isExample,{date,time,preview=false}={}){
   renderAdditionalStrengths(next,siderealMidheaven(new Date(next.date),Number(input.lon),window.Astronomy));
  });
  refreshHouse(()=>houseContext.update(next));
+ refreshYogas(()=>renderYogaExplorer($('#classical-yogas'),next,unknownTime));
  refreshMap(()=>renderAstrocartography(next,input));
  refreshMachine(()=>renderTimeMachine(next,input,window.Astronomy));
  renderBlindReplay(input);

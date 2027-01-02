@@ -1060,4 +1060,127 @@ Natal|जन्म कुंडली
 Vimshottari at window midpoint|योग के मध्य में विंशोत्तरी दशा
 Authority gain requires a known birth time.|अधिकार वृद्धि के योग के लिए ज्ञात जन्म समय आवश्यक है।
 Authority gain (Raja Yoga timing)|अधिकार वृद्धि (राजयोग का समय)
+Classical Yoga Explorer|शास्त्रीय योग अन्वेषक
+Open Classical Yoga Explorer|शास्त्रीय योग अन्वेषक खोलें
+Unusual traditional configurations and their actual chart evidence.|विशिष्ट पारंपरिक योग और कुंडली में उनके प्रमाण।
+These are selected symbolic birth-chart rules, not proof of events, personal character, criminality, health or future outcomes.|ये चुने हुए प्रतीकात्मक जन्म-कुंडली नियम हैं; घटनाओं, चरित्र, अपराध, स्वास्थ्य या भविष्य का प्रमाण नहीं।
+Birth time is unknown. House-based patterns are a preview; yoga timing windows are suppressed.|जन्म समय अज्ञात है। भाव-आधारित योग केवल पूर्वावलोकन हैं; योग की समयावधि नहीं दिखाई जाएगी।
+Classical yoga themes|शास्त्रीय योग के संकेत
+Yoga timing requires a known birth time.|योग की समयावधि के लिए ज्ञात जन्म समय आवश्यक है।
+Experimental reflection windows require an uncancelled natal pattern, active Vimshottari lord and repeat pattern in a return chart.|प्रयोगात्मक समीक्षा अवधि के लिए जन्म कुंडली में बिना भंग वाला योग, सक्रिय विंशोत्तरी दशा-स्वामी और वर्ष या मास कुंडली में वही योग चाहिए।
+Pattern found|योग मिला
+Not found|योग नहीं मिला
+Cancellation found|योग भंग मिला
+Superseded by another pattern|दूसरे विशिष्ट योग के कारण अप्रभावी
+Rule and evidence|नियम और प्रमाण
+Nabhasa Yogas · planetary geometry|नाभस योग · ग्रहों की ज्यामिति
+All 32 configurations are checked using the seven classical planets. Rahu and Ketu are excluded. The count-based pattern is superseded if a more specific Nabhasa pattern is found.|सात शास्त्रीय ग्रहों से सभी 32 योगों की जाँच। राहु और केतु शामिल नहीं हैं। अधिक विशिष्ट नाभस योग मिलने पर संख्या-आधारित योग अप्रभावी होता है।
+Occupied-house details|ग्रह स्थित भावों का विवरण
+All 32 Nabhasa configurations|सभी 32 नाभस योग
+Nabhasa configurations|नाभस योग
+Nabhasa occupied-house diagram|नाभस योग में ग्रह स्थित भावों का चित्र
+Occupied houses|ग्रह स्थित भाव
+Group|समूह
+Rule|नियम
+Result|परिणाम
+Ashraya|आश्रय
+Dala|दल
+Akriti|आकृति
+Sankhya|संख्या
+Neecha Bhanga Raja Yoga|नीचभंग राजयोग
+Shakata Yoga|शकट योग
+Pravrajya Yoga|प्रव्रज्या योग
+Harsha Yoga|हर्ष योग
+Kemadruma Yoga|केमद्रुम योग
+Bandhana Yoga|बंधन योग
+Comeback theme|पुनरुत्थान का संकेत
+Fortune reversal theme|भाग्य परिवर्तन का संकेत
+Spiritual withdrawal theme|आध्यात्मिक विराम का संकेत
+Overcoming obstacles theme|बाधाओं से उबरने का संकेत
+Solitude and reflection theme|एकांत और चिंतन का संकेत
+Restriction theme|प्रतिबंध का संकेत
+Recovery and rebuilding theme|उबरने और पुनर्निर्माण का संकेत
+Changing fortunes theme|बदलते भाग्य का संकेत
+Reflection and retreat theme|चिंतन और विराम का संकेत
+Resolving challenges theme|चुनौतियों के समाधान का संकेत
+Self-directed reflection theme|स्वतंत्र चिंतन का संकेत
+Reflecting on restrictions|प्रतिबंधों पर चिंतन
+Timing is an experimental reflection window, not a forecast.|यह समय समीक्षा के लिए प्रयोगात्मक संकेत है, भविष्यवाणी नहीं।
+A debilitation-cancellation configuration is traditionally associated with recovery or advancement.|नीचभंग योग का पारंपरिक अर्थ उबरना या उन्नति है।
+The lunar cart pattern traditionally describes alternating difficulty and recovery; not an income or investment forecast.|चंद्रमा के शकट योग का पारंपरिक अर्थ कठिनाई और सुधार के चक्र हैं; आय या निवेश की भविष्यवाणी नहीं।
+A classical clustering pattern associated with ascetic life; does not mean abandoning family, work or religion.|संन्यास जीवन से जुड़ा पारंपरिक ग्रह समूह; इसका अर्थ परिवार, काम या धर्म छोड़ना नहीं है।
+Traditionally associated with overcoming obstacles; not a prediction of victory in a dispute.|पारंपरिक रूप से बाधाओं से उबरने से जुड़ा; विवाद में जीत की भविष्यवाणी नहीं।
+A lunar-neighbour pattern; it cannot establish loneliness, social isolation, poverty or personal character.|चंद्रमा के पड़ोसी ग्रहों का योग; यह अकेलेपन, सामाजिक अलगाव, गरीबी या चरित्र का प्रमाण नहीं।
+A selected traditional confinement pattern, never a prediction of arrest, imprisonment, wrongdoing, or legal trouble.|चुना हुआ पारंपरिक बंधन योग; गिरफ्तारी, कारावास, अपराध या कानूनी समस्या की भविष्यवाणी नहीं।
+Debilitated planet with a qualifying dispositor, exaltation-sign lord or full aspect.|नीच ग्रह के राशि स्वामी, उच्च राशि के स्वामी या पूर्ण दृष्टि से नीचभंग की जाँच।
+Moon 6th, 8th or 12th from Jupiter; cancelled if Moon is angular from the ascendant.|चंद्रमा गुरु से छठे, आठवें या बारहवें भाव में; लग्न से केंद्र में चंद्रमा होने पर योग भंग।
+Selected rule: four or more classical planets share one sign.|चुना नियम: चार या अधिक शास्त्रीय ग्रह एक राशि में।
+Selected lord-placement branch: sixth lord in house 6, 8 or 12.|चुना स्वामी-स्थिति नियम: षष्ठ भाव का स्वामी भाव 6, 8 या 12 में।
+No classical planet other than Sun adjacent to the Moon; check conjunction and angular cancellation.|चंद्रमा के दोनों पड़ोसी भावों में सूर्य के अतिरिक्त कोई शास्त्रीय ग्रह नहीं; युति और केंद्र से भंग की जाँच।
+Selected branch: harsh classical planets occupy houses 2, 5, 9 and 12; Drekkana branch not checked.|चुनी शाखा: कठोर शास्त्रीय ग्रह भाव 2, 5, 9 और 12 में; द्रेष्काण की शाखा नहीं जाँची गई।
+No qualifying lunar neighbours|चंद्रमा के योग्य पड़ोसी ग्रह नहीं
+Cancellation: Moon angular from ascendant|योग भंग: चंद्रमा लग्न से केंद्र में
+Neutral · Movement or reflection|तटस्थ · गति या चिंतन
+Rajju (rope)|रज्जु (रस्सी)
+Musala (pestle)|मुसल (मूसल)
+Nala (reed)|नल
+Mala (garland)|माला
+Sarpa (serpent)|सर्प
+Gada (mace)|गदा
+Shakata (cart)|शकट
+Vihanga (bird)|विहंग
+Shringataka (triangle)|शृंगाटक
+Hala (plough)|हल
+Kamala (lotus)|कमल
+Vapi (well)|वापी
+Chakra (wheel)|चक्र
+Samudra (ocean)|समुद्र
+Vajra (thunderbolt)|वज्र
+Yava (barley)|यव
+Yupa (pillar)|यूप
+Shara (arrow)|शर
+Shakti (spear)|शक्ति
+Danda (staff)|दंड
+Nauka (boat)|नौका
+Kuta (fort)|कूट
+Chhatra (umbrella)|छत्र
+Chapa (bow)|चाप
+Ardhachandra (half moon)|अर्धचंद्र
+Gola (globe)|गोल
+Yuga (pair)|युग
+Shula (trident)|शूल
+Kedara (field)|केदार
+Pasha (loop)|पाश
+Dama (garland)|दाम
+Veena (lute)|वीणा
+All seven planets in movable signs.|सातों ग्रह चर राशियों में।
+All seven planets in fixed signs.|सातों ग्रह स्थिर राशियों में।
+All seven planets in dual signs.|सातों ग्रह द्विस्वभाव राशियों में।
+Mercury, Jupiter and Venus in three distinct angles, without Sun, Mars or Saturn in an angle.|बुध, गुरु और शुक्र तीन अलग केंद्र में; सूर्य, मंगल या शनि किसी केंद्र में नहीं।
+Sun, Mars and Saturn in three distinct angles, without Mercury, Jupiter or Venus in an angle.|सूर्य, मंगल और शनि तीन अलग केंद्र में; बुध, गुरु या शुक्र केंद्र में नहीं।
+Two adjacent angular houses.|दो पास-पास के केंद्र भाव।
+First and seventh houses.|पहला और सातवाँ भाव।
+Fourth and tenth houses.|चौथा और दशम भाव।
+First, fifth and ninth houses.|पहला, पाँचवाँ और नौवाँ भाव।
+A trinal triad other than 1, 5, 9.|भाव 1, 5, 9 के अलावा कोई त्रिकोण समूह।
+All four angular houses.|सभी चार केंद्र भाव।
+All four succedent or all four cadent houses.|सभी चार पणफर या सभी चार आपोक्लिम भाव।
+Six alternate houses starting with the first.|प्रथम भाव से छह वैकल्पिक भाव।
+Six alternate houses starting with the second.|द्वितीय भाव से छह वैकल्पिक भाव।
+Benefic trio in 1 and 7; harsh trio in 4 and 10; all four angles occupied.|शुभ तीन ग्रह भाव 1 और 7; कठोर तीन ग्रह भाव 4 और 10; चारों केंद्र ग्रहयुक्त।
+Benefic trio in 4 and 10; harsh trio in 1 and 7; all four angles occupied.|शुभ तीन ग्रह भाव 4 और 10; कठोर तीन ग्रह भाव 1 और 7; चारों केंद्र ग्रहयुक्त।
+Seven consecutive occupied houses starting at a non-angular house.|गैर-केंद्र भाव से शुरू होने वाले सात लगातार ग्रहयुक्त भाव।
+Exact occupied sets are required for named geometry. The Dala convention uses Mercury, Jupiter and Venus versus Sun, Mars and Saturn; Moon is excluded from the two trios. Vapi uses four succedent or four cadent houses. These are declared conventions, not a prediction score.|नामित आकृति के लिए सभी निर्दिष्ट भावों में ग्रह चाहिए। दल योग में बुध, गुरु और शुक्र बनाम सूर्य, मंगल और शनि; चंद्रमा शामिल नहीं। वापी में चार पणफर या चार आपोक्लिम भाव होते हैं। ये घोषित नियम हैं, भविष्यवाणी अंक नहीं।
+Comeback theme · Super Strong / Strong|पुनरुत्थान का संकेत · अति प्रबल / प्रबल
+Comeback theme · Mid / Weak|पुनरुत्थान का संकेत · मध्यम / कमज़ोर
+Fortune reversal theme · Super Strong / Strong|भाग्य परिवर्तन का संकेत · अति प्रबल / प्रबल
+Fortune reversal theme · Mid / Weak|भाग्य परिवर्तन का संकेत · मध्यम / कमज़ोर
+Spiritual withdrawal theme · Super Strong / Strong|आध्यात्मिक विराम का संकेत · अति प्रबल / प्रबल
+Spiritual withdrawal theme · Mid / Weak|आध्यात्मिक विराम का संकेत · मध्यम / कमज़ोर
+Overcoming obstacles theme · Super Strong / Strong|बाधाओं से उबरने का संकेत · अति प्रबल / प्रबल
+Overcoming obstacles theme · Mid / Weak|बाधाओं से उबरने का संकेत · मध्यम / कमज़ोर
+Solitude and reflection theme · Super Strong / Strong|एकांत और चिंतन का संकेत · अति प्रबल / प्रबल
+Solitude and reflection theme · Mid / Weak|एकांत और चिंतन का संकेत · मध्यम / कमज़ोर
+Restriction theme · Super Strong / Strong|प्रतिबंध का संकेत · अति प्रबल / प्रबल
+Restriction theme · Mid / Weak|प्रतिबंध का संकेत · मध्यम / कमज़ोर
 `;
