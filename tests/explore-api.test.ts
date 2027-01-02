@@ -8,7 +8,7 @@ import type {PublicProfileRepository} from '../server/explore/repository.ts';
 import type {AuthGateway} from '../server/auth/port.ts';
 const origin='https://offplane.test';
 test('seed only contains sourced timed charts, and validation drops outcome data',()=>{
- assert.equal(initialProfiles.length,23);
+ assert.equal(initialProfiles.length,31);
  assert.equal(new Set(initialProfiles.map(p=>p.id)).size,initialProfiles.length);
  for(const p of initialProfiles){
   assert.equal(p.birth.unknownTime,false);assert.match(p.birth.time,/^\d{2}:\d{2}$/);
@@ -42,6 +42,10 @@ test('Explore HTTP authentication, publishing, origin checks and favourite isola
   assert.ok(newProfile);
   assert.deepEqual(await (await call('/salman-khan','user')).json(),newProfile);
   assert.equal((await call('/salman-khan')).status,401);
+  const president=initialProfiles.find(p=>p.id==='emmanuel-macron');
+  assert.ok(president);
+  assert.deepEqual(await (await call('/emmanuel-macron','user')).json(),president);
+  assert.equal((await call('/emmanuel-macron')).status,401);
   assert.equal((await call('/publish/barack-obama','admin',{...initialProfiles[0],rating:'C'})).status,400);
   assert.equal((await call('','user')).headers.get('cache-control'),'private, no-store');
   assert.equal((await call('/publish/barack-obama','user',initialProfiles[0])).status,403);
