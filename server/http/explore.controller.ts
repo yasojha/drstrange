@@ -32,7 +32,7 @@ export class ExploreController{
  async publish(@Req() req:Request,@Param('id') id:string,@Body() input:unknown){
   const {user,repo}=await this.identity(req,true);
   if(!this.admins.has(user.subject))throw new ForbiddenException();
-  let profile;try{profile=validatePublicProfile(input);if(profile.id!==id)throw Error();}catch{throw new BadRequestException('A sourced birth time (AA, A or B) and matching ID are required.');}
+  let profile;try{profile=validatePublicProfile(input);if(profile.id!==id)throw Error();}catch{throw new BadRequestException('A sourced birth time (AA, A or B, or explicitly disputed DD) and matching ID are required.');}
   await repo.publish(profile);return profile;
  }
 }

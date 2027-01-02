@@ -1,7 +1,7 @@
 import './vendor/astronomy.js';
 import {sourceText} from './i18n.js';
 import {setupLocations} from './locations.js';
-import {loadPublicProfile,publicBirthInput} from './public-chart.js';
+import {loadPublicProfile,publicBirthInput,isDisputedBirth} from './public-chart.js';
 import {captureProfile} from './profiles.js';
 import {calculate,SIGNS} from './engine.js';
 import {northIndianChart} from './kundali-chart.ts';
@@ -237,7 +237,9 @@ if(publicMode){
    activePublicProfile=profile;
    editBirthDetails.restorePublic(birth);
    setUnknown(false);
-   $('#public-profile-rating').textContent='Rodden '+profile.rating+' · '+profile.ratingNote;
+   const disputed=isDisputedBirth(profile);
+   $('#public-disputed-time-warning').hidden=!disputed;
+   $('#public-profile-rating').textContent=(disputed?'Disputed birth time (DD)':'Rodden '+profile.rating)+' · '+profile.ratingNote;
    for(const source of profile.sources){
     const li=document.createElement('li'),a=document.createElement('a');
     a.href=source.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=source.label;li.append(a);$('#public-profile-sources').append(li);

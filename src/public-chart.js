@@ -1,10 +1,11 @@
 // Public profile metadata is never a calculation input. Only these birth fields
 // enter the same form, engine and history worker as a normal saved profile.
+export function isDisputedBirth(profile){return profile?.rating==='DD'&&profile.disputedTime===true;}
 export function hasTimedBirth(profile){
- return !!profile?.birth&&profile.birth.unknownTime===false&&/^([01]\d|2[0-3]):[0-5]\d$/.test(profile.birth.time)&&['AA','A','B'].includes(profile.rating);
+ return !!profile?.birth&&profile.birth.unknownTime===false&&/^([01]\d|2[0-3]):[0-5]\d$/.test(profile.birth.time)&&(isDisputedBirth(profile)||(['AA','A','B'].includes(profile.rating)&&profile.disputedTime===undefined));
 }
 export function publicBirthInput(profile){
- if(!hasTimedBirth(profile))throw Error('A reliably sourced birth time is required.');
+ if(!hasTimedBirth(profile))throw Error('A sourced or explicitly disputed birth time is required.');
  const {date,time,gender,city,lat,lon,offset}=profile.birth;
  return {name:profile.name,gender,date,time,city,lat,lon,offset,unknownTime:false,returnLocation:'birth',returnLat:'',returnLon:''};
 }

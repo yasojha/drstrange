@@ -1,4 +1,4 @@
-import {exploreRequest,hasTimedBirth,publicProfileHref} from './public-chart.js';
+import {exploreRequest,hasTimedBirth,isDisputedBirth,publicProfileHref} from './public-chart.js';
 export {exploreRequest} from './public-chart.js';
 export function filterProfiles(profiles,{query='',category='',favouritesOnly=false,favourites=[]}={}){
  const q=query.trim().toLocaleLowerCase();
@@ -7,23 +7,26 @@ export function filterProfiles(profiles,{query='',category='',favouritesOnly=fal
 function element(tag,text='',cls=''){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e;}
 export async function setupExplore(){
  const $=id=>document.getElementById(id);
- const status=$('explore-status'),dir=$('explore-directory'),grid=$('explore-grid');
+ const status=$('explore-status'),dir=$('explore-directory'),grid=$('explore-grid'),disputedGrid=$('explore-disputed-grid');
  let profiles=[],favourites=[];
  function render(){
   const list=filterProfiles(profiles,{query:$('explore-search').value,category:$('explore-category').value,favouritesOnly:$('explore-favourites').checked,favourites});
-  $('explore-count').textContent=list.length+' profiles';grid.replaceChildren();
+  const disputed=list.filter(isDisputedBirth),regular=list.filter(p=>!isDisputedBirth(p));
+  $('explore-count').textContent=regular.length+' profiles';grid.replaceChildren();disputedGrid.replaceChildren();
+  $('explore-disputed').hidden=!disputed.length;
   for(const p of list){
-   const card=element('article','','explore-card');
-   card.append(element('h2',p.name),element('p',p.category+' · '+p.country),element('p',p.birth.date+' · '+p.birth.time+' (UTC '+(p.birth.offset>=0?'+':'')+p.birth.offset+')'),element('p',p.birth.city),element('p','Rodden '+p.rating,'explore-badge'));
-   const actions=element('div','','explore-card-actions'),open=element('a','Open kundali','primary'),star=element('button',favourites.includes(p.id)?'★':'☆','explore-star');
+   const uncertain=isDisputedBirth(p),card=element('article','',uncertain?'explore-card explore-card-disputed':'explore-card');
+   card.append(element('h2',p.name),element('p',p.category+' · '+p.country),element('p',p.birth.date+' · '+p.birth.time+' (UTC '+(p.birth.offset>=0?'+':'')+p.birth.offset+')'),element('p',p.birth.city),element('p',uncertain?'Disputed birth time (DD)':'Rodden '+p.rating,uncertain?'explore-disputed-badge':'explore-badge'));
+   const actions=element('div','','explore-card-actions'),open=element('a',uncertain?'Open experimental chart':'Open kundali','primary'),star=element('button',favourites.includes(p.id)?'★':'☆','explore-star');
    open.href=publicProfileHref(p.id);star.type='button';star.setAttribute('aria-label','Favourite '+p.name);star.setAttribute('aria-pressed',String(favourites.includes(p.id)));
    star.addEventListener('click',async()=>{
     star.disabled=true;const enabled=!favourites.includes(p.id);
     try{await exploreRequest('/favourites/'+encodeURIComponent(p.id),'PUT',{enabled});favourites=enabled?[...favourites,p.id]:favourites.filter(id=>id!==p.id);status.textContent='';render();}
     catch(error){status.textContent=error.message;star.disabled=false;}
-   });actions.append(open,star);card.append(actions);grid.append(card);
+   });actions.append(open,star);card.append(actions);(uncertain?disputedGrid:grid).append(card);
   }
   if(!list.length)grid.append(element('p','No matching profiles. Try another search or category.','small'));
+  else if(!regular.length)grid.append(element('p','No reliable-time profiles match.','small'));
  }
  for(const id of ['explore-search','explore-category','explore-favourites'])$(id).addEventListener(id==='explore-search'?'input':'change',render);
  async function load(){

@@ -8,11 +8,11 @@ import type {PublicProfileRepository} from '../server/explore/repository.ts';
 import type {AuthGateway} from '../server/auth/port.ts';
 const origin='https://offplane.test';
 test('seed only contains sourced timed charts, and validation drops outcome data',()=>{
- assert.equal(initialProfiles.length,31);
+ assert.equal(initialProfiles.length,32);
  assert.equal(new Set(initialProfiles.map(p=>p.id)).size,initialProfiles.length);
  for(const p of initialProfiles){
   assert.equal(p.birth.unknownTime,false);assert.match(p.birth.time,/^\d{2}:\d{2}$/);
-  assert.ok(['AA','A','B'].includes(p.rating));assert.ok(p.sources.length);
+  assert.ok(p.disputedTime===true?p.rating==='DD':['AA','A','B'].includes(p.rating));assert.ok(p.sources.length);
   assert.equal('events' in p,false);assert.equal('portrait' in p,false);assert.equal('description' in p,false);
  }
  const seed=initialProfiles[0];
@@ -21,6 +21,12 @@ test('seed only contains sourced timed charts, and validation drops outcome data
  assert.throws(()=>validatePublicProfile({...seed,birth:{...seed.birth,time:''}}));
  assert.deepEqual(validatePublicProfile({...seed,events:[{title:'Known outcome'}],portrait:{url:'https://example.test/img'},description:'Biography'}),seed);
  assert.deepEqual(eligiblePublicProfiles([seed,{...seed,rating:'DD'}]),[seed]);
+ const modi=initialProfiles.find(p=>p.id==='narendra-modi')!;
+ assert.equal(modi.rating,'DD');assert.equal(modi.disputedTime,true);assert.equal(modi.birth.time,'09:35');
+ assert.throws(()=>validatePublicProfile({...modi,disputedTime:undefined}));
+ assert.throws(()=>validatePublicProfile({...modi,rating:'B'}));
+ assert.throws(()=>validatePublicProfile({...modi,sources:modi.sources.slice(0,1)}));
+ assert.deepEqual(eligiblePublicProfiles([modi]),[modi]);
 });
 test('Explore HTTP authentication, publishing, origin checks and favourite isolation',async()=>{
  const stored=new Map(initialProfiles.map(p=>[p.id,p])),favourites=new Map<string,Set<string>>();
@@ -46,6 +52,12 @@ test('Explore HTTP authentication, publishing, origin checks and favourite isola
   assert.ok(president);
   assert.deepEqual(await (await call('/emmanuel-macron','user')).json(),president);
   assert.equal((await call('/emmanuel-macron')).status,401);
+  const modi=initialProfiles.find(p=>p.id==='narendra-modi');
+  assert.ok(modi);
+  assert.deepEqual(await (await call('/narendra-modi','user')).json(),modi);
+  assert.equal((await call('/narendra-modi')).status,401);
+  assert.equal((await call('/publish/narendra-modi','user',modi)).status,403);
+  assert.equal((await call('/publish/narendra-modi','admin',{...modi,disputedTime:undefined})).status,400);
   assert.equal((await call('/publish/barack-obama','admin',{...initialProfiles[0],rating:'C'})).status,400);
   assert.equal((await call('','user')).headers.get('cache-control'),'private, no-store');
   assert.equal((await call('/publish/barack-obama','user',initialProfiles[0])).status,403);
