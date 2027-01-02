@@ -8,7 +8,8 @@ import type {PublicProfileRepository} from '../server/explore/repository.ts';
 import type {AuthGateway} from '../server/auth/port.ts';
 const origin='https://offplane.test';
 test('seed only contains sourced timed charts, and validation drops outcome data',()=>{
- assert.equal(initialProfiles.length,5);
+ assert.equal(initialProfiles.length,15);
+ assert.equal(new Set(initialProfiles.map(p=>p.id)).size,initialProfiles.length);
  for(const p of initialProfiles){
   assert.equal(p.birth.unknownTime,false);assert.match(p.birth.time,/^\d{2}:\d{2}$/);
   assert.ok(['AA','A','B'].includes(p.rating));assert.ok(p.sources.length);
@@ -32,7 +33,11 @@ test('Explore HTTP authentication, publishing, origin checks and favourite isola
   assert.equal((await call()).status,401);
   assert.equal((await call('/barack-obama')).status,401);
   assert.deepEqual(await (await call('/barack-obama','user')).json(),initialProfiles[0]);
-  assert.equal((await call('/sachin-tendulkar','user')).status,404);
+  assert.equal((await call('/not-a-published-profile','user')).status,404);
+  const sachin=initialProfiles.find(p=>p.id==='sachin-tendulkar');
+  assert.ok(sachin);
+  assert.deepEqual(await (await call('/sachin-tendulkar','user')).json(),sachin);
+  assert.equal((await call('/sachin-tendulkar')).status,401);
   assert.equal((await call('/publish/barack-obama','admin',{...initialProfiles[0],rating:'C'})).status,400);
   assert.equal((await call('','user')).headers.get('cache-control'),'private, no-store');
   assert.equal((await call('/publish/barack-obama','user',initialProfiles[0])).status,403);

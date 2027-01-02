@@ -28,7 +28,7 @@ test('directory is text-only, has a persistent disclaimer and links to shared wo
   try{
    await setupExplore();
    const $=s=>win.document.querySelector(s),notice=$('#explore-disclaimer');
-   assert.equal(win.document.querySelectorAll('.explore-card').length,5);
+   assert.equal(win.document.querySelectorAll('.explore-card').length,initialProfiles.length);
    assert.equal($('#explore-admin').hidden,true);
    assert.equal(notice.closest('[hidden]'),null);
    assert.match(notice.textContent,/cannot establish a person's honesty, trustworthiness, character/);
@@ -39,6 +39,11 @@ test('directory is text-only, has a persistent disclaimer and links to shared wo
    assert.equal(win.document.querySelectorAll('.explore-card').length,1);
    assert.equal($('.explore-card a').getAttribute('href'),publicProfileHref(obama.id));
    assert.match($('.explore-card').textContent,/19:24/);
+   $('#explore-search').value='';$('#explore-search').dispatchEvent(new win.Event('input'));
+   $('#explore-category').value='Sports';$('#explore-category').dispatchEvent(new win.Event('change'));
+   assert.equal(win.document.querySelectorAll('.explore-card').length,2);
+   assert.match($('#explore-grid').textContent,/Sachin Tendulkar/);
+   assert.match($('#explore-grid').textContent,/Muhammad Ali/);
    globalThis.fetch=async()=>new Response(null,{status:401});
    await setupExplore();
    assert.equal($('#explore-directory').hidden,true);
@@ -79,4 +84,30 @@ test('public chart fetch is authenticated, and only birth inputs enter the share
   assert.ok(win.document.querySelector('#personality-scores'));
   assert.ok(win.document.querySelector('#life-timeline'));
  }finally{win.close();globalThis.fetch=originalFetch;for(const key of ['window','document','Option','Event'])delete globalThis[key];}
+});
+
+test('all ten new birth inputs produce a shared-engine chart at their historical UTC instant',()=>{
+ const expected={
+  'john-f-kennedy':'1917-05-29T20:00',
+  'donald-trump':'1946-06-14T14:54',
+  'princess-anne':'1950-08-15T10:50',
+  'crown-princess-victoria':'1977-07-14T20:45',
+  'marilyn-monroe':'1926-06-01T17:30',
+  'muhammad-ali':'1942-01-18T00:35',
+  'elvis-presley':'1935-01-08T10:35',
+  'sachin-tendulkar':'1973-04-24T07:30',
+  'anupam-kher':'1955-03-07T15:30',
+  'karan-thapar':'1955-11-05T03:10'
+ };
+ for(const [id,utc] of Object.entries(expected)){
+  const profile=initialProfiles.find(p=>p.id===id);
+  assert.ok(profile,id);
+  const input=publicBirthInput(profile);
+  assert.equal('ratingNote' in input,false);
+  assert.equal('sources' in input,false);
+  const chart=calculate(input,globalThis.Astronomy);
+  assert.equal(new Date(chart.date).toISOString().slice(0,16),utc,id);
+  assert.equal(chart.planets.length,9,id);
+  assert.equal(chart.ascSign>=0&&chart.ascSign<12,true,id);
+ }
 });
