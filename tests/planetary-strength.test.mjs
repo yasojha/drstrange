@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {JSDOM} from 'jsdom';
-import {directionalStrength,naturalStrength,parityStrength,additionalStrengths} from '../src/planetary-strength.js';
+import {directionalStrength,naturalStrength,parityStrength,additionalStrengths,kendradiStrength,kendradiStrengths} from '../src/planetary-strength.js';
 import {renderAdditionalStrengths,renderDignity} from '../src/dignity-view.js';
 import {translateText} from '../src/i18n.js';
 import {calculate,chartAt} from '../src/engine.js';
@@ -149,5 +149,82 @@ test('separate strength tables render, refresh and localize without fabricating 
   assert.equal(row.querySelector('meter').value,expected.ojayugmaBala);
  }
  for(const text of ['Directional and natural strength','Dig Bala (Virupas)','Naisargika Bala (Virupas)','Exact maximum at','MC (Midheaven)','IC (Nadir)','Ascendant (Lagna)','Descendant','Ojayugma Bala','Preferred parity','Odd sign','Even sign','Ojayugma Bala (Virupas)'])assert.notEqual(translateText(text,'hi'),text);
+ dom.window.close();
+});
+
+test('BPHS 27.5 and 7.33–34: every house maps to its traditional class and weight',()=>{
+ for(const house of [1,4,7,10])assert.deepEqual(kendradiStrength(house),{house,houseClass:'Kendra (angular)',kendradiBala:60});
+ for(const house of [2,5,8,11])assert.deepEqual(kendradiStrength(house),{house,houseClass:'Panaphara (succedent)',kendradiBala:30});
+ for(const house of [3,6,9,12])assert.deepEqual(kendradiStrength(house),{house,houseClass:'Apoklima (cadent)',kendradiBala:15});
+ for(const house of [0,13,1.5,NaN,Infinity,'1'])assert.throws(()=>kendradiStrength(house),/Invalid Kendradi house/);
+});
+test('Kendradi Chalit strength matches 182 Swiss-reference house placements, no mutation or nodes',()=>{
+ const data=JSON.parse(fs.readFileSync(new URL('./fixtures/swiss-bhava-reference.json',import.meta.url)));
+ const weights=[null,60,30,15,60,30,15,60,30,15,60,30,15];
+ let count=0,different=0;
+ for(const sample of data.samples){
+  const date=new Date(sample.instant),chart=chartAt(date,sample.lat,sample.lon,globalThis.Astronomy),original=structuredClone(chart);
+  const rows=kendradiStrengths(chart,siderealMidheaven(date,sample.lon,globalThis.Astronomy));
+  assert.equal(rows.length,7);
+  assert.deepEqual(rows.map(r=>r.name).sort(),examples.map(r=>r[0]).sort());
+  for(const row of rows){
+   for(const method of ['sripati','equal']){
+    const house=sample.methods[method].houses[row.name];
+    assert.equal(row[method].house,house);
+    assert.equal(row[method].kendradiBala,weights[house]);
+    if(row[method].kendradiBala!==row.wholeSign.kendradiBala)different++;
+    count++;
+   }
+  }
+  assert.deepEqual(chart,original);
+ }
+ assert.equal(count,182);assert.ok(different>0);
+});
+test('D1 Kendradi agrees with 63 independent Swiss ascendant/longitude samples',()=>{
+ const sky=JSON.parse(fs.readFileSync(new URL('./fixtures/swiss-reference.json',import.meta.url)));
+ const angles=JSON.parse(fs.readFileSync(new URL('./fixtures/swiss-bhava-reference.json',import.meta.url)));
+ const weights=[60,30,15,60,30,15,60,30,15,60,30,15];
+ let count=0;
+ for(const sample of sky.samples){
+  const ref=angles.samples.find(r=>r.instant===sample.instant&&r.lat===sky.configuration.coordinates.latitude&&r.lon===sky.configuration.coordinates.longitude);
+  assert.ok(ref);
+  const date=new Date(sample.instant),chart=chartAt(date,ref.lat,ref.lon,globalThis.Astronomy);
+  for(const row of kendradiStrengths(chart,siderealMidheaven(date,ref.lon,globalThis.Astronomy))){
+   const zeroBased=(Math.floor(sample.planets[row.name]/30)-Math.floor(ref.ascendant/30)+12)%12;
+   assert.equal(row.wholeSign.house,zeroBased+1);
+   assert.equal(row.wholeSign.kendradiBala,weights[zeroBased]);
+   count++;
+  }
+ }
+ assert.equal(count,63);
+});
+test('Kendradi table refreshes every house convention and localizes its class labels',()=>{
+ const dom=new JSDOM(fs.readFileSync(new URL('../src/index.html',import.meta.url),'utf8'));
+ const root=dom.window.document.querySelector('#planetary-strength');
+ const input={date:'1990-01-01',time:'12:00',offset:5.5,lat:28.6139,lon:77.209},A=globalThis.Astronomy;
+ let earlier;
+ for(const time of ['12:00','00:00']){
+  const chart=calculate({...input,time},A),mc=siderealMidheaven(new Date(chart.date),input.lon,A);
+  renderAdditionalStrengths(chart,mc,root);
+  const rendered=[...root.querySelectorAll('#kendradi-strength-rows tr')];
+  assert.equal(rendered.length,7);
+  const expected=kendradiStrengths(chart,mc);
+  assert.deepEqual(rendered.map(row=>row.querySelector('th').textContent),expected.map(row=>row.name));
+  const values=rendered.map((row,i)=>{
+   const cells=[...row.querySelectorAll('td')];
+   assert.equal(cells.length,3);
+   return cells.map((cell,j)=>{
+    const entry=expected[i][['wholeSign','sripati','equal'][j]];
+    assert.match(cell.textContent,new RegExp(entry.houseClass.replace(/[()]/g,'.')));
+    assert.equal(cell.querySelector('span.mono').textContent,String(entry.house));
+    assert.equal(cell.querySelector('meter').max,60);
+    assert.equal(cell.querySelector('meter').value,entry.kendradiBala);
+    return entry.kendradiBala;
+   });
+  });
+  if(earlier)assert.notDeepEqual(values,earlier);
+  earlier=values;
+ }
+ for(const label of ['Kendradi Bala · house-position strength','Kendradi Bala','House-position strength comparison','D1 · whole sign','Sripati Chalit','Equal-centred Chalit','Kendra (angular)','Panaphara (succedent)','Apoklima (cadent)'])assert.notEqual(translateText(label,'hi'),label);
  dom.window.close();
 });

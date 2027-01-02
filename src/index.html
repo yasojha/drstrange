@@ -306,7 +306,7 @@
 
 <section class="chart-card dignity-panel" id="planetary-strength" data-workspace-card aria-labelledby="dignity-heading">
  <div class="card-heading"><div><h2 id="dignity-heading">Planetary dignity &amp; strength</h2><p class="muted">Compare D1 and D9 dignity and separate classical Shadbala components.</p></div></div>
- <p class="small" id="dignity-unknown" hidden>Birth time is unknown. Exact degrees, Navamsha placements and directional strength may change after calibration.</p>
+ <p class="small" id="dignity-unknown" hidden>Birth time is unknown. Exact degrees, divisional placements and house-based strengths may change after calibration.</p>
  <div class="table-scroll" tabindex="0" aria-label="Planetary dignity and Uchcha Bala table"><table><thead><tr><th>Planet</th><th>D1 dignity</th><th>D9 dignity</th><th>Uchcha Bala (Virupas)</th><th>Exact exaltation point</th></tr></thead><tbody id="dignity-rows"></tbody></table></div>
  <details class="placements" id="directional-strength" open><summary>Directional and natural strength</summary>
   <p class="small">Dig Bala responds to the exact birth angles. Naisargika Bala is a fixed traditional value for each of the seven classical planets.</p>
@@ -318,6 +318,12 @@
   <div class="table-scroll" tabindex="0" aria-label="Sign parity strength table"><table><thead><tr><th>Planet</th><th>Preferred parity</th><th>D1 · sign and strength</th><th>D9 · sign and strength</th><th>Ojayugma Bala (Virupas)</th></tr></thead><tbody id="parity-strength-rows"></tbody></table></div>
   <p class="small"><a href="https://www.parasharahora.app/learn/bphs/read/27">BPHS 27.5</a></p>
   <p class="small">Aries is sign 1 (odd); Taurus is sign 2 (even). This component is not total Shadbala or a prediction score.</p>
+ </details>
+ <details class="placements" id="kendradi-strength"><summary>Kendradi Bala · house-position strength</summary>
+  <p class="small">Kendra houses (1, 4, 7, 10) receive 60 Virupas, Panaphara houses (2, 5, 8, 11) receive 30, and Apoklima houses (3, 6, 9, 12) receive 15.</p>
+  <div class="table-scroll" tabindex="0" aria-label="House-position strength comparison"><table><thead><tr><th>Planet</th><th>D1 · whole sign</th><th>Sripati Chalit</th><th>Equal-centred Chalit</th></tr></thead><tbody id="kendradi-strength-rows"></tbody></table></div>
+  <p class="small">Each cell shows the occupied house, its class and Kendradi Bala in Virupas. Different house boundaries can change this component. The columns are alternatives, not additive; nodes are excluded. No event prediction scores are changed.</p>
+  <p class="small">Method references: <a href="https://www.siva.sh/brihat-parashara-hora-shastra/27/5">BPHS 27.5</a> · <a href="https://www.siva.sh/brihat-parashara-hora-shastra/7/31-35">BPHS 7.33–34</a>.</p>
  </details>
  <details class="placements"><summary>How is planetary strength calculated?</summary>
  <p class="small">Uchcha Bala is the shortest angular distance from the exact debilitation point, divided by three. It is 0 at exact debilitation and 60 at exact exaltation, measured in Virupas, not percent.</p>

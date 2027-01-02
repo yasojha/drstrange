@@ -334,3 +334,15 @@ biography, outcomes, or calibration. Life Signals are a projection of the
 canonical past calendar windows; annual graphs use the same net-signal formula
 as future graphs. Reviewers can switch to the normal past-and-future outlook
 and choose the lifetime calendar. Private and guest defaults are unchanged.
+
+### Kendradi Bala
+
+[BPHS 27.5](https://www.siva.sh/brihat-parashara-hora-shastra/27/5) gives
+full, half and quarter Rupa respectively to angular, succedent and cadent
+placements. [BPHS 7.33–34](https://www.siva.sh/brihat-parashara-hora-shastra/7/31-35)
+defines the houses: 1/4/7/10, 2/5/8/11 and 3/6/9/12. These correspond
+to 60, 30 and 15 Virupas. The strength panel compares D1 whole-sign,
+Sripati Chalit and equal-centred Chalit using the same natal longitudes and
+existing house algorithms. These are alternative house conventions, not
+three separate contributions. The seven classical planets are displayed;
+no nodes, total Shadbala or prediction weighting are introduced.
